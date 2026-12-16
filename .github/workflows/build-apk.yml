@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build SahaayamGo Android APK
 
 on:
   workflow_dispatch:
@@ -24,9 +24,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Create Android WebView project
+      - name: Create SahaayamGo Android WebView project
         run: |
-          mkdir -p app/src/main/java/in/panikkaran/webview app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
+          mkdir -p app/src/main/java/in/sahaayamgo/app app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
 
           cat << 'EOF' > settings.gradle
           include ':app'
@@ -67,18 +67,18 @@ jobs:
             id 'com.android.application'
           }
           android {
-            namespace "in.panikkaran.webview"
+            namespace "in.sahaayamgo.app"
             compileSdk 34
             defaultConfig {
-              applicationId "in.panikkaran.webview"
+              applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 14
-              versionName "1.0.14"
+              versionCode 15
+              versionName "1.0.1"
             }
             signingConfigs {
               customSign {
-                def ksFile = file("../panikkaran-release.jks")
+                def ksFile = file("../sahaayamgo-release.jks")
                 if (ksFile.exists()) {
                   storeFile ksFile
                   storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
@@ -90,13 +90,13 @@ jobs:
             buildTypes {
               release {
                 minifyEnabled false
-                if (file("../panikkaran-release.jks").exists()) {
+                if (file("../sahaayamgo-release.jks").exists()) {
                   signingConfig signingConfigs.customSign
                 }
               }
               debug {
                 minifyEnabled false
-                if (file("../panikkaran-release.jks").exists()) {
+                if (file("../sahaayamgo-release.jks").exists()) {
                   signingConfig signingConfigs.customSign
                 }
               }
@@ -124,14 +124,14 @@ jobs:
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
-              android:label="Panikkaran.in"
+              android:label="SahaayamGo"
               android:icon="@mipmap/ic_launcher"
               android:roundIcon="@mipmap/ic_launcher_round"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
               <activity
                 android:name=".MainActivity"
-                android:label="Panikkaran.in"
+                android:label="SahaayamGo"
                 android:exported="true"
                 android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
@@ -177,12 +177,12 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-            <string name="app_name">Panikkaran.in</string>
+            <string name="app_name">SahaayamGo</string>
           </resources>
           EOF
 
-          cat << 'EOF' > app/src/main/java/in/panikkaran/webview/MainActivity.java
-          package in.panikkaran.webview;
+          cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/MainActivity.java
+          package in.sahaayamgo.app;
 
           import android.Manifest;
           import android.app.Activity;
@@ -350,7 +350,7 @@ jobs:
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              setTitle("Panikkaran.in");
+              setTitle("SahaayamGo");
               setContentView(R.layout.activity_main);
 
               swipeRefreshLayout = findViewById(R.id.swipe_refresh);
@@ -378,6 +378,9 @@ jobs:
               settings.setAllowFileAccess(true);
               settings.setAllowContentAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+              }
 
               webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
 
@@ -390,7 +393,7 @@ jobs:
                     "  if (typeof window.clearSelfie === 'function') { try { window.clearSelfie(); } catch(e){} }" +
                     "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
                     "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
-                    "  window.dispatchEvent(new Event('panikkaran:refreshDashboard'));" +
+                    "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
                     "})();";
                 webView.evaluateJavascript(js, null);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -585,7 +588,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > panikkaran-release.jks
+            echo "$KEYSTORE_BASE64" | base64 -d > sahaayamgo-release.jks
           fi
 
       - name: Setup Android SDK & Build APK
@@ -601,10 +604,10 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           gradle wrapper --gradle-version 8.7
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk panikkaran.in.apk
+          cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: panikkaran.in-apk
-          path: panikkaran.in.apk
+          name: sahaayamgo-apk
+          path: sahaayamgo.apk
