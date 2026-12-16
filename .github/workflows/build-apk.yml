@@ -26,7 +26,7 @@ jobs:
 
       - name: Create Android WebView project
         run: |
-          mkdir -p app/src/main/java/in/panikkaran/webview app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/java/in/panikkaran/webview app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
 
           cat << 'EOF' > settings.gradle
           include ':app'
@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 9
-              versionName "1.0.9"
+              versionCode 11
+              versionName "1.0.11"
             }
             signingConfigs {
               customSign {
@@ -149,22 +149,6 @@ jobs:
               </provider>
             </application>
           </manifest>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@mipmap/ic_launcher" />
-            <foreground android:drawable="@mipmap/ic_launcher" />
-          </adaptive-icon>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@mipmap/ic_launcher_round" />
-            <foreground android:drawable="@mipmap/ic_launcher_round" />
-          </adaptive-icon>
           EOF
 
           cat << 'EOF' > app/src/main/res/xml/file_paths.xml
@@ -430,7 +414,6 @@ jobs:
           def make_cover_square(img, target_px, zoom=1.08):
               img = img.convert("RGBA")
               w, h = img.size
-              # Center crop to square using min side, then zoom slightly to avoid outer border
               base_side = min(w, h)
               crop_side = max(1, int(base_side / zoom))
               left = max(0, (w - crop_side) // 2)
