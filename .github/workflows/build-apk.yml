@@ -243,6 +243,17 @@ jobs:
               }
             };
 
+            public class SwipeRefreshBridge {
+              @JavascriptInterface
+              public void setEnabled(boolean enabled) {
+                runOnUiThread(() -> {
+                  if (swipeRefreshLayout != null) {
+                    swipeRefreshLayout.setEnabled(enabled);
+                  }
+                });
+              }
+            }
+
             public class VibrateBridge {
               @JavascriptInterface
               public void vibrate(long milliseconds) {
@@ -383,6 +394,7 @@ jobs:
               }
 
               webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
+              webView.addJavascriptInterface(new SwipeRefreshBridge(), "AndroidSwipe");
 
               swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
               swipeRefreshLayout.setOnRefreshListener(() -> {
