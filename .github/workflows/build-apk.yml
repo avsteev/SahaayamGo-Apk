@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 13
-              versionName "1.0.13"
+              versionCode 14
+              versionName "1.0.14"
             }
             signingConfigs {
               customSign {
@@ -231,6 +231,18 @@ jobs:
             private ValueCallback<Uri[]> filePathCallback;
             private File cameraPhotoFile;
 
+            private final Handler sirenHandler = new Handler(Looper.getMainLooper());
+            private boolean isContinuousSirenRunning = false;
+
+            private final Runnable continuousVibrateRunnable = new Runnable() {
+              @Override
+              public void run() {
+                if (!isContinuousSirenRunning) return;
+                triggerPatternVibration(new long[]{0, 650, 200, 650, 200});
+                sirenHandler.postDelayed(this, 1650);
+              }
+            };
+
             public class VibrateBridge {
               @JavascriptInterface
               public void vibrate(long milliseconds) {
@@ -241,6 +253,41 @@ jobs:
               public void sirenVibrate() {
                 long[] pattern = {0, 500, 250, 500, 250, 700};
                 triggerPatternVibration(pattern);
+              }
+
+              @JavascriptInterface
+              public void startContinuousSiren() {
+                runOnUiThread(() -> {
+                  isContinuousSirenRunning = true;
+                  sirenHandler.removeCallbacks(continuousVibrateRunnable);
+                  sirenHandler.post(continuousVibrateRunnable);
+                });
+              }
+
+              @JavascriptInterface
+              public void stopContinuousSiren() {
+                runOnUiThread(() -> {
+                  isContinuousSirenRunning = false;
+                  sirenHandler.removeCallbacks(continuousVibrateRunnable);
+                  cancelVibration();
+                });
+              }
+            }
+
+            private void cancelVibration() {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null && vm.getDefaultVibrator() != null) {
+                    vm.getDefaultVibrator().cancel();
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null) {
+                    v.cancel();
+                  }
+                }
+              } catch (Exception ignored) {
               }
             }
 
@@ -290,6 +337,14 @@ jobs:
                 }
               } catch (Exception ignored) {
               }
+            }
+
+            @Override
+            protected void onDestroy() {
+              super.onDestroy();
+              isContinuousSirenRunning = false;
+              sirenHandler.removeCallbacks(continuousVibrateRunnable);
+              cancelVibration();
             }
 
             @Override
