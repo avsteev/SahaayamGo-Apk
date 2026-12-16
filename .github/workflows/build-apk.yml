@@ -103,7 +103,7 @@ jobs:
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
-              android:label="Panikkaran"
+              android:label="panikkaran.in"
               android:icon="@mipmap/ic_launcher"
               android:roundIcon="@mipmap/ic_launcher_round"
               android:usesCleartextTraffic="true"
@@ -131,7 +131,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-            <string name="app_name">Panikkaran</string>
+            <string name="app_name">panikkaran.in</string>
           </resources>
           EOF
 
@@ -194,6 +194,9 @@ jobs:
           EOF
 
           cp index.html app/src/main/assets/index.html
+          if [ -f logo.png ]; then
+            cp logo.png app/src/main/assets/logo.png
+          fi
 
           pip install --break-system-packages pillow >/dev/null 2>&1 || pip install pillow
 
@@ -252,9 +255,10 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           gradle wrapper --gradle-version 8.7
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk panikkaran.in.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: panikkaran-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: panikkaran.in-apk
+          path: panikkaran.in.apk
