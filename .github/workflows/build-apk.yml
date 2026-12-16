@@ -72,8 +72,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 1
-              versionName "1.0.1"
+              versionCode 2
+              versionName "1.0.2"
             }
             buildTypes {
               release {
@@ -103,6 +103,8 @@ jobs:
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
               android:label="Panikkaran"
+              android:icon="@mipmap/ic_launcher"
+              android:roundIcon="@mipmap/ic_launcher"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
               <activity
@@ -191,6 +193,46 @@ jobs:
           EOF
 
           cp index.html app/src/main/assets/index.html
+
+          python3 - << 'PYEOF'
+          import os, glob
+          from PIL import Image
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          candidates = ["logo.png", "icon.png", "logo.jpg", "logo.jpeg", "icon.jpg"]
+          src_img = None
+          for c in candidates:
+              if os.path.exists(c):
+                  src_img = c
+                  break
+
+          if src_img is None:
+              for ext in ["*.png", "*.jpg", "*.jpeg", "*.webp"]:
+                  files = [f for f in glob.glob(ext) if f.lower() != "index.html"]
+                  if files:
+                      src_img = files[0]
+                      break
+
+          for folder, px in sizes.items():
+              out_dir = os.path.join("app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              out_path = os.path.join(out_dir, "ic_launcher.png")
+              if src_img:
+                  im = Image.open(src_img).convert("RGBA")
+                  side = max(im.size)
+                  square = Image.new("RGBA", (side, side), (255, 255, 255, 0))
+                  square.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+                  square.resize((px, px), Image.Resampling.LANCZOS).save(out_path, "PNG")
+              else:
+                  Image.new("RGBA", (px, px), (24, 119, 242, 255)).save(out_path, "PNG")
+          PYEOF
 
       - name: Setup Android SDK & Build APK
         env:
