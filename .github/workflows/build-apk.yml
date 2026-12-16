@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 11
-              versionName "1.0.11"
+              versionCode 13
+              versionName "1.0.13"
             }
             signingConfigs {
               customSign {
@@ -120,6 +120,7 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.CAMERA" />
             <uses-feature android:name="android.hardware.camera" android:required="false" />
+            <uses-permission android:name="android.permission.VIBRATE" />
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
@@ -186,6 +187,7 @@ jobs:
           import android.Manifest;
           import android.app.Activity;
           import android.content.ClipData;
+          import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.content.pm.ResolveInfo;
@@ -195,8 +197,12 @@ jobs:
           import android.os.Environment;
           import android.os.Handler;
           import android.os.Looper;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
           import android.provider.MediaStore;
           import android.webkit.GeolocationPermissions;
+          import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
@@ -224,6 +230,67 @@ jobs:
             private SwipeRefreshLayout swipeRefreshLayout;
             private ValueCallback<Uri[]> filePathCallback;
             private File cameraPhotoFile;
+
+            public class VibrateBridge {
+              @JavascriptInterface
+              public void vibrate(long milliseconds) {
+                triggerVibration(milliseconds > 0 ? milliseconds : 800);
+              }
+
+              @JavascriptInterface
+              public void sirenVibrate() {
+                long[] pattern = {0, 500, 250, 500, 250, 700};
+                triggerPatternVibration(pattern);
+              }
+            }
+
+            private void triggerVibration(long ms) {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null) {
+                    Vibrator v = vm.getDefaultVibrator();
+                    if (v != null && v.hasVibrator()) {
+                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                    }
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                      v.vibrate(ms);
+                    }
+                  }
+                }
+              } catch (Exception ignored) {
+              }
+            }
+
+            private void triggerPatternVibration(long[] pattern) {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null) {
+                    Vibrator v = vm.getDefaultVibrator();
+                    if (v != null && v.hasVibrator()) {
+                      v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                    }
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                    } else {
+                      v.vibrate(pattern, -1);
+                    }
+                  }
+                }
+              } catch (Exception ignored) {
+              }
+            }
 
             @Override
             protected void onCreate(Bundle savedInstanceState) {
@@ -257,11 +324,17 @@ jobs:
               settings.setAllowContentAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
 
+              webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
+
               swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
               swipeRefreshLayout.setOnRefreshListener(() -> {
                 String js = "(function() {" +
-                    "  if (typeof window.refreshDashboard === 'function') { window.refreshDashboard(); }" +
-                    "  else if (typeof window.loadDashboard === 'function') { window.loadDashboard(); }" +
+                    "  document.querySelectorAll('input[type=\"file\"]').forEach(function(el){ el.value = ''; });" +
+                    "  document.querySelectorAll('form').forEach(function(f){ try { f.reset(); } catch(e){} });" +
+                    "  if (typeof window.resetWorkerForm === 'function') { try { window.resetWorkerForm(); } catch(e){} }" +
+                    "  if (typeof window.clearSelfie === 'function') { try { window.clearSelfie(); } catch(e){} }" +
+                    "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
+                    "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
                     "  window.dispatchEvent(new Event('panikkaran:refreshDashboard'));" +
                     "})();";
                 webView.evaluateJavascript(js, null);
@@ -272,7 +345,22 @@ jobs:
                 }, 800);
               });
 
-              webView.setWebViewClient(new WebViewClient());
+              webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                  super.onPageFinished(view, url);
+                  String shim = "(function() {" +
+                      "  if (window.AndroidVibrator && navigator) {" +
+                      "    navigator.vibrate = function(pat) {" +
+                      "      if (Array.isArray(pat)) { window.AndroidVibrator.sirenVibrate(); }" +
+                      "      else { window.AndroidVibrator.vibrate(Number(pat) || 800); }" +
+                      "      return true;" +
+                      "    };" +
+                      "  }" +
+                      "})();";
+                  view.evaluateJavascript(shim, null);
+                }
+              });
 
               webView.setWebChromeClient(new WebChromeClient() {
                 @Override
