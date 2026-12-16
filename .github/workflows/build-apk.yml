@@ -26,7 +26,7 @@ jobs:
 
       - name: Create Android WebView project
         run: |
-          mkdir -p app/src/main/java/in/panikkaran/webview app/src/main/res/layout app/src/main/res/values app/src/main/assets
+          mkdir -p app/src/main/java/in/panikkaran/webview app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
 
           cat << 'EOF' > settings.gradle
           include ':app'
@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 5
-              versionName "1.0.5"
+              versionCode 6
+              versionName "1.0.6"
             }
             signingConfigs {
               customSign {
@@ -138,8 +138,25 @@ jobs:
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
               </activity>
+              <provider
+                android:name="androidx.core.content.FileProvider"
+                android:authorities="${applicationId}.fileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                  android:name="android.support.FILE_PROVIDER_PATHS"
+                  android:resource="@xml/file_paths" />
+              </provider>
             </application>
           </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <external-files-path name="my_images" path="Pictures/" />
+            <cache-path name="camera_cache" path="Pictures/" />
+          </paths>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
@@ -168,8 +185,10 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.content.ClipData;
           import android.content.Intent;
           import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -202,7 +221,7 @@ jobs:
             private WebView webView;
             private SwipeRefreshLayout swipeRefreshLayout;
             private ValueCallback<Uri[]> filePathCallback;
-            private String cameraPhotoPath;
+            private File cameraPhotoFile;
 
             @Override
             protected void onCreate(Bundle savedInstanceState) {
@@ -267,40 +286,43 @@ jobs:
                   filePathCallback = callback;
 
                   Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                  if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
-                    File photoFile = null;
-                    try {
-                      photoFile = createImageFile();
-                    } catch (IOException ex) {
-                      ex.printStackTrace();
+                  cameraPhotoFile = null;
+                  try {
+                    cameraPhotoFile = createImageFile();
+                  } catch (IOException ex) {
+                    ex.printStackTrace();
+                    cameraPhotoFile = null;
+                  }
+
+                  if (cameraPhotoFile != null) {
+                    Uri photoURI = FileProvider.getUriForFile(
+                        MainActivity.this,
+                        getApplicationContext().getPackageName() + ".fileprovider",
+                        cameraPhotoFile
+                    );
+                    takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
+                    takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.LOLLIPOP) {
+                      takePictureIntent.setClipData(ClipData.newRawUri("", photoURI));
                     }
-                    if (photoFile != null) {
-                      cameraPhotoPath = "file:" + photoFile.getAbsolutePath();
-                      Uri photoURI = FileProvider.getUriForFile(
-                          MainActivity.this,
-                          getApplicationContext().getPackageName() + ".fileprovider",
-                          photoFile
-                      );
-                      takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
-                    } else {
-                      takePictureIntent = null;
+                    List<ResolveInfo> resInfoList = getPackageManager().queryIntentActivities(takePictureIntent, PackageManager.MATCH_DEFAULT_ONLY);
+                    for (ResolveInfo resolveInfo : resInfoList) {
+                      String packageName = resolveInfo.activityInfo.packageName;
+                      grantUriPermission(packageName, photoURI, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     }
+                  } else {
+                    takePictureIntent = null;
                   }
 
                   Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
                   contentSelectionIntent.addCategory(Intent.CATEGORY_OPENABLE);
                   contentSelectionIntent.setType("image/*");
 
-                  Intent[] intentArray;
-                  if (takePictureIntent != null) {
-                    intentArray = new Intent[]{takePictureIntent};
-                  } else {
-                    intentArray = new Intent[0];
-                  }
+                  Intent[] intentArray = (takePictureIntent != null) ? new Intent[]{takePictureIntent} : new Intent[0];
 
                   Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
                   chooserIntent.putExtra(Intent.EXTRA_INTENT, contentSelectionIntent);
-                  chooserIntent.putExtra(Intent.EXTRA_TITLE, "Select Image or Selfie");
+                  chooserIntent.putExtra(Intent.EXTRA_TITLE, "Take Selfie or Choose Image");
                   chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray);
 
                   startActivityForResult(chooserIntent, FILE_CHOOSER_RESULT_CODE);
@@ -315,6 +337,9 @@ jobs:
               String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
               String imageFileName = "SELFIE_" + timeStamp + "_";
               File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+              if (storageDir != null && !storageDir.exists()) {
+                storageDir.mkdirs();
+              }
               return File.createTempFile(imageFileName, ".jpg", storageDir);
             }
 
@@ -327,15 +352,12 @@ jobs:
                 }
                 Uri[] results = null;
                 if (resultCode == Activity.RESULT_OK) {
-                  if (data == null || data.getData() == null) {
-                    if (cameraPhotoPath != null) {
-                      results = new Uri[]{Uri.parse(cameraPhotoPath)};
-                    }
-                  } else {
-                    String dataString = data.getDataString();
-                    if (dataString != null) {
-                      results = new Uri[]{Uri.parse(dataString)};
-                    }
+                  if (data != null && data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                  } else if (data != null && data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    results = new Uri[]{data.getClipData().getItemAt(0).getUri()};
+                  } else if (cameraPhotoFile != null && cameraPhotoFile.exists() && cameraPhotoFile.length() > 0) {
+                    results = new Uri[]{Uri.fromFile(cameraPhotoFile)};
                   }
                 }
                 filePathCallback.onReceiveValue(results);
@@ -346,43 +368,6 @@ jobs:
             }
           }
           EOF
-
-          mkdir -p app/src/main/res/xml
-          cat << 'EOF' > app/src/main/res/xml/file_paths.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <paths xmlns:android="http://schemas.android.com/apk/res/android">
-            <external-files-path name="my_images" path="Pictures/" />
-          </paths>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/providers.xml
-          <resources>
-            <string name="file_provider_authority">in.panikkaran.webview.fileprovider</string>
-          </resources>
-          EOF
-
-          python3 - << 'PYEOF'
-          manifest_path = "app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              content = f.read()
-
-          provider_xml = """
-              <provider
-                android:name="androidx.core.content.FileProvider"
-                android:authorities="${applicationId}.fileprovider"
-                android:exported="false"
-                android:grantUriPermissions="true">
-                <meta-data
-                  android:name="android.support.FILE_PROVIDER_PATHS"
-                  android:resource="@xml/file_paths" />
-              </provider>
-            </application>"""
-
-          if "androidx.core.content.FileProvider" not in content:
-              content = content.replace("    </application>", provider_xml)
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(content)
-          PYEOF
 
           cp index.html app/src/main/assets/index.html
           if [ -f logo.png ]; then
