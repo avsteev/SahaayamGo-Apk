@@ -13,9 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Check index.html
+      - name: Check index.html and logo.png
         run: |
           test -f index.html
+          ls -la
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -72,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 2
-              versionName "1.0.2"
+              versionCode 3
+              versionName "1.0.3"
             }
             buildTypes {
               release {
@@ -104,7 +105,7 @@ jobs:
             <application
               android:label="Panikkaran"
               android:icon="@mipmap/ic_launcher"
-              android:roundIcon="@mipmap/ic_launcher"
+              android:roundIcon="@mipmap/ic_launcher_round"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
               <activity
@@ -206,7 +207,7 @@ jobs:
               "mipmap-xxxhdpi": 192,
           }
 
-          candidates = ["logo.png", "icon.png", "logo.jpg", "logo.jpeg", "icon.jpg"]
+          candidates = ["logo.png", "icon.png", "logo.jpg", "logo.jpeg", "icon.jpg", "icon.jpeg", "logo.webp", "icon.webp"]
           src_img = None
           for c in candidates:
               if os.path.exists(c):
@@ -220,18 +221,23 @@ jobs:
                       src_img = files[0]
                       break
 
+          print("Using logo image:", src_img)
+
           for folder, px in sizes.items():
               out_dir = os.path.join("app/src/main/res", folder)
               os.makedirs(out_dir, exist_ok=True)
-              out_path = os.path.join(out_dir, "ic_launcher.png")
               if src_img:
                   im = Image.open(src_img).convert("RGBA")
                   side = max(im.size)
-                  square = Image.new("RGBA", (side, side), (255, 255, 255, 0))
+                  square = Image.new("RGBA", (side, side), (255, 255, 255, 255))
                   square.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
-                  square.resize((px, px), Image.Resampling.LANCZOS).save(out_path, "PNG")
+                  resized = square.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
               else:
-                  Image.new("RGBA", (px, px), (24, 119, 242, 255)).save(out_path, "PNG")
+                  fallback = Image.new("RGBA", (px, px), (24, 119, 242, 255))
+                  fallback.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+                  fallback.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           PYEOF
 
       - name: Setup Android SDK & Build APK
@@ -250,3 +256,4 @@ jobs:
         with:
           name: panikkaran-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          
