@@ -15,7 +15,6 @@ jobs:
 
       - name: Check index.html
         run: |
-          ls -la
           test -f index.html
 
       - name: Setup Java
@@ -23,9 +22,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Create Android WebView project
         run: |
@@ -183,8 +179,14 @@ jobs:
 
           cp index.html app/src/main/assets/index.html
 
-      - name: Generate Gradle Wrapper and Build APK
+      - name: Setup Android SDK & Build APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           gradle wrapper --gradle-version 8.7
           ./gradlew assembleDebug
 
