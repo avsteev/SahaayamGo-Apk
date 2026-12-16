@@ -176,11 +176,12 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 400;
+      z-index: 450;
     }
     .app-info-box {
       width: 100%;
@@ -190,6 +191,11 @@
       padding: 20px 18px;
       box-shadow: 0 22px 48px rgba(15, 23, 42, 0.35);
       border: 1.5px solid #cbd5e1;
+      animation: popInSoft 0.18s ease-out;
+    }
+    @keyframes popInSoft {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .app-info-logo-row {
       display: flex;
@@ -218,17 +224,28 @@
       border-radius: 999px;
       margin-bottom: 8px;
     }
+    .app-info-badge.warn {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .app-info-badge.success {
+      background: var(--accent-soft);
+      color: var(--primary);
+      border-color: #a7f3d0;
+    }
     .app-info-title {
       margin: 0 0 6px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
       color: var(--primary);
     }
     .app-info-text {
       font-size: 13px;
       color: var(--text-sub);
-      line-height: 1.5;
-      margin: 0 0 12px;
+      line-height: 1.52;
+      margin: 0 0 14px;
+      font-weight: 600;
     }
     .app-info-points {
       background: #f8fafc;
@@ -1516,10 +1533,23 @@
     </div>
   </div>
 
+  <!-- Stylish Custom Popup Modal (Replaces Browser file:// Alert Popups) -->
+  <div id="niceAlertModal" class="app-info-overlay hidden" onclick="closeNiceAlert()">
+    <div class="app-info-box" id="niceAlertBox" onclick="event.stopPropagation()">
+      <div class="app-info-logo-row">
+        <span class="app-info-badge warn" id="niceAlertBadge" style="margin:0;">⚠️ ATTENTION</span>
+        <img src="./logo.png?v=2" alt="Panikkaran Logo" class="app-info-logo-img" />
+      </div>
+      <h3 class="app-info-title" id="niceAlertTitle">Notice</h3>
+      <p class="app-info-text" id="niceAlertMessage"></p>
+      <button type="button" class="submit-btn" id="niceAlertOkBtn" onclick="closeNiceAlert()">OK</button>
+    </div>
+  </div>
+
   <div id="urgentPopupAlert" class="popup-alert-overlay hidden" onclick="dismissPopupAndStopAlarm()">
     <div class="popup-alert-box" id="urgentPopupBox" onclick="event.stopPropagation()">
-      <div class="alert-top-badge" id="popupBadgeText">🔔 New Worker</div>
-      <h3 class="alert-title" id="popupAlertTitle">New Worker</h3>
+      <div class="alert-top-badge" id="popupBadgeText">🔔 New Work Alert</div>
+      <h3 class="alert-title" id="popupAlertTitle">New Work Alert</h3>
       <div class="alert-desc" id="popupAlertBody"></div>
       <div class="req-actions-2" id="popupActionRow">
         <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
@@ -1889,6 +1919,48 @@
     const KEY_REQUESTS = "pk_requests_kerala_v1_0_1_worker_v1";
     const KEY_ACTIVE_WORKER = "pk_active_worker_kerala_v1_0_1_worker_v1";
     const ADMIN_SECRET_CODE = "PKADMIN";
+
+    let niceAlertCallback = null;
+
+    window.showNicePopup = function(options) {
+      const opts = typeof options === "string" ? { message: options } : (options || {});
+      const modal = document.getElementById("niceAlertModal");
+      const badge = document.getElementById("niceAlertBadge");
+      const titleEl = document.getElementById("niceAlertTitle");
+      const msgEl = document.getElementById("niceAlertMessage");
+      const okBtn = document.getElementById("niceAlertOkBtn");
+
+      if (!modal || !titleEl || !msgEl || !okBtn) {
+        alert(opts.message || "");
+        if (typeof opts.onClose === "function") opts.onClose();
+        return;
+      }
+
+      const kind = opts.type || "warn";
+      badge.classList.remove("warn", "success");
+      if (kind === "success") {
+        badge.classList.add("success");
+        badge.textContent = opts.badge || "✅ REGISTERED";
+      } else {
+        badge.classList.add("warn");
+        badge.textContent = opts.badge || "⚠️ REQUIRED FIELD";
+      }
+
+      titleEl.textContent = opts.title || (kind === "success" ? "Success" : "Please Check");
+      msgEl.textContent = opts.message || "";
+      okBtn.textContent = opts.buttonText || "OK";
+      niceAlertCallback = typeof opts.onClose === "function" ? opts.onClose : null;
+
+      modal.classList.remove("hidden");
+    };
+
+    window.closeNiceAlert = function() {
+      const modal = document.getElementById("niceAlertModal");
+      if (modal) modal.classList.add("hidden");
+      const cb = niceAlertCallback;
+      niceAlertCallback = null;
+      if (typeof cb === "function") cb();
+    };
 
     const KERALA_DISTRICTS = [
       "Thiruvananthapuram",
@@ -2893,7 +2965,7 @@
             ? "✔ Work Request Accepted"
             : r.status === "DISMISSED"
               ? "🚫 Work Request Dismissed"
-              : "⏳ New Worker Pending";
+              : "⏳ New Work Alert Pending";
 
         const canRate = r.status === "ACCEPTED" || r.status === "COMPLETED";
         const currentStars = r.ratingGiven || 0;
@@ -3105,8 +3177,8 @@
 
       const box = document.getElementById("urgentPopupBox");
       box.classList.remove("accepted-alert");
-      document.getElementById("popupBadgeText").textContent = "🔔 New Worker";
-      document.getElementById("popupAlertTitle").textContent = "New Worker";
+      document.getElementById("popupBadgeText").textContent = "🔔 New Work Alert";
+      document.getElementById("popupAlertTitle").textContent = "New Work Alert";
       document.getElementById("popupAlertBody").textContent = `${title ? title + " • " : ""}${workAndLocationText}`;
       document.getElementById("popupActionRow").innerHTML = `
         <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
@@ -3127,7 +3199,7 @@
       const fireSystemNotification = () => {
         try {
           if ("Notification" in window && Notification.permission === "granted") {
-            const n = new Notification("New Worker", {
+            const n = new Notification("New Work Alert", {
               body: `${title ? title + " • " : ""}${workAndLocationText}`,
               tag: "panikkaran-popup-" + Date.now(),
               renotify: true,
@@ -3257,7 +3329,12 @@
     document.getElementById("workerLoginBtn").addEventListener("click", () => {
       const rawVal = document.getElementById("workerLoginInput").value.trim();
       if (!rawVal) {
-        alert("Please enter your registered phone number or Worker ID (e.g. PK-101).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORKER LOGIN",
+          title: "Phone Number or ID Required",
+          message: "Please enter your registered phone number or Worker ID (e.g. PK-101)."
+        });
         return;
       }
 
@@ -3281,7 +3358,12 @@
       });
 
       if (!foundWorker) {
-        alert("No worker found with that phone number or ID. Please register below.");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ NOT FOUND",
+          title: "Worker Account Not Found",
+          message: "No worker found with that phone number or ID. Please register below."
+        });
         return;
       }
 
@@ -3505,7 +3587,12 @@
       const note = document.getElementById("custWorkNote").value.trim() || "Work needed";
 
       if (!custName || custPhone.length < 10 || !custLocation) {
-        alert("Please fill Name (*), Location (*), and a valid 10-digit Phone Number (*).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORK REQUEST",
+          title: "Missing Required Details",
+          message: "Please fill Name (*), Location (*), and a valid 10-digit Phone Number (*)."
+        });
         return;
       }
 
@@ -3656,7 +3743,7 @@
               <strong>Location:</strong> ${r.location}<br/>
               <strong>Phone:</strong> +${r.custPhone}
             </div>
-            <span class="status-pill status-pending">⏳ New Worker</span>
+            <span class="status-pill status-pending">⏳ New Work Alert</span>
             <div class="req-actions-3">
               <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
               <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
@@ -3678,19 +3765,39 @@
       const rawPhone = document.getElementById("regPhone").value.trim().replace(/\D/g, "");
 
       if (!name) {
-        alert("Please enter your Full Name (*).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORKER REGISTRATION",
+          title: "Full Name Required",
+          message: "Please enter your Full Name (*)."
+        });
         return;
       }
       if (!cat) {
-        alert("Please select a Work Category (*).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORKER REGISTRATION",
+          title: "Work Category Required",
+          message: "Please select a Work Category (*)."
+        });
         return;
       }
       if (!area) {
-        alert("Please select or enter your Service Area (*).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORKER REGISTRATION",
+          title: "Service Area Required",
+          message: "Please select or enter your Service Area (*)."
+        });
         return;
       }
       if (rawPhone.length < 10) {
-        alert("Please enter a valid 10-digit Phone Number (*).");
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ WORKER REGISTRATION",
+          title: "Valid Phone Number Required",
+          message: "Please enter a valid 10-digit Phone Number (*)."
+        });
         return;
       }
 
@@ -3724,7 +3831,12 @@
       resetWorkerFormAndSelfie();
 
       syncWorkerSection();
-      alert(`${name} registered (${area})! Your ID Card (${cardNo}) is ready.`);
+      showNicePopup({
+        type: "success",
+        badge: "✅ REGISTRATION COMPLETE",
+        title: "Worker ID Card Ready",
+        message: `${name} registered (${area})! Your ID Card (${cardNo}) is ready.`
+      });
     });
 
     populateLocationDropdowns();
