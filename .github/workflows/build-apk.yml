@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 6
-              versionName "1.0.6"
+              versionCode 8
+              versionName "1.0.8"
             }
             signingConfigs {
               customSign {
@@ -193,6 +193,8 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.provider.MediaStore;
           import android.webkit.GeolocationPermissions;
           import android.webkit.PermissionRequest;
@@ -255,17 +257,22 @@ jobs:
               settings.setAllowContentAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
 
-              swipeRefreshLayout.setOnRefreshListener(() -> webView.reload());
-
-              webView.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                  super.onPageFinished(view, url);
-                  if (swipeRefreshLayout.isRefreshing()) {
+              swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
+              swipeRefreshLayout.setOnRefreshListener(() -> {
+                String js = "(function() {" +
+                    "  if (typeof window.refreshDashboard === 'function') { window.refreshDashboard(); }" +
+                    "  else if (typeof window.loadDashboard === 'function') { window.loadDashboard(); }" +
+                    "  window.dispatchEvent(new Event('panikkaran:refreshDashboard'));" +
+                    "})();";
+                webView.evaluateJavascript(js, null);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                  if (swipeRefreshLayout != null && swipeRefreshLayout.isRefreshing()) {
                     swipeRefreshLayout.setRefreshing(false);
                   }
-                }
+                }, 800);
               });
+
+              webView.setWebViewClient(new WebViewClient());
 
               webView.setWebChromeClient(new WebChromeClient() {
                 @Override
