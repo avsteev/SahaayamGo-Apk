@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Panikkaran.in - Kerala's No.1 Free Service Network</title>
+  <title>SahaayamGo - ‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --primary: #064e3b;
@@ -17,16 +19,16 @@
       --info: #1d4ed8;
       --info-soft: #eff6ff;
       --wa: #16a34a;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --surface: #f8fafc;
       --card: #ffffff;
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-ml: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-      --shadow-card: 0 10px 26px rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 8px 20px rgba(15, 23, 42, 0.05);
     }
 
     * {
@@ -45,6 +47,7 @@
       color: var(--text-main);
     }
 
+    /* Splash Screen */
     #splash {
       position: fixed;
       inset: 0;
@@ -65,9 +68,9 @@
       pointer-events: none;
     }
     .splash-ring {
-      width: 126px;
-      height: 126px;
-      border-radius: 34px;
+      width: 122px;
+      height: 122px;
+      border-radius: 32px;
       background: rgba(255, 255, 255, 0.16);
       border: 1.5px solid rgba(167, 243, 208, 0.55);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(16, 185, 129, 0.25);
@@ -76,25 +79,25 @@
       justify-content: center;
     }
     .splash-logo-inner {
-      width: 106px;
-      height: 106px;
-      border-radius: 26px;
+      width: 102px;
+      height: 102px;
+      border-radius: 24px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 3px;
       box-shadow: 0 8px 20px rgba(2, 44, 34, 0.3);
       overflow: hidden;
     }
     .splash-logo-inner img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      border-radius: 22px;
+      object-fit: cover;
+      border-radius: 21px;
     }
     .brand-stylish-en {
-      margin: 18px 0 4px;
+      margin: 18px 0 6px;
       font-size: 32px;
       font-weight: 900;
       letter-spacing: -0.6px;
@@ -104,16 +107,18 @@
       filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.28));
     }
     .brand-stylish-ml {
-      font-size: 16px;
-      font-weight: 900;
-      color: #ecfdf5;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #fde68a;
+      letter-spacing: 0.2px;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      white-space: nowrap;
     }
     .brand-stylish-sub {
       font-size: 10px;
       font-weight: 900;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
       color: #6ee7b7;
       background: rgba(2, 44, 34, 0.45);
@@ -121,12 +126,6 @@
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
-    }
-    .splash-ml {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.9);
-      max-width: 300px;
-      line-height: 1.5;
     }
     .splash-progress-wrap {
       width: 210px;
@@ -172,29 +171,35 @@
       margin-top: 2px;
     }
 
+    /* Popups */
     .app-info-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 450;
+      z-index: 600;
     }
     .app-info-box {
       width: 100%;
-      max-width: 390px;
+      max-width: 396px;
       background: #ffffff;
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 20px 18px;
-      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.38);
       border: 1.5px solid #cbd5e1;
-      animation: popInSoft 0.18s ease-out;
+      animation: popInSoft 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .app-info-box.celebration-box {
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      border: 2px solid #34d399;
+      box-shadow: 0 26px 60px rgba(4, 120, 87, 0.32);
     }
     @keyframes popInSoft {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .app-info-logo-row {
@@ -202,27 +207,30 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .app-info-logo-img {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 13px;
-      object-fit: contain;
+      object-fit: cover;
       background: #ffffff;
       padding: 2px;
       border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
     }
     .app-info-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: var(--accent-soft);
       color: var(--primary);
       border: 1px solid #a7f3d0;
       font-size: 10px;
       font-weight: 900;
-      padding: 4px 10px;
+      padding: 4.5px 11px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      letter-spacing: 0.4px;
     }
     .app-info-badge.warn {
       background: var(--danger-soft);
@@ -230,15 +238,16 @@
       border-color: #fecaca;
     }
     .app-info-badge.success {
-      background: var(--accent-soft);
-      color: var(--primary);
-      border-color: #a7f3d0;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      border-color: #059669;
     }
     .app-info-title {
       margin: 0 0 6px;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--primary);
+      letter-spacing: -0.2px;
     }
     .app-info-text {
       font-size: 13px;
@@ -257,11 +266,55 @@
       color: var(--text-main);
       line-height: 1.55;
     }
+    .reg-success-card {
+      background: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.1);
+    }
+    .reg-success-id-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .reg-success-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .reg-success-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6.5px 9px;
+    }
+    .reg-success-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-ml);
+      text-transform: uppercase;
+    }
+    .reg-success-val {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 1px;
+    }
 
+    /* Top Bar */
     .topbar {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -277,74 +330,79 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex-shrink: 0;
+      flex: 1;
+      overflow: hidden;
     }
     .top-logo-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px;
+      padding: 1.5px;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
       border: 1px solid #cbd5e1;
       overflow: hidden;
     }
     .top-logo-box img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      border-radius: 9px;
+      object-fit: cover;
+      border-radius: 8.5px;
+    }
+    .brand-text-col {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
     }
     .top-title-en {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       letter-spacing: -0.3px;
       background: linear-gradient(95deg, #022c22 0%, #047857 55%, #059669 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      line-height: 1.1;
+      line-height: 1.15;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .top-title-ml {
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 9.8px;
+      font-weight: 700;
       color: var(--text-sub);
       line-height: 1.25;
-      margin-top: 1px;
+      margin-top: 1.5px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .top-loc-controls {
       display: flex;
       align-items: center;
       gap: 5px;
-      min-width: 0;
-      flex: 1;
-      justify-content: flex-end;
-      position: relative;
+      flex-shrink: 0;
     }
     .top-loc-trigger {
       background: var(--surface);
       color: var(--text-main);
-      padding: 6px 9px;
-      border-radius: 10px;
+      padding: 6px 8px;
+      border-radius: 9px;
       font-size: 10.5px;
       font-weight: 800;
       border: 1px solid #cbd5e1;
       outline: none;
       cursor: pointer;
-      max-width: 112px;
-      min-width: 82px;
+      width: 96px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
     }
     .top-loc-label {
       overflow: hidden;
@@ -353,7 +411,7 @@
     }
     .top-area-dropdown {
       position: fixed;
-      top: 56px;
+      top: 54px;
       right: 10px;
       width: 245px;
       max-width: calc(100vw - 20px);
@@ -374,7 +432,7 @@
     }
     .top-dd-search-input {
       width: 100%;
-      padding: 7px 10px;
+      padding: 7.5px 10px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
@@ -388,7 +446,7 @@
       background: #ffffff;
     }
     .top-dd-list {
-      max-height: 288px;
+      max-height: 270px;
       overflow-y: auto;
     }
     .top-area-option {
@@ -418,14 +476,16 @@
       background: var(--primary);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 6.5px 9px;
+      border-radius: 9px;
+      padding: 6.5px 8px;
       font-size: 10px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
+    /* Custom Select & Popups */
     .custom-select-wrap {
       position: relative;
       margin-bottom: 10px;
@@ -434,9 +494,9 @@
       width: 100%;
       padding: 9.5px 12px;
       border-radius: 11px;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
       background: #ffffff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-main);
       cursor: pointer;
@@ -449,6 +509,7 @@
       box-shadow: var(--shadow-sm);
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+    .custom-select-trigger:hover,
     .custom-select-trigger:focus,
     .custom-select-trigger.open {
       border-color: var(--primary-mid);
@@ -526,108 +587,168 @@
       margin-bottom: 16px;
     }
 
+    /* Main Container */
     .container {
-      padding: 12px 12px 88px;
+      padding: 10px 10px 76px;
       max-width: 680px;
       margin: 0 auto;
     }
 
+    /* Sleek & Compact Hero Banner */
     .hero-banner {
-      background: linear-gradient(135deg, #022c22 0%, #064e3b 55%, #047857 100%);
-      border-radius: 18px;
-      padding: 15px 14px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #022c22 0%, #064e3b 52%, #059669 100%);
+      border-radius: 16px;
+      padding: 12px 12px 13px;
       color: #fff;
-      margin-bottom: 10px;
-      box-shadow: 0 10px 24px rgba(6, 78, 59, 0.18);
-      border: 1px solid rgba(167, 243, 208, 0.22);
+      margin-bottom: 8px;
+      box-shadow: 0 8px 20px rgba(6, 78, 59, 0.18);
+      border: 1px solid rgba(167, 243, 208, 0.28);
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      top: -28px;
+      right: -28px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 230, 138, 0.24) 0%, rgba(253, 230, 138, 0) 70%);
+      pointer-events: none;
     }
     .hero-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
     }
     .hero-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(167, 243, 208, 0.35);
+      border: 1px solid rgba(167, 243, 208, 0.34);
       color: #ecfdf5;
-      font-size: 10px;
+      font-size: 8.8px;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 7px;
       border-radius: 999px;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.35px;
+    }
+    .hero-pill.gold-pill {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(253, 230, 138, 0.5);
+      color: #fde68a;
     }
     .hero-banner h2 {
-      margin: 0 0 3px;
-      font-size: 17.5px;
+      margin: 0 0 2px;
+      font-size: 14.5px;
       font-weight: 900;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.15px;
+      line-height: 1.32;
+      color: #ffffff;
+      position: relative;
+      z-index: 1;
     }
     .hero-sub-ml {
-      font-size: 11px;
-      color: #a7f3d0;
-      margin-bottom: 5px;
-      font-weight: 700;
-    }
-    .hero-banner p {
-      margin: 0 0 11px;
-      font-size: 12px;
-      color: rgba(236, 253, 245, 0.92);
-      line-height: 1.38;
+      font-size: 10.5px;
+      color: #d1fae5;
+      margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      position: relative;
+      z-index: 1;
     }
     .search-row {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       align-items: center;
+      position: relative;
+      z-index: 1;
     }
     .search-input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 13px;
+      padding: 8.5px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 12px;
       background: #ffffff;
       color: var(--text-main);
       outline: none;
       font-weight: 600;
+      box-shadow: 0 2px 8px rgba(2, 44, 34, 0.14);
+    }
+    .search-input:focus {
+      border-color: #fde68a;
+      box-shadow: 0 0 0 2.5px rgba(253, 230, 138, 0.35);
     }
     .clear-search-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 11.5px;
-      font-weight: 800;
+      background: #fbbf24;
+      color: #064e3b;
+      border: none;
+      border-radius: 10px;
+      padding: 8.5px 10px;
+      font-size: 11px;
+      font-weight: 900;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
+    /* Simple Trust Strip */
+    .mini-trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mini-trust-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 7px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .mini-trust-top {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .mini-trust-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Track Strip */
     .track-strip {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid #cbd5e1;
-      border-radius: 15px;
-      padding: 9px 11px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 8.5px 10px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       box-shadow: var(--shadow-sm);
     }
     .track-left-group {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
     .track-icon-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
       border: 1px solid #bfdbfe;
       display: flex;
@@ -642,10 +763,10 @@
       line-height: 1.2;
     }
     .track-strip-sub {
-      font-size: 10px;
+      font-size: 9.8px;
       color: var(--text-sub);
       font-weight: 600;
-      margin-top: 2px;
+      margin-top: 1.5px;
       line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
@@ -655,8 +776,8 @@
       background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 6.5px 10px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
@@ -664,14 +785,232 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.2);
     }
 
+    /* Live Map Box directly below clicked request */
+    .live-map-panel {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 10px;
+      margin: 6px 0 10px;
+    }
+    .live-map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .live-map-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+    .live-map-dist {
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .live-move-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 6px 8px;
+      margin-bottom: 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .live-pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin-right: 5px;
+      animation: liveBlink 1s infinite alternate;
+    }
+    @keyframes liveBlink {
+      from { opacity: 0.35; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+    .live-move-toggle-btn {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .inline-worker-map {
+      display: block;
+      width: 100%;
+      min-height: 225px;
+      height: 225px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .bike-div-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 18px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.45);
+    }
+    .home-div-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #047857;
+      color: #ffffff;
+      font-size: 15px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(4, 120, 87, 0.4);
+    }
+    .live-map-meta {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .gmaps-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      background: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Collapsible Live Active & Old History Sections */
+    .collapsible-section-btn {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      margin: 8px 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+    }
+    .collapsible-section-btn.live-sec {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .collapsible-section-btn.old-sec {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      margin-top: 10px;
+    }
+    .history-tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .history-tab-btn {
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .history-tab-btn.active {
+      background: #064e3b;
+      color: #ffffff;
+      border-color: #064e3b;
+    }
+
+    /* Star Rating Box inside Track Modal */
+    .rating-box {
+      margin-top: 9px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 11px;
+      padding: 8px 9px;
+    }
+    .star-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .star-btn {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #cbd5e1;
+      font-weight: 900;
+    }
+    .star-btn.active {
+      color: #f59e0b;
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .review-input {
+      width: 100%;
+      padding: 6.5px 9px;
+      border-radius: 8px;
+      border: 1px solid #fcd34d;
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      margin-bottom: 6px;
+    }
+
+    /* Compact Dashboard & Categories */
     .dashboard-panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px;
       box-shadow: var(--shadow);
     }
     .sec-head {
@@ -679,34 +1018,35 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 0 0 10px;
+      margin: 0 0 9px;
     }
     .sec-head h3 {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 900;
       letter-spacing: -0.2px;
+      color: var(--text-main);
     }
-    .sec-head span {
-      font-size: 10.5px;
-      color: var(--text-ml);
-      font-weight: 700;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
+    .sec-pill-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--accent-soft);
+      border: 1px solid #a7f3d0;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
     }
     .cat-item {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid #e2e8f0;
-      border-radius: 15px;
-      padding: 11px 6px;
+      border-radius: 13px;
+      padding: 10px 6px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -720,19 +1060,18 @@
     }
     .cat-item:hover {
       transform: translateY(-1.5px);
-      border-color: #a7f3d0;
-      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.09);
+      border-color: #6ee7b7;
+      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.1);
     }
     .cat-item:active {
-      transform: translateY(0) scale(0.98);
-      border-color: #cbd5e1;
-      background: #f1f5f9;
-      box-shadow: var(--shadow-sm);
+      transform: scale(0.98);
+      background: var(--accent-soft);
+      border-color: #10b981;
     }
     .cat-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -740,16 +1079,10 @@
       border: 1px solid rgba(255, 255, 255, 0.75);
     }
     .cat-name {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      line-height: 1.18;
+      line-height: 1.2;
       color: var(--text-main);
-    }
-    .cat-ml {
-      font-size: 10px;
-      color: var(--text-sub);
-      font-weight: 700;
-      line-height: 1.15;
     }
 
     .hidden { display: none !important; }
@@ -762,7 +1095,7 @@
       margin-bottom: 10px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 8px 10px;
       box-shadow: var(--shadow-sm);
     }
@@ -770,14 +1103,14 @@
       background: var(--surface);
       border: 1px solid #cbd5e1;
       color: var(--text-main);
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .view-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--primary);
       flex: 1;
@@ -785,22 +1118,23 @@
     }
 
     .cat-group-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--primary);
       background: var(--accent-soft);
       border: 1px solid #a7f3d0;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
       margin: 10px 0 8px;
     }
 
+    /* Worker Login & Enhanced Register Form */
     .login-box {
       background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
       border: 1px solid #bbf7d0;
-      border-radius: 18px;
-      padding: 15px 14px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 13px 13px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-card);
       position: relative;
       overflow: hidden;
@@ -811,7 +1145,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 4px;
+      height: 3.5px;
       background: linear-gradient(90deg, #064e3b 0%, #10b981 60%, #f59e0b 100%);
     }
     .auth-card-head {
@@ -819,86 +1153,79 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .auth-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #064e3b;
       color: #ecfdf5;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.4px;
-      padding: 3px 9px;
+      padding: 2.5px 8px;
       border-radius: 999px;
       text-transform: uppercase;
     }
     .login-box-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--primary);
-      margin-bottom: 3px;
-      letter-spacing: -0.2px;
+      margin-bottom: 2px;
     }
     .login-box-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-sub);
-      margin-bottom: 11px;
-      line-height: 1.42;
+      margin-bottom: 10px;
+      line-height: 1.4;
       font-weight: 600;
     }
     .login-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
     .login-input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 9px 11px;
+      border-radius: 10px;
       border: 1.5px solid #cbd5e1;
-      font-size: 12.5px;
+      font-size: 12px;
       background: #ffffff;
       outline: none;
       font-weight: 700;
       color: var(--text-main);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .login-input:focus {
       border-color: var(--primary-mid);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
     }
     .login-btn {
-      padding: 10px 15px;
+      padding: 9px 14px;
       border: none;
-      border-radius: 11px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.24);
-      transition: transform 0.15s ease;
-    }
-    .login-btn:active {
-      transform: scale(0.97);
     }
 
     .reg-hero-strip {
-      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      background: linear-gradient(125deg, #022c22 0%, #064e3b 55%, #059669 100%);
       color: #ffffff;
-      border-radius: 16px 16px 0 0;
-      padding: 12px 14px;
-      margin: -14px -14px 14px;
+      border-radius: 15px 15px 0 0;
+      padding: 13px 14px;
+      margin: -13px -13px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .reg-hero-title {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 900;
       letter-spacing: -0.2px;
     }
@@ -909,24 +1236,55 @@
       margin-top: 2px;
     }
     .reg-free-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(167, 243, 208, 0.45);
-      color: #ecfdf5;
-      font-size: 10px;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fde68a;
+      font-size: 9.5px;
       font-weight: 900;
-      padding: 4px 9px;
+      padding: 3.5px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
+    .reg-section-tag {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary-mid);
+      background: var(--accent-soft);
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 4px 9px;
+      margin: 12px 0 9px;
+    }
+    .reg-section-tag:first-of-type {
+      margin-top: 0;
+    }
+    .reg-perks-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .reg-perk-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
 
+    /* Admin & Cards */
     .admin-box {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #f8fafc;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
-      position: relative;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .admin-stats-grid {
@@ -938,17 +1296,17 @@
     .admin-stat-card {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 11px;
-      padding: 8px 5px;
+      border-radius: 10px;
+      padding: 7px 4px;
       text-align: center;
     }
     .admin-stat-num {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #6ee7b7;
     }
     .admin-stat-lbl {
-      font-size: 9.5px;
+      font-size: 9px;
       color: #cbd5e1;
       margin-top: 2px;
       font-weight: 700;
@@ -965,100 +1323,91 @@
       border: 1.5px solid #a7f3d0;
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-width: 118px;
+      min-width: 115px;
       white-space: nowrap;
     }
     .admin-note-box {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 11px;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 10.5px;
       color: #e2e8f0;
-      line-height: 1.45;
+      line-height: 1.42;
       margin-bottom: 10px;
     }
     .admin-log-item {
       background: #ffffff;
       color: var(--text-main);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 9px 11px;
       margin-bottom: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .id-card {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid #cbd5e1;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-card);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .id-card:hover {
-      transform: translateY(-2px);
-      border-color: #6ee7b7;
-      box-shadow: 0 14px 30px rgba(6, 78, 59, 0.11);
     }
     .id-card-banner {
       background: linear-gradient(135deg, #022c22 0%, #064e3b 55%, #047857 100%);
       color: #ffffff;
-      padding: 8px 13px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.4px;
-      border-bottom: 1px solid rgba(167, 243, 208, 0.25);
+      letter-spacing: 0.3px;
     }
     .id-banner-brand {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .id-badge-num {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(253, 230, 138, 0.65);
-      padding: 2.5px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 900;
       color: #fde68a;
-      letter-spacing: 0.3px;
     }
     .id-card-body {
-      padding: 13px;
+      padding: 11px;
     }
     .id-top-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .id-photo-box {
-      width: 62px;
-      height: 68px;
-      border-radius: 14px;
+      width: 54px;
+      height: 60px;
+      border-radius: 12px;
       background: linear-gradient(145deg, #064e3b 0%, #047857 55%, #10b981 100%);
       color: #ffffff;
-      font-size: 23px;
+      font-size: 20px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
-      border: 2px solid #a7f3d0;
-      box-shadow: 0 6px 14px rgba(6, 78, 59, 0.16);
+      border: 1.5px solid #a7f3d0;
     }
     .id-photo-box img {
       width: 100%;
@@ -1076,13 +1425,12 @@
       gap: 6px;
     }
     .id-name {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--text-main);
-      letter-spacing: -0.2px;
     }
     .id-live-chip {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
@@ -1097,149 +1445,128 @@
       border-color: #cbd5e1;
     }
     .id-role {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--primary-mid);
-      margin-top: 2.5px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      margin-top: 2px;
     }
     .rating-pill {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      margin-top: 5px;
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      margin-top: 4px;
+      background: #fffbeb;
       color: #92400e;
       border: 1px solid #fcd34d;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2.5px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
     .id-meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 9px;
     }
     .id-meta-cell {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 7.5px 10px;
-      font-size: 11px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      padding: 6.5px 9px;
+      font-size: 10.5px;
     }
     .id-meta-label {
       color: var(--text-ml);
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
     }
     .id-meta-val {
       color: var(--text-main);
       font-weight: 800;
-      margin-top: 2px;
-      font-size: 11.5px;
+      margin-top: 1.5px;
+      font-size: 11px;
     }
     .charge-box {
-      margin-top: 8px;
-      background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+      margin-top: 7px;
+      background: #eff6ff;
       border: 1px solid #bfdbfe;
-      border-radius: 11px;
-      padding: 7.5px 10px;
-      font-size: 11px;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 10.5px;
       color: #1e3a8a;
-      line-height: 1.4;
+      line-height: 1.38;
     }
     .w-skills {
-      margin-top: 8px;
-      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      margin-top: 7px;
+      background: #ecfdf5;
       border: 1px solid #a7f3d0;
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 11px;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 10.5px;
       color: var(--text-main);
-      line-height: 1.42;
+      line-height: 1.38;
     }
 
     .id-card.compact-self-id .id-card-banner {
-      padding: 7px 12px;
-      font-size: 9.5px;
+      padding: 6px 11px;
     }
     .id-card.compact-self-id .id-card-body {
-      padding: 11px;
+      padding: 10px;
     }
     .id-card.compact-self-id .id-photo-box {
-      width: 50px;
-      height: 56px;
-      border-radius: 12px;
-      font-size: 19px;
-    }
-    .id-card.compact-self-id .id-name {
-      font-size: 14.5px;
-    }
-    .id-card.compact-self-id .id-role {
-      font-size: 11px;
-    }
-    .id-card.compact-self-id .id-meta-grid {
-      gap: 7px;
-      margin-top: 8px;
-    }
-    .id-card.compact-self-id .id-meta-cell {
-      padding: 6px 9px;
+      width: 48px;
+      height: 54px;
+      font-size: 18px;
     }
 
     .req-card, .form-card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
       box-shadow: var(--shadow-card);
     }
     .w-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-sub);
       margin-top: 3px;
       font-weight: 600;
-      line-height: 1.38;
+      line-height: 1.35;
     }
     .w-actions {
       display: grid;
       grid-template-columns: 1.25fr 0.85fr;
-      gap: 8px;
-      margin-top: 11px;
+      gap: 7px;
+      margin-top: 10px;
     }
     .req-actions-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
-      margin-top: 10px;
+      margin-top: 9px;
     }
     .req-actions-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 9px;
     }
     .btn {
-      padding: 9.5px 9px;
-      border-radius: 11px;
+      padding: 8.5px 8px;
+      border-radius: 10px;
       text-align: center;
       text-decoration: none;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       border: none;
       cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.14s ease;
     }
     .btn:active {
       transform: scale(0.98);
@@ -1247,7 +1574,6 @@
     .btn-request {
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
     }
     .btn-details {
       background: #f1f5f9;
@@ -1274,12 +1600,21 @@
       background: #fee2e2;
       color: #991b1b;
     }
+    .btn-map {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+    }
+    .btn-rating {
+      background: #f59e0b;
+      color: #ffffff;
+    }
     .btn-logout {
       background: #fee2e2;
       color: #991b1b;
-      padding: 6px 10px;
-      font-size: 11px;
-      border-radius: 9px;
+      padding: 5.5px 9px;
+      font-size: 10.5px;
+      border-radius: 8px;
       border: none;
       font-weight: 800;
       cursor: pointer;
@@ -1288,9 +1623,9 @@
       background: #dcfce7;
       color: #065f46;
       border: 1px solid #86efac;
-      padding: 6px 9px;
-      font-size: 10.5px;
-      border-radius: 9px;
+      padding: 5.5px 8px;
+      font-size: 10px;
+      border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1302,11 +1637,11 @@
 
     .status-pill {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 2.5px 8px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      margin-top: 7px;
+      margin-top: 6px;
     }
     .status-pending {
       background: var(--gold-soft);
@@ -1325,33 +1660,6 @@
       color: var(--danger);
     }
 
-    .rating-box {
-      margin-top: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 10px;
-    }
-    .star-row {
-      display: flex;
-      gap: 6px;
-      margin: 6px 0;
-    }
-    .star-btn {
-      background: #ffffff;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .star-btn.selected {
-      background: #f59e0b;
-      color: #ffffff;
-    }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1365,20 +1673,82 @@
       width: 100%;
       max-width: 540px;
       background: var(--card);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      padding: 18px 16px 24px;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 16px 15px 22px;
       max-height: 90vh;
       overflow-y: auto;
     }
+
+    /* Pull-down drawer tracker sheet */
+    #customerTrackModal {
+      align-items: flex-end;
+      padding: 14px 0 0;
+      overflow: hidden;
+      transition: background-color 0.2s ease;
+    }
+    #customerTrackModal .modal-sheet {
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      height: 85vh;
+      max-height: 85vh;
+      padding-top: 4px;
+      padding-bottom: 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.25);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .pull-down-handle-zone {
+      width: 100%;
+      padding: 8px 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      background: var(--card);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+    }
+    .pull-down-handle-zone:active {
+      cursor: grabbing;
+    }
+    .pull-down-pill {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .pull-down-hint {
+      font-size: 10px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.2;
+    }
+    .track-modal-sticky-head {
+      background: var(--card);
+      padding-top: 2px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+      touch-action: none;
+    }
+
     .form-group {
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
     .form-group label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      margin-bottom: 4.5px;
+      margin-bottom: 4px;
       color: var(--text-main);
     }
     .req-star {
@@ -1388,10 +1758,10 @@
     }
     .form-group input, .form-group textarea {
       width: 100%;
-      padding: 9.5px 12px;
-      border-radius: 11px;
+      padding: 9.5px 11px;
+      border-radius: 10px;
       border: 1.5px solid #cbd5e1;
-      font-size: 12.5px;
+      font-size: 12px;
       background: #f8fafc;
       outline: none;
       font-weight: 600;
@@ -1401,22 +1771,22 @@
     .form-group input:focus, .form-group textarea:focus {
       border-color: var(--primary-mid);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
     }
     .selfie-preview-wrap {
-      margin-top: 8px;
+      margin-top: 7px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       background: var(--accent-soft);
       border: 1px solid #a7f3d0;
-      padding: 7px 9px;
-      border-radius: 12px;
+      padding: 6px 9px;
+      border-radius: 11px;
     }
     .selfie-preview-img {
-      width: 48px;
-      height: 54px;
-      border-radius: 10px;
+      width: 44px;
+      height: 50px;
+      border-radius: 9px;
       object-fit: cover;
       border: 1.5px solid #10b981;
     }
@@ -1428,30 +1798,31 @@
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       color: #fff;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.25);
-      transition: transform 0.15s ease;
+      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.22);
+      transition: transform 0.12s ease;
     }
     .submit-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.99);
     }
 
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.97);
+      height: 52px;
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 0 10px;
+      padding: 0 8px;
       z-index: 60;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.05);
     }
     .nav-btn {
       flex: 1;
@@ -1465,41 +1836,34 @@
       gap: 2px;
       color: var(--text-sub);
       cursor: pointer;
-      padding: 4px 0;
+      padding: 3px 0;
     }
     .nav-btn.active {
       color: var(--primary);
     }
     .nav-icon {
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1;
     }
     .nav-en {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       line-height: 1.15;
-    }
-    .nav-ml {
-      font-size: 9px;
-      font-weight: 600;
-      opacity: 0.85;
-      line-height: 1.1;
     }
   </style>
 </head>
 <body>
 
-  <!-- Splash Screen (6 Seconds + Same Logo) -->
+  <!-- Splash Screen -->
   <div id="splash">
     <div class="splash-ring">
       <div class="splash-logo-inner">
-        <img src="./logo.png?v=2" alt="Panikkaran Logo" />
+        <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
       </div>
     </div>
-    <div class="brand-stylish-en">Panikkaran.in</div>
-    <div class="brand-stylish-ml"><strong>പണിക്കാരൻ.in</strong></div>
-    <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK</div>
-    <div class="splash-ml">വീട്ടിലെയും ഓഫീസിലെയും പണികൾക്ക് എളുപ്പത്തിൽ വർക്കേഴ്സിനെ കണ്ടെത്താം</div>
+    <div class="brand-stylish-en">SahaayamGo</div>
+    <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
+    <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
     <div class="splash-progress-wrap">
       <div class="splash-progress-track">
         <div id="splashProgressFill" class="splash-progress-fill"></div>
@@ -1517,31 +1881,32 @@
   <div id="appInfoPopup" class="app-info-overlay hidden" onclick="closeAppInfoPopup()">
     <div class="app-info-box" onclick="event.stopPropagation()">
       <div class="app-info-logo-row">
-        <span class="app-info-badge" style="margin:0;">KERALA'S NO.1 FREE SERVICE NETWORK</span>
-        <img src="./logo.png?v=2" alt="Panikkaran Logo" class="app-info-logo-img" />
+        <span class="app-info-badge" style="margin:0;">KERALA'S NO.1 FREE SERVICE NETWORK APP</span>
+        <img src="./logo.png?v=2" alt="SahaayamGo Logo" class="app-info-logo-img" />
       </div>
-      <h3 class="app-info-title">Panikkaran.in-ലേക്ക് സ്വാഗതം</h3>
+      <h3 class="app-info-title">SahaayamGo-ലേക്ക് സ്വാഗതം</h3>
       <p class="app-info-text">
-        വീട്ടിലെയും ഓഫീസിലെയും അറ്റകുറ്റപ്പണികൾക്കും മറ്റു സർവീസുകൾക്കും വിവിധ വിഭാഗങ്ങളിലെ വർക്കേഴ്സുമായി എളുപ്പത്തിൽ ബന്ധപ്പെടാവുന്ന പ്ലാറ്റ്‌ഫോമാണ് <strong>പണിക്കാരൻ.in</strong>.
+        <strong>‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</strong> — വീട്ടിലെയും ഓഫീസിലെയും അറ്റകുറ്റപ്പണികൾക്കും മറ്റു സർവീസുകൾക്കും വിവിധ വിഭാഗങ്ങളിലെ വർക്കേഴ്സുമായി എളുപ്പത്തിൽ ബന്ധപ്പെടാവുന്ന പ്ലാറ്റ്‌ഫോമാണ് <strong>SahaayamGo</strong>.
       </p>
       <div class="app-info-points">
         • <strong>Free Request:</strong> ആപ്പ് വഴി വർക്ക് റിക്വസ്റ്റ് അയക്കുന്നത് പൂർണ്ണമായും സൗജന്യമാണ്.<br/>
-        • <strong>Track My Work Request:</strong> അയച്ച റിക്വസ്റ്റിന്റെ സ്റ്റാറ്റസ് എപ്പോൾ വേണമെങ്കിലും ട്രാക്ക് ചെയ്യാം.<br/>
-        • <strong>Worker ID Charge Info:</strong> ഓരോ വർക്കറുടെയും ലേബർ ചാർജ് വിവരങ്ങൾ അവരുടെ ഐഡി കാർഡിൽ കാണാം (സ്പെയർ പാർട്സ് / മെറ്റീരിയൽ ചാർജ് സെപ്പറേറ്റ് ആയിരിക്കും).
+        • <strong>Live GPS Movement:</strong> ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.<br/>
+        • <strong>Live vs Old Histories:</strong> നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ "Old Work Histories" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്.
       </div>
       <button type="button" class="submit-btn" onclick="closeAppInfoPopup()">Close and continue</button>
     </div>
   </div>
 
-  <!-- Stylish Custom Popup Modal (Replaces Browser file:// Alert Popups) -->
+  <!-- Stylish Custom Popup Modal -->
   <div id="niceAlertModal" class="app-info-overlay hidden" onclick="closeNiceAlert()">
     <div class="app-info-box" id="niceAlertBox" onclick="event.stopPropagation()">
       <div class="app-info-logo-row">
         <span class="app-info-badge warn" id="niceAlertBadge" style="margin:0;">⚠️ ATTENTION</span>
-        <img src="./logo.png?v=2" alt="Panikkaran Logo" class="app-info-logo-img" />
+        <img src="./logo.png?v=2" alt="SahaayamGo Logo" class="app-info-logo-img" />
       </div>
       <h3 class="app-info-title" id="niceAlertTitle">Notice</h3>
       <p class="app-info-text" id="niceAlertMessage"></p>
+      <div id="niceAlertExtraBox"></div>
       <button type="button" class="submit-btn" id="niceAlertOkBtn" onclick="closeNiceAlert()">OK</button>
     </div>
   </div>
@@ -1558,14 +1923,15 @@
     </div>
   </div>
 
+  <!-- Top Bar -->
   <div class="topbar">
     <div class="brand-wrap">
       <div class="top-logo-box">
-        <img src="./logo.png?v=2" alt="Panikkaran Logo" />
+        <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
       </div>
-      <div>
-        <div class="top-title-en">Panikkaran.in</div>
-        <div class="top-title-ml">പണിക്കാരൻ.in • Free Service</div>
+      <div class="brand-text-col">
+        <div class="top-title-en">SahaayamGo</div>
+        <div class="top-title-ml">Trusted Local Workers, Just a Tap Away</div>
       </div>
     </div>
 
@@ -1599,40 +1965,52 @@
     <div id="topDdList" class="top-dd-list"></div>
   </div>
 
+  <!-- Customer Space -->
   <div id="customerSpace" class="container">
     <div class="hero-banner">
       <div class="hero-top-row">
         <span class="hero-pill">14 DISTRICTS • 15 CATEGORIES</span>
-        <span class="hero-pill">100% FREE</span>
+        <span class="hero-pill gold-pill">100% FREE</span>
       </div>
-      <h2>Free Work Request Service</h2>
-      <div class="hero-sub-ml">വീട്ടിലെയും ഓഫീസിലെയും പണികൾക്ക് എളുപ്പത്തിൽ വർക്കേഴ്സിനെ കണ്ടെത്താം</div>
-      <p>Send a work request through the app and track your work request status anytime.</p>
+      <h2>ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo</h2>
+      <div class="hero-sub-ml">Trusted Local Workers, Just a Tap Away</div>
       <div class="search-row">
         <input type="text" id="homeSearch" class="search-input" placeholder="🔍 Search work or place (e.g. Electrician, Palakkad, Kochi)..." autocomplete="off" />
         <button type="button" id="clearSearchBtn" class="clear-search-btn hidden">Clear</button>
       </div>
     </div>
 
+    <div class="mini-trust-grid">
+      <div class="mini-trust-card">
+        <div class="mini-trust-top">500+ Workers</div>
+        <div class="mini-trust-sub">Across Kerala</div>
+      </div>
+      <div class="mini-trust-card">
+        <div class="mini-trust-top">Instant Alert</div>
+        <div class="mini-trust-sub">Fast Response</div>
+      </div>
+      <div class="mini-trust-card">
+        <div class="mini-trust-top">ID &amp; Ratings</div>
+        <div class="mini-trust-sub">Transparent Info</div>
+      </div>
+    </div>
+
     <div class="track-strip">
       <div class="track-left-group">
         <div class="track-icon-badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
             <circle cx="11" cy="11" r="6.5" stroke="#1D4ED8" stroke-width="2.1"/>
             <path d="M16 16L20.5 20.5" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M8.5 11.2L10.3 13L13.6 9.5" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div style="min-width:0;">
-          <div class="track-strip-text">Track My Work Request</div>
-          <div class="track-strip-sub">റിക്വസ്റ്റ് സ്റ്റാറ്റസും റേറ്റിംഗും പരിശോധിക്കാം</div>
+          <div class="track-strip-text">Track My Work Request &amp; Worker</div>
+          <div class="track-strip-sub">Live GPS movement &amp; old work histories</div>
         </div>
       </div>
       <button type="button" class="track-open-btn" onclick="openCustomerTrackModal()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-          <path d="M5 12H19M19 12L13.5 6.5M19 12L13.5 17.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Track</span>
+        <span>Track →</span>
       </button>
     </div>
 
@@ -1647,12 +2025,13 @@
     <div id="homeCategoriesSection" class="dashboard-panel">
       <div class="sec-head">
         <h3>Service Categories</h3>
-        <span>വിഭാഗം തിരഞ്ഞെടുക്കാം</span>
+        <span class="sec-pill-tag">Tap to View</span>
       </div>
       <div class="cat-grid" id="categoryGrid"></div>
     </div>
   </div>
 
+  <!-- Category Workers List View -->
   <div id="listView" class="container hidden">
     <div class="view-header">
       <button class="back-btn" id="backHomeBtn">← Back</button>
@@ -1661,7 +2040,7 @@
 
     <div class="custom-select-wrap" onclick="event.stopPropagation()">
       <button type="button" id="listAreaTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('listAreaMenu', 'listAreaSearch')">
-        <span id="listAreaTriggerLabel">📍 All Locations (എല്ലാ സ്ഥലങ്ങളും)</span>
+        <span id="listAreaTriggerLabel">📍 All Locations</span>
         <span>▼</span>
       </button>
       <input type="hidden" id="areaSelect" value="ALL" />
@@ -1676,12 +2055,13 @@
     <div id="workerList"></div>
   </div>
 
+  <!-- Register / Worker Portal View -->
   <div id="registerView" class="container hidden">
     <div id="adminTrackingPanel" class="admin-box hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:15px;font-weight:900;color:#6ee7b7;">🛡️ Admin Live Work Request Tracking</div>
-          <div style="font-size:11px;color:#cbd5e1;">Hidden from Customers &amp; Workers • All Work Requests</div>
+          <div style="font-size:14.5px;font-weight:900;color:#6ee7b7;">🛡️ Admin Live Work Request Tracking</div>
+          <div style="font-size:10.5px;color:#cbd5e1;">Hidden from Customers &amp; Workers • All Work Requests</div>
         </div>
         <button type="button" class="btn-logout" onclick="closeAdminPanel()">Exit Admin</button>
       </div>
@@ -1689,10 +2069,10 @@
       <div class="admin-stats-grid" id="adminStatsBox"></div>
 
       <div class="admin-note-box">
-        <strong>Customer Details &amp; Permission Note:</strong> കസ്റ്റമറുടെ പേര്, ഫോൺ നമ്പർ, ലൊക്കേഷൻ, വർക്ക് വിവരണം എന്നിവ റിക്വസ്റ്റ് സമയത്ത് രേഖപ്പെടുത്തുന്നു. കൃത്യമായ GPS ലൊക്കേഷൻ ലഭിക്കാൻ കസ്റ്റമർ ലൊക്കേഷൻ അനുമതി (Allow Location) നൽകിയിരിക്കണം; കൂടാതെ സ്വകാര്യത (Privacy) സംരക്ഷിച്ച് ഉത്തരവാദിത്തത്തോടെ കൈകാര്യം ചെയ്യുക.
+        <strong>Customer Details &amp; Permission Note:</strong> Customer name, phone number, location, and work note are logged on request. Allow Location permission for GPS accuracy and handle privacy responsibly.
       </div>
 
-      <div class="admin-filter-row">
+      <div class="admin-filter-row" onclick="event.stopPropagation()">
         <button
           type="button"
           id="adminStatusTriggerBtn"
@@ -1703,14 +2083,14 @@
           <span>▼</span>
         </button>
         <input type="hidden" id="adminStatusFilter" value="ALL" />
-        <input type="text" id="adminSearchInput" class="login-input" style="font-size:12px;padding:8px 10px;" placeholder="Filter location / customer / worker..." oninput="renderAdminDashboard()" />
+        <input type="text" id="adminSearchInput" class="login-input" style="font-size:11.5px;padding:7.5px 10px;" placeholder="Filter location / customer / worker..." oninput="renderAdminDashboard()" />
       </div>
 
       <div id="adminStatusMenu" class="custom-select-menu hidden" onclick="event.stopPropagation()">
         <div id="adminStatusOptions" class="top-dd-list"></div>
       </div>
 
-      <div style="font-size:12px;font-weight:800;margin-bottom:8px;color:#fde68a;">📋 All Tracked Work Requests</div>
+      <div style="font-size:11.5px;font-weight:800;margin-bottom:8px;color:#fde68a;">📋 All Tracked Work Requests</div>
       <div id="adminOrdersList"></div>
     </div>
 
@@ -1719,9 +2099,9 @@
         <div class="sec-head">
           <div>
             <h3 id="activeWorkerHeading">Worker Home &amp; ID Card</h3>
-            <div id="acceptedCountLabel" style="color:var(--primary-mid);font-weight:800;font-size:11px;margin-top:2px;"></div>
+            <div id="acceptedCountLabel" style="color:var(--primary-mid);font-weight:800;font-size:10.5px;margin-top:2px;"></div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:5px;align-items:center;">
             <button type="button" id="onlineStatusBtn" class="btn-online-toggle" onclick="toggleWorkerOnlineStatus()">🟢 Online</button>
             <button class="btn-logout" onclick="logoutWorker()">Logout</button>
           </div>
@@ -1731,18 +2111,12 @@
 
       <div class="dashboard-panel">
         <div class="sec-head">
-          <h3>Incoming Work Requests</h3>
-          <span>വർക്ക് റിക്വസ്റ്റുകൾ</span>
+          <h3>Live Work Requests &amp; Old Work Histories</h3>
         </div>
 
-        <div class="custom-select-wrap" onclick="event.stopPropagation()">
-          <button type="button" id="workerFilterTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('workerFilterMenu', null)">
-            <span id="workerFilterTriggerLabel">📋 Filter: All Requests</span>
-            <span>▼</span>
-          </button>
-          <div id="workerFilterMenu" class="custom-select-menu hidden">
-            <div id="workerFilterOptions" class="top-dd-list"></div>
-          </div>
+        <div class="history-tab-bar">
+          <button type="button" id="workerTabLiveBtn" class="history-tab-btn active" onclick="setWorkerHistoryView('LIVE')">🟢 Live Requests</button>
+          <button type="button" id="workerTabOldBtn" class="history-tab-btn" onclick="setWorkerHistoryView('OLD')">🗂️ Old Work Histories</button>
         </div>
 
         <div id="workerRequestsList"></div>
@@ -1753,15 +2127,9 @@
       <div class="login-box">
         <div class="auth-card-head">
           <div class="login-box-title" style="margin:0;">Worker Login</div>
-          <span class="auth-badge">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-              <rect x="4" y="11" width="16" height="9" rx="2" stroke="#6EE7B7" stroke-width="2.2"/>
-              <path d="M8 11V7.5C8 5.29 9.79 3.5 12 3.5C14.21 3.5 16 5.29 16 7.5V11" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-            <span>Worker Portal</span>
-          </span>
+          <span class="auth-badge">Worker Portal</span>
         </div>
-        <div class="login-box-sub">രജിസ്റ്റർ ചെയ്ത ഫോൺ നമ്പർ അല്ലെങ്കിൽ Worker ID (e.g. PK-101) നൽകി ലോഗിൻ ചെയ്യാം</div>
+        <div class="login-box-sub">Login using registered phone number or Worker ID (e.g. SG-101)</div>
         <div class="login-row">
           <input type="text" id="workerLoginInput" class="login-input" placeholder="Phone number or ID (e.g. 9876543210)" />
           <button type="button" class="login-btn" id="workerLoginBtn">Login</button>
@@ -1772,20 +2140,28 @@
         <div class="reg-hero-strip">
           <div>
             <div class="reg-hero-title">Register as a Worker</div>
-            <div class="reg-hero-sub">സ്വന്തം Digital ID Card ഉടനടി നേടാം</div>
+            <div class="reg-hero-sub">Get Instant Digital ID Card &amp; Local Leads</div>
           </div>
           <span class="reg-free-pill">100% FREE</span>
         </div>
 
+        <div class="reg-perks-strip">
+          <div class="reg-perk-chip">🪪 Instant ID Card</div>
+          <div class="reg-perk-chip">📍 Local Alerts</div>
+          <div class="reg-perk-chip">⭐ Build Rating</div>
+        </div>
+
+        <div class="reg-section-tag">1. Basic &amp; Service Details</div>
+
         <div class="form-group">
-          <label>Full Name (പേര്)<span class="req-star">*</span></label>
-          <input type="text" id="regName" placeholder="Enter your name" />
+          <label>Full Name<span class="req-star">*</span></label>
+          <input type="text" id="regName" placeholder="Enter your full name" />
         </div>
 
         <div class="form-group" onclick="event.stopPropagation()">
-          <label>Work Category (ജോലി വിഭാഗം)<span class="req-star">*</span></label>
+          <label>Work Category<span class="req-star">*</span></label>
           <button type="button" id="regCatTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regCatMenu', 'regCatSearch')">
-            <span id="regCatTriggerLabel">Electrician (ഇലക്ട്രീഷ്യൻ)</span>
+            <span id="regCatTriggerLabel">Electrician</span>
             <span>▼</span>
           </button>
           <input type="hidden" id="regCat" value="Electrician" />
@@ -1798,7 +2174,7 @@
         </div>
 
         <div class="form-group" onclick="event.stopPropagation()">
-          <label>Service Area / District or Town (സ്ഥലം / ജില്ല)<span class="req-star">*</span></label>
+          <label>Service Area / District or Town<span class="req-star">*</span></label>
           <button type="button" id="regAreaTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regAreaMenu', 'regAreaSearch')">
             <span id="regAreaTriggerLabel">📍 Select Kerala District / Town</span>
             <span>▼</span>
@@ -1813,63 +2189,69 @@
           <input type="text" id="regArea" style="margin-top:6px;" placeholder="Or type any place/panchayat in Kerala" />
         </div>
 
+        <div class="reg-section-tag">2. Charge, Experience &amp; Works</div>
+
         <div class="form-group">
-          <label>Labour Charge on ID Card (ഐഡി കാർഡിലെ ലേബർ ചാർജ് - Optional)</label>
+          <label>Labour Charge on ID Card (Optional)</label>
           <input type="text" id="regCharge" placeholder="e.g. ₹250 - ₹600 (Materials/spare extra)" />
         </div>
         <div class="form-group">
-          <label>Experience (പരിചയം - Optional)</label>
+          <label>Experience (Optional)</label>
           <input type="text" id="regExp" placeholder="e.g. 7 years experience" />
         </div>
         <div class="form-group">
-          <label>Works You Offer (ചെയ്യാൻ കഴിയുന്ന പണികൾ - Optional)</label>
+          <label>Works You Offer (Optional)</label>
           <textarea id="regSkills" rows="2" placeholder="e.g. House wiring, inverter setup, pipe leak repair..."></textarea>
         </div>
+
+        <div class="reg-section-tag">3. Photo &amp; Contact</div>
+
         <div class="form-group">
-          <label>Selfie Photo (സെൽഫി ഫോട്ടോ - Optional)</label>
+          <label>Selfie Photo (Optional)</label>
           <input type="file" id="regPhotoFile" accept="image/*" capture="user" />
           <div id="selfiePreviewBox" class="selfie-preview-wrap hidden">
             <img id="selfiePreviewImg" class="selfie-preview-img" src="" alt="Selfie preview" />
-            <span style="font-size:11.5px;color:var(--primary);font-weight:800;">Selfie photo captured</span>
+            <span style="font-size:11px;color:var(--primary);font-weight:800;">Selfie photo captured</span>
           </div>
         </div>
         <div class="form-group">
-          <label>Phone Number (ഫോൺ നമ്പർ)<span class="req-star">*</span></label>
+          <label>Phone Number<span class="req-star">*</span></label>
           <input type="tel" id="regPhone" placeholder="10-digit mobile number" />
         </div>
-        <button class="submit-btn" id="regSubmitBtn">Register Free &amp; Generate ID Card</button>
+        <button class="submit-btn" id="regSubmitBtn">✨ Register Free &amp; Generate ID Card</button>
       </div>
     </div>
   </div>
 
+  <!-- Modals -->
   <div id="workerDetailModal" class="modal-backdrop hidden" onclick="closeWorkerDetailModal()">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <div id="workerDetailBody"></div>
-      <button type="button" class="submit-btn" style="margin-top:12px;" id="detailRequestBtn">📩 Send Work Request Through App</button>
+      <button type="button" class="submit-btn" style="margin-top:11px;" id="detailRequestBtn">📩 Send Work Request Through App</button>
       <button type="button" class="btn btn-dismiss" style="margin-top:8px;width:100%;" onclick="closeWorkerDetailModal()">Close</button>
     </div>
   </div>
 
   <div id="requestModal" class="modal-backdrop hidden" onclick="closeRequestModal()">
     <div class="modal-sheet" onclick="event.stopPropagation()">
-      <h3 id="reqModalTitle" style="margin:0 0 8px;font-size:16px;">Send Work Request</h3>
+      <h3 id="reqModalTitle" style="margin:0 0 8px;font-size:15.5px;">Send Work Request</h3>
       <div class="charge-box" style="margin-top:0;margin-bottom:10px;">
-        <strong>Note:</strong> ആപ്പ് വഴി വർക്ക് റിക്വസ്റ്റ് അയച്ച് "Track My Work Request" വഴി സ്റ്റാറ്റസ് അറിയാം. ലേബർ/സർവീസ് ചാർജിന് പുറമേ സ്പെയർ പാർട്സ് അല്ലെങ്കിൽ മെറ്റീരിയലുകൾ മാറ്റണമെങ്കിൽ അതിന്റെ ചാർജ് സെപ്പറേറ്റ് ആയിരിക്കും.
+        <strong>Note:</strong> Send your work request and track live GPS movement &amp; old work histories via "Track My Work Request &amp; Worker". Spare parts or materials replaced are charged separately.
       </div>
       <div class="form-group">
-        <label>Your Name (നിങ്ങളുടെ പേര്)<span class="req-star">*</span></label>
+        <label>Your Name<span class="req-star">*</span></label>
         <input type="text" id="custName" placeholder="Enter your name" />
       </div>
       <div class="form-group">
-        <label>Your Phone Number (ഫോൺ നമ്പർ)<span class="req-star">*</span></label>
+        <label>Your Phone Number<span class="req-star">*</span></label>
         <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
       </div>
       <div class="form-group">
-        <label>Your Location (നിങ്ങളുടെ ലൊക്കേഷൻ)<span class="req-star">*</span></label>
+        <label>Your Location<span class="req-star">*</span></label>
         <input type="text" id="custLocation" placeholder="District, town, or exact location" />
       </div>
       <div class="form-group">
-        <label>Work Details (ജോലിയുടെ വിവരം)</label>
+        <label>Work Details</label>
         <textarea id="custWorkNote" rows="2" placeholder="e.g. Switch board repair, pipe leak, fan installation..."></textarea>
       </div>
       <button class="submit-btn" id="confirmReqBtn">Send Work Request</button>
@@ -1878,56 +2260,421 @@
   </div>
 
   <div id="customerTrackModal" class="modal-backdrop hidden" onclick="closeCustomerTrackModal()">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;gap:6px;">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-          <circle cx="11" cy="11" r="6.5" stroke="#1D4ED8" stroke-width="2.2"/>
-          <path d="M16 16L20.5 20.5" stroke="#1D4ED8" stroke-width="2.3" stroke-linecap="round"/>
-        </svg>
-        <span>Track My Work Request</span>
-      </h3>
-      <div class="form-group">
-        <label>Enter Your Phone Number (വർക്ക് റിക്വസ്റ്റ് നൽകിയ ഫോൺ നമ്പർ)</label>
-        <div class="login-row">
-          <input type="tel" id="trackPhoneInput" class="login-input" placeholder="10-digit mobile number" />
-          <button type="button" class="login-btn" onclick="renderCustomerTrackedOrders()">Track</button>
+    <div id="customerTrackSheet" class="modal-sheet" onclick="event.stopPropagation()">
+      <div id="trackPullHandle" class="pull-down-handle-zone" title="Pull down to close">
+        <div class="pull-down-pill"></div>
+        <div class="pull-down-hint">↓ Pull down to close</div>
+      </div>
+
+      <div id="trackSheetTopHeader" class="track-modal-sticky-head">
+        <div style="margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;">🔍 Track My Work Request &amp; Worker</h3>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Enter Your Phone Number</label>
+          <div class="login-row">
+            <input type="tel" id="trackPhoneInput" class="login-input" placeholder="10-digit mobile number" oninput="renderCustomerTrackedOrders()" />
+            <button type="button" class="login-btn" onclick="renderCustomerTrackedOrders()">Track</button>
+          </div>
         </div>
       </div>
+
       <div id="customerTrackResults"></div>
-      <button type="button" class="btn btn-dismiss" style="margin-top:10px;width:100%;" onclick="closeCustomerTrackModal()">Close</button>
     </div>
   </div>
 
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <button class="nav-btn active" id="navCustomer" onclick="switchMainSpace('customer')">
       <span class="nav-icon">🔎</span>
       <span class="nav-en">Find Worker</span>
-      <span class="nav-ml">അന്വേഷിക്കുക</span>
     </button>
     <button class="nav-btn" id="navReg" onclick="switchMainSpace('register')">
       <span class="nav-icon">🛠️</span>
       <span class="nav-en" id="navRegEn">Register / Login</span>
-      <span class="nav-ml" id="navRegMl">വർക്കർ / രജിസ്റ്റർ</span>
     </button>
   </div>
 
   <script>
-    const APP_VERSION = "Version 1.0.1";
-    const APP_AUTHOR = "STEEVIN";
+    const APP_NAME = "SahaayamGo";
     const SPLASH_DURATION_MS = 6000;
-    const KEY_WORKERS = "pk_workers_kerala_v1_0_1_worker_v1";
-    const KEY_REQUESTS = "pk_requests_kerala_v1_0_1_worker_v1";
-    const KEY_ACTIVE_WORKER = "pk_active_worker_kerala_v1_0_1_worker_v1";
-    const ADMIN_SECRET_CODE = "PKADMIN";
+    const KEY_WORKERS = "sahaayamgo_workers_kerala_v1_0_1_worker_v1";
+    const KEY_REQUESTS = "sahaayamgo_requests_kerala_v1_0_1_worker_v1";
+    const KEY_ACTIVE_WORKER = "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1";
+    const ADMIN_SECRET_CODE = "SGADMIN";
 
     let niceAlertCallback = null;
+    let leafletMapInstance = null;
+    let leafletMapLayerGroup = null;
+    let workerMovingMarker = null;
+    let routePolylineObj = null;
+    let liveMoveTimer = null;
+    let liveGpsWatchId = null;
+    let liveMovePlaying = true;
+    let currentTrackedReqId = "";
+    let moveProgressT = 0.25;
+    let workerStartLatLng = null;
+    let customerTargetLatLng = null;
+    let activeBikeLatLng = null;
+    let usingRealGpsSignal = false;
+    const draftRatings = {};
+    let workerHistoryTab = "LIVE";
+    let isLiveRequestsOpen = true;
+    let isOldHistoriesOpen = false;
+
+    const AREA_COORDS = {
+      "Thiruvananthapuram": [8.5241, 76.9366],
+      "Kollam": [8.8932, 76.6141],
+      "Pathanamthitta": [9.2648, 76.7870],
+      "Alappuzha": [9.4981, 76.3388],
+      "Kottayam": [9.5916, 76.5222],
+      "Idukki": [9.8498, 76.9681],
+      "Ernakulam / Kochi": [9.9312, 76.2673],
+      "Thrissur": [10.5276, 76.2144],
+      "Palakkad": [10.7867, 76.6548],
+      "Malappuram": [11.0510, 76.0711],
+      "Kozhikode": [11.2588, 75.7804],
+      "Wayanad": [11.6854, 76.1320],
+      "Kannur": [11.8745, 75.3704],
+      "Kasaragod": [12.4996, 74.9869]
+    };
+
+    function isOldHistoryStatus(statusVal) {
+      const s = String(statusVal || "PENDING").toUpperCase();
+      return s === "COMPLETED" || s === "DISMISSED";
+    }
+
+    function getCoordsForLocationText(locText, fallbackCoords) {
+      if (fallbackCoords && typeof fallbackCoords.lat === "number" && typeof fallbackCoords.lon === "number") {
+        return [fallbackCoords.lat, fallbackCoords.lon];
+      }
+      const matched = matchKnownArea(locText || "");
+      if (matched && AREA_COORDS[matched]) {
+        return AREA_COORDS[matched];
+      }
+      for (const dist of Object.keys(AREA_COORDS)) {
+        if (String(locText || "").toLowerCase().includes(dist.toLowerCase())) {
+          return AREA_COORDS[dist];
+        }
+      }
+      return [10.7867, 76.6548];
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function ensureLeafletLoaded(cb) {
+      if (window.L && typeof window.L.map === "function") {
+        cb(true);
+        return;
+      }
+      const existing = document.getElementById("leafletDynamicScript");
+      if (existing) {
+        existing.addEventListener("load", () => cb(Boolean(window.L)));
+        existing.addEventListener("error", () => cb(false));
+        return;
+      }
+      const s = document.createElement("script");
+      s.id = "leafletDynamicScript";
+      s.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+      s.onload = () => cb(Boolean(window.L));
+      s.onerror = () => cb(false);
+      document.head.appendChild(s);
+    }
+
+    function stopLiveWorkerMovementTimer() {
+      if (liveMoveTimer) {
+        clearInterval(liveMoveTimer);
+        liveMoveTimer = null;
+      }
+      if (liveGpsWatchId !== null && "geolocation" in navigator && typeof navigator.geolocation.clearWatch === "function") {
+        try { navigator.geolocation.clearWatch(liveGpsWatchId); } catch (e) {}
+        liveGpsWatchId = null;
+      }
+    }
+
+    function interpolateLatLng(startPt, endPt, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const curveOffset = Math.sin(clamped * Math.PI) * 0.004;
+      const lat = startPt[0] + (endPt[0] - startPt[0]) * clamped + curveOffset;
+      const lng = startPt[1] + (endPt[1] - startPt[1]) * clamped - curveOffset * 0.6;
+      return [lat, lng];
+    }
+
+    function updateLiveMovementVisuals() {
+      const r = requests.find(x => x.id === currentTrackedReqId);
+      if (!r || !workerStartLatLng || !customerTargetLatLng) return;
+
+      const curWorkerPt = activeBikeLatLng || interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
+      activeBikeLatLng = curWorkerPt;
+
+      const distKm = haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], curWorkerPt[0], curWorkerPt[1]);
+      const distLabel = distKm < 0.08 ? "Arrived / Nearby" : distKm < 1 ? `${Math.max(50, Math.round(distKm * 1000))} m away` : `${distKm.toFixed(1)} km away`;
+      const etaMins = Math.max(1, Math.round((distKm / 28) * 60));
+
+      const distEl = document.getElementById(`liveMapDistance_${r.id}`);
+      const metaEl = document.getElementById(`liveMapMeta_${r.id}`);
+      const moveStatusEl = document.getElementById(`liveMoveStatusText_${r.id}`);
+
+      if (distEl) distEl.textContent = `${distLabel} • ~${etaMins} min`;
+      if (moveStatusEl) {
+        if (moveProgressT >= 0.99) {
+          moveStatusEl.textContent = `Reached near ${r.location}`;
+        } else {
+          moveStatusEl.textContent = usingRealGpsSignal
+            ? `🛵 Real GPS Active (${Math.round(moveProgressT * 100)}%)`
+            : `🛵 Bike Moving Live (${Math.round(moveProgressT * 100)}%)`;
+        }
+      }
+
+      if (workerMovingMarker && typeof workerMovingMarker.setLatLng === "function") {
+        workerMovingMarker.setLatLng(curWorkerPt);
+      }
+
+      if (routePolylineObj && typeof routePolylineObj.setLatLngs === "function") {
+        routePolylineObj.setLatLngs([curWorkerPt, customerTargetLatLng]);
+      }
+
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(curWorkerPt[0] + "," + curWorkerPt[1])}&destination=${encodeURIComponent(customerTargetLatLng[0] + "," + customerTargetLatLng[1])}`;
+      if (metaEl) {
+        metaEl.innerHTML = `
+          🏠 <strong>Destination:</strong> ${r.location}<br/>
+          🛵 <strong>Live Bike GPS:</strong> ${curWorkerPt[0].toFixed(4)}, ${curWorkerPt[1].toFixed(4)} • <strong>ETA:</strong> ~${etaMins} min<br/>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="gmaps-link-btn">🧭 Open Route in Google Maps</a>
+        `;
+      }
+    }
+
+    function startLiveWorkerMovementLoop() {
+      stopLiveWorkerMovementTimer();
+      if (!liveMovePlaying) return;
+
+      usingRealGpsSignal = false;
+      if ("geolocation" in navigator && typeof navigator.geolocation.watchPosition === "function") {
+        try {
+          liveGpsWatchId = navigator.geolocation.watchPosition(
+            pos => {
+              if (!liveMovePlaying || !customerTargetLatLng) return;
+              usingRealGpsSignal = true;
+              const gpsPt = [pos.coords.latitude, pos.coords.longitude];
+              activeBikeLatLng = gpsPt;
+              const initialDist = Math.max(0.2, haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], workerStartLatLng[0], workerStartLatLng[1]));
+              const curDist = haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], gpsPt[0], gpsPt[1]);
+              moveProgressT = Math.max(0.05, Math.min(1, 1 - curDist / initialDist));
+              updateLiveMovementVisuals();
+            },
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 8000 }
+          );
+        } catch (e) {}
+      }
+
+      liveMoveTimer = setInterval(() => {
+        if (!liveMovePlaying) return;
+        if (moveProgressT < 1) {
+          moveProgressT = Math.min(1, moveProgressT + 0.06);
+        } else {
+          moveProgressT = 0.2;
+        }
+        activeBikeLatLng = interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
+        updateLiveMovementVisuals();
+      }, 1200);
+    }
+
+    window.toggleLiveWorkerMovement = function() {
+      liveMovePlaying = !liveMovePlaying;
+      const btn = document.getElementById(`liveMoveToggleBtn_${currentTrackedReqId}`);
+      if (btn) {
+        btn.textContent = liveMovePlaying ? "⏸ Pause" : "▶ Resume";
+      }
+      if (liveMovePlaying) {
+        startLiveWorkerMovementLoop();
+      } else {
+        stopLiveWorkerMovementTimer();
+      }
+    };
+
+    window.toggleTrackSection = function(sectionKey) {
+      if (sectionKey === "LIVE") {
+        isLiveRequestsOpen = !isLiveRequestsOpen;
+      } else if (sectionKey === "OLD") {
+        isOldHistoriesOpen = !isOldHistoriesOpen;
+      }
+      renderCustomerTrackedOrders();
+    };
+
+    window.trackWorkerOnMap = function(reqId) {
+      const r = requests.find(x => x.id === reqId);
+      if (!r) return;
+
+      if (currentTrackedReqId === reqId) {
+        stopLiveWorkerMovementTimer();
+        currentTrackedReqId = "";
+        activeBikeLatLng = null;
+        renderCustomerTrackedOrders();
+        return;
+      }
+
+      stopLiveWorkerMovementTimer();
+      currentTrackedReqId = reqId;
+      liveMovePlaying = true;
+      isLiveRequestsOpen = true;
+
+      customerTargetLatLng = getCoordsForLocationText(r.location, r.coords);
+      const workerObj = workers.find(w => w.id === r.workerId);
+      const workerArea = workerObj ? workerObj.area : r.location;
+      const baseWorkerLatLng = getCoordsForLocationText(workerArea, null);
+
+      workerStartLatLng = [
+        customerTargetLatLng[0] + (baseWorkerLatLng[0] - customerTargetLatLng[0]) * 0.45 + 0.016,
+        customerTargetLatLng[1] + (baseWorkerLatLng[1] - customerTargetLatLng[1]) * 0.45 + 0.016
+      ];
+
+      const st = String(r.status || "PENDING").toUpperCase();
+      moveProgressT = st === "COMPLETED" ? 1.0 : st === "ACCEPTED" ? 0.35 : 0.15;
+      activeBikeLatLng = interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
+
+      renderCustomerTrackedOrders();
+
+      const mapPanel = document.getElementById(`liveWorkerMapBox_${reqId}`);
+      const mapEl = document.getElementById(`workerLiveMap_${reqId}`);
+      if (!mapPanel || !mapEl) return;
+
+      mapPanel.classList.remove("hidden");
+      updateLiveMovementVisuals();
+      mapPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      setTimeout(() => {
+        ensureLeafletLoaded(isReady => {
+          if (!isReady || !window.L) {
+            mapEl.innerHTML = `<div style="padding:18px;text-align:center;font-size:12px;font-weight:700;color:#1e3a8a;">Map tiles offline — use "Open Route in Google Maps" link below.</div>`;
+            return;
+          }
+
+          if (leafletMapInstance) {
+            try { leafletMapInstance.remove(); } catch (e) {}
+            leafletMapInstance = null;
+            leafletMapLayerGroup = null;
+            workerMovingMarker = null;
+            routePolylineObj = null;
+          }
+
+          leafletMapInstance = L.map(`workerLiveMap_${reqId}`, {
+            center: customerTargetLatLng,
+            zoom: 13,
+            zoomControl: true
+          });
+
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(leafletMapInstance);
+
+          leafletMapLayerGroup = L.layerGroup().addTo(leafletMapInstance);
+
+          const startWorkerPt = activeBikeLatLng;
+
+          const homeIcon = L.divIcon({
+            className: "",
+            html: `<div class="home-div-icon">🏠</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+
+          const bikeIcon = L.divIcon({
+            className: "",
+            html: `<div class="bike-div-icon">🛵</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+
+          const custMarker = L.marker(customerTargetLatLng, { icon: homeIcon })
+            .bindPopup(`<b>Destination (You):</b> ${r.custName}<br/>${r.location}`);
+
+          workerMovingMarker = L.marker(startWorkerPt, { icon: bikeIcon })
+            .bindPopup(`<b>🛵 ${r.workerName}</b><br/>${r.workerCat}`);
+
+          routePolylineObj = L.polyline([startWorkerPt, customerTargetLatLng], {
+            color: "#1d4ed8",
+            weight: 4,
+            dashArray: "6, 6"
+          });
+
+          leafletMapLayerGroup.addLayer(routePolylineObj);
+          leafletMapLayerGroup.addLayer(custMarker);
+          leafletMapLayerGroup.addLayer(workerMovingMarker);
+
+          const bounds = L.latLngBounds([customerTargetLatLng, workerStartLatLng]);
+          leafletMapInstance.fitBounds(bounds, { padding: [28, 28] });
+
+          setTimeout(() => {
+            if (leafletMapInstance) leafletMapInstance.invalidateSize();
+          }, 120);
+
+          if (st !== "COMPLETED") {
+            startLiveWorkerMovementLoop();
+          }
+        });
+      }, 120);
+    };
+
+    window.setDraftStarRating = function(reqId, stars) {
+      draftRatings[reqId] = stars;
+      renderCustomerTrackedOrders();
+    };
+
+    window.submitRequestRating = function(reqId) {
+      const r = requests.find(x => x.id === reqId);
+      if (!r) return;
+      const chosenStars = Number(draftRatings[reqId] || r.ratingGiven || 5);
+      const reviewInp = document.getElementById(`reviewInput_${reqId}`);
+      const reviewText = reviewInp ? String(reviewInp.value || "").trim() : (r.reviewText || "");
+
+      r.ratingGiven = chosenStars;
+      r.reviewText = reviewText;
+
+      const w = workers.find(x => x.id === r.workerId);
+      if (w) {
+        w.ratingSum = (w.ratingSum || 0) + chosenStars;
+        w.ratingCount = (w.ratingCount || 0) + 1;
+        if (reviewText) w.lastReview = reviewText;
+      }
+
+      persist();
+      renderCustomerTrackedOrders();
+      if (!document.getElementById("listView").classList.contains("hidden")) {
+        renderCategoryWorkers();
+      }
+      renderInlineSearch();
+
+      showNicePopup({
+        type: "success",
+        badge: "⭐ RATING SUBMITTED",
+        title: "Thank You for Your Rating!",
+        message: `You rated ${r.workerName} ${chosenStars} star${chosenStars > 1 ? "s" : ""}.`
+      });
+    };
 
     window.showNicePopup = function(options) {
+      closeAllCustomMenus();
       const opts = typeof options === "string" ? { message: options } : (options || {});
       const modal = document.getElementById("niceAlertModal");
+      const box = document.getElementById("niceAlertBox");
       const badge = document.getElementById("niceAlertBadge");
       const titleEl = document.getElementById("niceAlertTitle");
       const msgEl = document.getElementById("niceAlertMessage");
+      const extraBox = document.getElementById("niceAlertExtraBox");
       const okBtn = document.getElementById("niceAlertOkBtn");
 
       if (!modal || !titleEl || !msgEl || !okBtn) {
@@ -1938,9 +2685,11 @@
 
       const kind = opts.type || "warn";
       badge.classList.remove("warn", "success");
+      if (box) box.classList.toggle("celebration-box", kind === "success");
+
       if (kind === "success") {
         badge.classList.add("success");
-        badge.textContent = opts.badge || "✅ REGISTERED";
+        badge.textContent = opts.badge || "🎉 REGISTERED";
       } else {
         badge.classList.add("warn");
         badge.textContent = opts.badge || "⚠️ REQUIRED FIELD";
@@ -1948,6 +2697,9 @@
 
       titleEl.textContent = opts.title || (kind === "success" ? "Success" : "Please Check");
       msgEl.textContent = opts.message || "";
+      if (extraBox) {
+        extraBox.innerHTML = opts.extraHtml || "";
+      }
       okBtn.textContent = opts.buttonText || "OK";
       niceAlertCallback = typeof opts.onClose === "function" ? opts.onClose : null;
 
@@ -1956,6 +2708,8 @@
 
     window.closeNiceAlert = function() {
       const modal = document.getElementById("niceAlertModal");
+      const extraBox = document.getElementById("niceAlertExtraBox");
+      if (extraBox) extraBox.innerHTML = "";
       if (modal) modal.classList.add("hidden");
       const cb = niceAlertCallback;
       niceAlertCallback = null;
@@ -1963,20 +2717,10 @@
     };
 
     const KERALA_DISTRICTS = [
-      "Thiruvananthapuram",
-      "Kollam",
-      "Pathanamthitta",
-      "Alappuzha",
-      "Kottayam",
-      "Idukki",
-      "Ernakulam / Kochi",
-      "Thrissur",
-      "Palakkad",
-      "Malappuram",
-      "Kozhikode",
-      "Wayanad",
-      "Kannur",
-      "Kasaragod"
+      "Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha",
+      "Kottayam", "Idukki", "Ernakulam / Kochi", "Thrissur",
+      "Palakkad", "Malappuram", "Kozhikode", "Wayanad",
+      "Kannur", "Kasaragod"
     ];
 
     const KERALA_LOCATIONS = [
@@ -1986,7 +2730,7 @@
       "Alappuzha", "Cherthala", "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara",
       "Kottayam", "Changanassery", "Pala", "Ettumanoor", "Vaikom", "Erattupetta",
       "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam",
-      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupuzha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur",
+      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur",
       "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad",
       "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery",
       "Malappuram", "Manjeri", "Perinthalmanna", "Tirur", "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery",
@@ -1999,42 +2743,42 @@
     let topComboLocations = [...KERALA_LOCATIONS];
 
     const MODERN_CATEGORY_SVGS = {
-      "Electrician": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M15.8 3L6.8 15.2H13.4L12.2 25L21.2 12.8H14.6L15.8 3Z" fill="#F59E0B" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
-      "Plumber": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M6 12H16C18.2 12 20 13.8 20 16V23H15V17H6V12Z" fill="#0284C7" stroke="#0369A1" stroke-width="1.3" stroke-linejoin="round"/><circle cx="22.5" cy="18.5" r="2.5" fill="#38BDF8"/><path d="M11 8V12M8.5 8H13.5" stroke="#0369A1" stroke-width="2" stroke-linecap="round"/></svg>`,
-      "Water Purifier": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="7" y="4" width="14" height="20" rx="3.5" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.4"/><path d="M14 9.5C14 9.5 10.5 13.6 10.5 16C10.5 17.93 12.07 19.5 14 19.5C15.93 19.5 17.5 17.93 17.5 16C17.5 13.6 14 9.5 14 9.5Z" fill="#FFFFFF"/></svg>`,
-      "Auto & Taxi": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M6 16L8.2 9.5C8.6 8.3 9.7 7.5 11 7.5H17C18.3 7.5 19.4 8.3 19.8 9.5L22 16V21H6V16Z" fill="#FACC15" stroke="#A16207" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9.5" cy="18.5" r="2" fill="#1E293B"/><circle cx="18.5" cy="18.5" r="2" fill="#1E293B"/><path d="M9.5 13.5H18.5" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-      "AC Mechanic": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="10" rx="3" fill="#06B6D4" stroke="#0E7490" stroke-width="1.4"/><path d="M8 13H20" stroke="#ECFEFF" stroke-width="1.6" stroke-linecap="round"/><path d="M10 19.5V23.5M14 19V24M18 19.5V23.5" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-      "CCTV": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M5 12.5L19.5 7.5L22.5 14.5L8 19.5L5 12.5Z" fill="#4F46E5" stroke="#3730A3" stroke-width="1.4" stroke-linejoin="round"/><circle cx="18.5" cy="14.5" r="2.6" fill="#A5B4FC"/><path d="M11 18.5V23H16" stroke="#3730A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      "Solar & Inverter": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="5" y="6" width="18" height="16" rx="3" fill="#16A34A" stroke="#15803D" stroke-width="1.4"/><path d="M15 9.5L10.5 15H14L13 18.5L17.5 13H14L15 9.5Z" fill="#FDE047"/></svg>`,
-      "Carpenter": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M6 8.5H18L22 12.5L18 16.5H6V8.5Z" fill="#D97706" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 16.5V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-      "Mason": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="4" y="8" width="9" height="5" rx="1.2" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/><rect x="15" y="8" width="9" height="5" rx="1.2" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/><rect x="9" y="15" width="10" height="5" rx="1.2" fill="#F87171" stroke="#B91C1C" stroke-width="1.2"/><path d="M6 22.5H22" stroke="#475569" stroke-width="2" stroke-linecap="round"/></svg>`,
-      "Painter": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="15" height="7.5" rx="2" fill="#9333EA" stroke="#6B21A8" stroke-width="1.3"/><path d="M20 8.8H23V15.5H14V18.5" stroke="#6B21A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="18.5" width="4" height="5.5" rx="1.2" fill="#C084FC"/></svg>`,
-      "Welder": `<svg width="25" height="25" viewBox="0 0 28 28" fill="none"><path d="M6.5 9.5L13.5 16.5L10.8 19.2L3.8 12.2L6.5 9.5Z" fill="#334155" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/><path d="M13.5 16.5L18.2 21.2" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/><path d="M19.8 6.5C18.2 8.8 18.2 11.2 19.8 12.6C21.4 11.2 21.4 8.8 19.8 6.5Z" fill="#F97316" stroke="#C2410C" stroke-width="1.1"/><circle cx="22.8" cy="14.5" r="1.4" fill="#FACC15"/><circle cx="16.5" cy="6.8" r="1.3" fill="#FBBF24"/></svg>`,
-      "Cleaning & Pest": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M16 5L22 11L12.5 20.5L6.5 14.5L16 5Z" fill="#EC4899" stroke="#BE185D" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 14.5L4.5 22.5L12.5 20.5" fill="#F472B6" stroke="#BE185D" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
-      "Tiling & Flooring": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="5" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="5" y="15" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/></svg>`,
-      "Home Appliance": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="20" rx="3.5" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="14" cy="14.5" r="4.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="10" cy="8" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="8" r="1.2" fill="#FFFFFF"/></svg>`,
-      "Coconut Climber": `<svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M14 11V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/><path d="M14 10C10.5 6.5 6.5 7 4.5 10C8 9.5 11.5 10 14 10Z" fill="#16A34A"/><path d="M14 10C17.5 6.5 21.5 7 23.5 10C20 9.5 16.5 10 14 10Z" fill="#22C55E"/><circle cx="12.5" cy="12" r="1.8" fill="#92400E"/><circle cx="15.5" cy="12" r="1.8" fill="#92400E"/></svg>`
+      "Electrician": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M15.8 3L6.8 15.2H13.4L12.2 25L21.2 12.8H14.6L15.8 3Z" fill="#F59E0B" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+      "Plumber": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M6 12H16C18.2 12 20 13.8 20 16V23H15V17H6V12Z" fill="#0284C7" stroke="#0369A1" stroke-width="1.3" stroke-linejoin="round"/><circle cx="22.5" cy="18.5" r="2.5" fill="#38BDF8"/><path d="M11 8V12M8.5 8H13.5" stroke="#0369A1" stroke-width="2" stroke-linecap="round"/></svg>`,
+      "Water Purifier": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="7" y="4" width="14" height="20" rx="3.5" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.4"/><path d="M14 9.5C14 9.5 10.5 13.6 10.5 16C10.5 17.93 12.07 19.5 14 19.5C15.93 19.5 17.5 17.93 17.5 16C17.5 13.6 14 9.5 14 9.5Z" fill="#FFFFFF"/></svg>`,
+      "Auto & Taxi": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M6 16L8.2 9.5C8.6 8.3 9.7 7.5 11 7.5H17C18.3 7.5 19.4 8.3 19.8 9.5L22 16V21H6V16Z" fill="#FACC15" stroke="#A16207" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9.5" cy="18.5" r="2" fill="#1E293B"/><circle cx="18.5" cy="18.5" r="2" fill="#1E293B"/><path d="M9.5 13.5H18.5" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      "AC Mechanic": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="10" rx="3" fill="#06B6D4" stroke="#0E7490" stroke-width="1.4"/><path d="M8 13H20" stroke="#ECFEFF" stroke-width="1.6" stroke-linecap="round"/><path d="M10 19.5V23.5M14 19V24M18 19.5V23.5" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      "CCTV": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M5 12.5L19.5 7.5L22.5 14.5L8 19.5L5 12.5Z" fill="#4F46E5" stroke="#3730A3" stroke-width="1.4" stroke-linejoin="round"/><circle cx="18.5" cy="14.5" r="2.6" fill="#A5B4FC"/><path d="M11 18.5V23H16" stroke="#3730A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      "Solar & Inverter": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="5" y="6" width="18" height="16" rx="3" fill="#16A34A" stroke="#15803D" stroke-width="1.4"/><path d="M15 9.5L10.5 15H14L13 18.5L17.5 13H14L15 9.5Z" fill="#FDE047"/></svg>`,
+      "Carpenter": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M6 8.5H18L22 12.5L18 16.5H6V8.5Z" fill="#D97706" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 16.5V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      "Mason": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="4" y="8" width="9" height="5" rx="1.2" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/><rect x="15" y="8" width="9" height="5" rx="1.2" fill="#EF4444" stroke="#B91C1C" stroke-width="1.2"/><rect x="9" y="15" width="10" height="5" rx="1.2" fill="#F87171" stroke="#B91C1C" stroke-width="1.2"/><path d="M6 22.5H22" stroke="#475569" stroke-width="2" stroke-linecap="round"/></svg>`,
+      "Painter": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="15" height="7.5" rx="2" fill="#9333EA" stroke="#6B21A8" stroke-width="1.3"/><path d="M20 8.8H23V15.5H14V18.5" stroke="#6B21A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="18.5" width="4" height="5.5" rx="1.2" fill="#C084FC"/></svg>`,
+      "Welder": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M6.5 9.5L13.5 16.5L10.8 19.2L3.8 12.2L6.5 9.5Z" fill="#334155" stroke="#0F172A" stroke-width="1.3" stroke-linejoin="round"/><path d="M13.5 16.5L18.2 21.2" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/><path d="M19.8 6.5C18.2 8.8 18.2 11.2 19.8 12.6C21.4 11.2 21.4 8.8 19.8 6.5Z" fill="#F97316" stroke="#C2410C" stroke-width="1.1"/></svg>`,
+      "Cleaning & Pest": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M16 5L22 11L12.5 20.5L6.5 14.5L16 5Z" fill="#EC4899" stroke="#BE185D" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 14.5L4.5 22.5L12.5 20.5" fill="#F472B6" stroke="#BE185D" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+      "Tiling & Flooring": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="5" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="5" y="15" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/></svg>`,
+      "Home Appliance": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="20" rx="3.5" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="14" cy="14.5" r="4.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="10" cy="8" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="8" r="1.2" fill="#FFFFFF"/></svg>`,
+      "Coconut Climber": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 11V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/><path d="M14 10C10.5 6.5 6.5 7 4.5 10C8 9.5 11.5 10 14 10Z" fill="#16A34A"/><path d="M14 10C17.5 6.5 21.5 7 23.5 10C20 9.5 16.5 10 14 10Z" fill="#22C55E"/><circle cx="12.5" cy="12" r="1.8" fill="#92400E"/><circle cx="15.5" cy="12" r="1.8" fill="#92400E"/></svg>`
     };
 
     const categories = [
-      { id: "Electrician", name: "Electrician", ml: "ഇലക്ട്രീഷ്യൻ", icon: MODERN_CATEGORY_SVGS["Electrician"], rate: "₹250 - ₹600", bg: "linear-gradient(135deg, #fef9c3 0%, #fde68a 100%)" },
-      { id: "Plumber", name: "Plumber", ml: "പ്ലംബർ", icon: MODERN_CATEGORY_SVGS["Plumber"], rate: "₹250 - ₹650", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)" },
-      { id: "Water Purifier", name: "Water Purifier", ml: "വാട്ടർ പ്യൂരിഫയർ", icon: MODERN_CATEGORY_SVGS["Water Purifier"], rate: "₹300 - ₹750", bg: "linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%)" },
-      { id: "Auto & Taxi", name: "Auto & Taxi", ml: "ഓട്ടോ & ടാക്സി", icon: MODERN_CATEGORY_SVGS["Auto & Taxi"], rate: "Meter / Trip based", bg: "linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%)" },
-      { id: "AC Mechanic", name: "AC & Fridge", ml: "എസി മെക്കാനിക്", icon: MODERN_CATEGORY_SVGS["AC Mechanic"], rate: "₹350 - ₹900", bg: "linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%)" },
-      { id: "CCTV", name: "CCTV", ml: "സിസിടിവി", icon: MODERN_CATEGORY_SVGS["CCTV"], rate: "₹400 - ₹1000", bg: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)" },
-      { id: "Solar & Inverter", name: "Solar & Inverter", ml: "സോളാർ & ഇൻവെർട്ടർ", icon: MODERN_CATEGORY_SVGS["Solar & Inverter"], rate: "₹450 - ₹1100", bg: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)" },
-      { id: "Carpenter", name: "Carpenter", ml: "ആശാരി", icon: MODERN_CATEGORY_SVGS["Carpenter"], rate: "₹450 - ₹950", bg: "linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)" },
-      { id: "Mason", name: "Mason", ml: "മേസ്തിരി", icon: MODERN_CATEGORY_SVGS["Mason"], rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)" },
-      { id: "Painter", name: "Painter", ml: "പെയിന്റിംഗ്", icon: MODERN_CATEGORY_SVGS["Painter"], rate: "₹550 - ₹950", bg: "linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)" },
-      { id: "Welder", name: "Welder", ml: "വെൽഡിംഗ്", icon: MODERN_CATEGORY_SVGS["Welder"], rate: "₹500 - ₹950", bg: "linear-gradient(135deg, #ffedd5 0%, #fdba74 100%)" },
-      { id: "Cleaning & Pest", name: "Cleaning", ml: "ക്ലീനിംഗ്", icon: MODERN_CATEGORY_SVGS["Cleaning & Pest"], rate: "₹400 - ₹1200", bg: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)" },
-      { id: "Tiling & Flooring", name: "Tile Work", ml: "ടൈൽ വർക്ക്", icon: MODERN_CATEGORY_SVGS["Tiling & Flooring"], rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%)" },
-      { id: "Home Appliance", name: "Appliances", ml: "ഹോം അപ്ലയൻസ്", icon: MODERN_CATEGORY_SVGS["Home Appliance"], rate: "₹300 - ₹800", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)" },
-      { id: "Coconut Climber", name: "Climber", ml: "തെങ്ങുകയറ്റം", icon: MODERN_CATEGORY_SVGS["Coconut Climber"], rate: "₹45 - ₹65 / tree", bg: "linear-gradient(135deg, #dcfce7 0%, #86efac 100%)" }
-    ];
+      { id: "Electrician", name: "Electrician", rate: "₹250 - ₹600", bg: "linear-gradient(135deg, #fef9c3 0%, #fde68a 100%)" },
+      { id: "Plumber", name: "Plumber", rate: "₹250 - ₹650", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)" },
+      { id: "Water Purifier", name: "Water Purifier", rate: "₹300 - ₹750", bg: "linear-gradient(135deg, #dbeafe 0%, #93c5fd 100%)" },
+      { id: "Auto & Taxi", name: "Auto & Taxi", rate: "Meter / Trip based", bg: "linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%)" },
+      { id: "AC Mechanic", name: "AC & Fridge", rate: "₹350 - ₹900", bg: "linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%)" },
+      { id: "CCTV", name: "CCTV", rate: "₹400 - ₹1000", bg: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)" },
+      { id: "Solar & Inverter", name: "Solar & Inverter", rate: "₹450 - ₹1100", bg: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)" },
+      { id: "Carpenter", name: "Carpenter", rate: "₹450 - ₹950", bg: "linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)" },
+      { id: "Mason", name: "Mason", rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)" },
+      { id: "Painter", name: "Painter", rate: "₹550 - ₹950", bg: "linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)" },
+      { id: "Welder", name: "Welder", rate: "₹500 - ₹950", bg: "linear-gradient(135deg, #ffedd5 0%, #fdba74 100%)" },
+      { id: "Cleaning & Pest", name: "Cleaning", rate: "₹400 - ₹1200", bg: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)" },
+      { id: "Tiling & Flooring", name: "Tile Work", rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%)" },
+      { id: "Home Appliance", name: "Appliances", rate: "₹300 - ₹800", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)" },
+      { id: "Coconut Climber", name: "Climber", rate: "₹45 - ₹65 / tree", bg: "linear-gradient(135deg, #dcfce7 0%, #86efac 100%)" }
+    ].map(c => ({ ...c, icon: MODERN_CATEGORY_SVGS[c.id] }));
 
-    const ALL_CUSTOM_MENUS = ["topAreaDropdown", "listAreaMenu", "adminStatusMenu", "workerFilterMenu", "regCatMenu", "regAreaMenu"];
+    const ALL_CUSTOM_MENUS = ["topAreaDropdown", "listAreaMenu", "adminStatusMenu", "regCatMenu", "regAreaMenu"];
 
     function closeAllCustomMenus(exceptId = "") {
       ALL_CUSTOM_MENUS.forEach(id => {
@@ -2054,7 +2798,6 @@
         menu.classList.remove("hidden");
         if (menuId === "listAreaMenu") renderListAreaMenu();
         if (menuId === "adminStatusMenu") renderAdminStatusMenu();
-        if (menuId === "workerFilterMenu") renderWorkerFilterMenu();
         if (menuId === "regCatMenu") renderRegCatMenu();
         if (menuId === "regAreaMenu") renderRegAreaMenu();
 
@@ -2075,7 +2818,7 @@
       const lbl = document.getElementById("listAreaTriggerLabel");
       if (hiddenInp) hiddenInp.value = val || "ALL";
       if (lbl) {
-        lbl.textContent = (!val || val === "ALL") ? "📍 All Locations (എല്ലാ സ്ഥലങ്ങളും)" : `📍 ${val}`;
+        lbl.textContent = (!val || val === "ALL") ? "📍 All Locations" : `📍 ${val}`;
       }
     }
 
@@ -2086,7 +2829,7 @@
       const q = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
       const cur = (document.getElementById("areaSelect").value || "ALL").toLowerCase();
 
-      const items = [{ value: "ALL", label: "📍 All Locations (എല്ലാ സ്ഥലങ്ങളും)" }].concat(
+      const items = [{ value: "ALL", label: "📍 All Locations" }].concat(
         topComboLocations.map(loc => ({ value: loc, label: loc }))
       );
       const filtered = q ? items.filter(i => i.label.toLowerCase().includes(q)) : items;
@@ -2113,7 +2856,7 @@
     window.renderAdminStatusMenu = function() {
       const box = document.getElementById("adminStatusOptions");
       if (!box) return;
-      const cur = document.getElementById("adminStatusFilter").value || "ALL";
+      const cur = (document.getElementById("adminStatusFilter").value || "ALL").toUpperCase();
       const opts = [
         { code: "ALL", label: "All Status" },
         { code: "PENDING", label: "Pending" },
@@ -2130,33 +2873,18 @@
     window.selectAdminStatus = function(statusCode, labelText) {
       const hiddenInp = document.getElementById("adminStatusFilter");
       const lbl = document.getElementById("adminStatusTriggerLabel");
-      if (hiddenInp) hiddenInp.value = statusCode;
-      if (lbl) lbl.textContent = labelText;
+      if (hiddenInp) hiddenInp.value = statusCode || "ALL";
+      if (lbl) lbl.textContent = labelText || "All Status";
       closeAllCustomMenus();
       renderAdminDashboard();
     };
 
-    window.renderWorkerFilterMenu = function() {
-      const box = document.getElementById("workerFilterOptions");
-      if (!box) return;
-      const opts = [
-        { code: "ALL", label: "📋 All Requests" },
-        { code: "PENDING", label: "⏳ Pending" },
-        { code: "ACCEPTED", label: "✔ Accepted" },
-        { code: "COMPLETED", label: "🏁 Completed" },
-        { code: "DISMISSED", label: "🚫 Dismissed" }
-      ];
-      box.innerHTML = opts.map(o => {
-        const active = currentReqFilter === o.code;
-        return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectWorkerFilterOption('${o.code}', '${o.label}')"><span>${o.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
-      }).join("");
-    };
-
-    window.selectWorkerFilterOption = function(filterName, labelText) {
-      currentReqFilter = filterName;
-      const lbl = document.getElementById("workerFilterTriggerLabel");
-      if (lbl) lbl.textContent = labelText;
-      closeAllCustomMenus();
+    window.setWorkerHistoryView = function(tabName) {
+      workerHistoryTab = tabName === "OLD" ? "OLD" : "LIVE";
+      const liveBtn = document.getElementById("workerTabLiveBtn");
+      const oldBtn = document.getElementById("workerTabOldBtn");
+      if (liveBtn) liveBtn.classList.toggle("active", workerHistoryTab === "LIVE");
+      if (oldBtn) oldBtn.classList.toggle("active", workerHistoryTab === "OLD");
       if (activeWorkerId) renderWorkerRequests(activeWorkerId);
     };
 
@@ -2165,7 +2893,7 @@
       const lbl = document.getElementById("regCatTriggerLabel");
       const found = categories.find(c => c.id === catId) || categories[0];
       if (hiddenInp) hiddenInp.value = found.id;
-      if (lbl) lbl.textContent = `${found.name} (${found.ml})`;
+      if (lbl) lbl.textContent = found.name;
     }
 
     window.renderRegCatMenu = function() {
@@ -2175,14 +2903,14 @@
       const q = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
       const cur = document.getElementById("regCat").value;
       const filtered = q
-        ? categories.filter(c => `${c.name} ${c.ml}`.toLowerCase().includes(q))
+        ? categories.filter(c => c.name.toLowerCase().includes(q))
         : categories;
 
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
             const esc = c.id.replace(/'/g, "\\'");
-            return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name} (${c.ml})</span>${active ? "<span>✓</span>" : ""}</div>`;
+            return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
     };
@@ -2306,7 +3034,6 @@
     let alarmAudioCtx = null;
     let currentCustomerLocation = "";
     let currentCoords = null;
-    let currentReqFilter = "ALL";
     let uploadedRegPhotoData = "";
     let isAdminActive = false;
     let userManuallySelectedArea = false;
@@ -2348,9 +3075,8 @@
       closeAllCustomMenus();
       resetWorkerFormAndSelfie();
 
-      currentReqFilter = "ALL";
-      const workerFilterLbl = document.getElementById("workerFilterTriggerLabel");
-      if (workerFilterLbl) workerFilterLbl.textContent = "📋 Filter: All Requests";
+      workerHistoryTab = "LIVE";
+      setWorkerHistoryView("LIVE");
 
       const adminStatusInp = document.getElementById("adminStatusFilter");
       const adminStatusLbl = document.getElementById("adminStatusTriggerLabel");
@@ -2360,9 +3086,7 @@
       if (adminSearchInp) adminSearchInp.value = "";
 
       const searchInp = document.getElementById("homeSearch");
-      if (searchInp) {
-        searchInp.value = "";
-      }
+      if (searchInp) searchInp.value = "";
       renderInlineSearch();
 
       setListAreaSelection("ALL");
@@ -2376,7 +3100,7 @@
       }
     };
 
-    window.addEventListener("panikkaran:refreshDashboard", () => {
+    window.addEventListener("sahaayamgo:refreshDashboard", () => {
       window.refreshDashboard();
     });
 
@@ -2403,9 +3127,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           uploadedRegPhotoData = String(reader.result || "");
-          if (previewImg && uploadedRegPhotoData) {
-            previewImg.src = uploadedRegPhotoData;
-          }
+          if (previewImg && uploadedRegPhotoData) previewImg.src = uploadedRegPhotoData;
           if (previewWrap) previewWrap.classList.remove("hidden");
         };
         reader.readAsDataURL(file);
@@ -2468,9 +3190,7 @@
 
       if (topSel && matched) {
         ensureOptionInSelect(topSel, matched);
-        if (source !== "top") {
-          setTopComboValue(matched);
-        }
+        if (source !== "top") setTopComboValue(matched);
       }
       if (modalLoc && matched) {
         modalLoc.value = matched;
@@ -2497,23 +3217,16 @@
           const data = await res.json();
           const addr = data.address || {};
           const candidates = [
-            addr.village,
-            addr.town,
-            addr.city,
-            addr.suburb,
-            addr.neighbourhood,
-            addr.county,
-            addr.state_district
+            addr.village, addr.town, addr.city, addr.suburb,
+            addr.neighbourhood, addr.county, addr.state_district
           ].filter(v => v && !isCoordinateString(v));
 
           for (const cand of candidates) {
             const hit = matchKnownArea(cand);
             if (hit) return hit;
           }
-
           const displayHit = matchKnownArea(data.display_name || "");
           if (displayHit) return displayHit;
-
           if (candidates.length > 0) return candidates[0];
         }
       } catch (e) {}
@@ -2633,21 +3346,11 @@
       };
 
       const chargeByCat = {
-        "Electrician": "₹250 - ₹600",
-        "Plumber": "₹250 - ₹650",
-        "Water Purifier": "₹300 - ₹750",
-        "Auto & Taxi": "Meter / Trip based",
-        "AC Mechanic": "₹350 - ₹900",
-        "CCTV": "₹400 - ₹1000",
-        "Solar & Inverter": "₹450 - ₹1100",
-        "Carpenter": "₹450 - ₹950",
-        "Mason": "₹650 - ₹1100",
-        "Painter": "₹550 - ₹950",
-        "Welder": "₹500 - ₹950",
-        "Cleaning & Pest": "₹400 - ₹1200",
-        "Tiling & Flooring": "₹650 - ₹1100",
-        "Home Appliance": "₹300 - ₹800",
-        "Coconut Climber": "₹45 - ₹65 / tree"
+        "Electrician": "₹250 - ₹600", "Plumber": "₹250 - ₹650", "Water Purifier": "₹300 - ₹750",
+        "Auto & Taxi": "Meter / Trip based", "AC Mechanic": "₹350 - ₹900", "CCTV": "₹400 - ₹1000",
+        "Solar & Inverter": "₹450 - ₹1100", "Carpenter": "₹450 - ₹950", "Mason": "₹650 - ₹1100",
+        "Painter": "₹550 - ₹950", "Welder": "₹500 - ₹950", "Cleaning & Pest": "₹400 - ₹1200",
+        "Tiling & Flooring": "₹650 - ₹1100", "Home Appliance": "₹300 - ₹800", "Coconut Climber": "₹45 - ₹65 / tree"
       };
 
       const list = [];
@@ -2660,7 +3363,7 @@
           const baseName = names[(d * 3 + c) % names.length];
           const suf = suffixes[(d + c) % suffixes.length];
           const displayName = `${baseName} ${suf}`;
-          const cardNo = "PK-" + serial;
+          const cardNo = "SG-" + serial;
           const phoneSuffix = String(1000 + (serial - 101)).padStart(4, "0");
 
           list.push({
@@ -2686,13 +3389,11 @@
       const remainingTarget = 500 - list.length;
       for (let i = 0; i < remainingTarget; i++) {
         const catObj = categories[i % categories.length];
-        const area = i < KERALA_DISTRICTS.length
-          ? KERALA_DISTRICTS[i]
-          : KERALA_LOCATIONS[i % KERALA_LOCATIONS.length];
+        const area = i < KERALA_DISTRICTS.length ? KERALA_DISTRICTS[i] : KERALA_LOCATIONS[i % KERALA_LOCATIONS.length];
         const baseName = names[(i + 5) % names.length];
         const suf = suffixes[(i * 2) % suffixes.length];
         const displayName = `${baseName} ${suf}`;
-        const cardNo = "PK-" + serial;
+        const cardNo = "SG-" + serial;
         const phoneSuffix = String(1000 + (serial - 101)).padStart(4, "0");
 
         list.push({
@@ -2734,24 +3435,33 @@
     let targetWorkerForReq = null;
 
     function persist() {
-      localStorage.setItem(KEY_WORKERS, JSON.stringify(workers));
-      localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests));
-      if (activeWorkerId) {
-        localStorage.setItem(KEY_ACTIVE_WORKER, activeWorkerId);
-      } else {
-        localStorage.removeItem(KEY_ACTIVE_WORKER);
+      try {
+        localStorage.setItem(KEY_WORKERS, JSON.stringify(workers));
+      } catch (e) {
+        try {
+          const lightWorkers = workers.map(w => ({ ...w, photo: "" }));
+          localStorage.setItem(KEY_WORKERS, JSON.stringify(lightWorkers));
+        } catch (e2) {}
       }
+      try {
+        localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests));
+      } catch (e) {}
+      try {
+        if (activeWorkerId) {
+          localStorage.setItem(KEY_ACTIVE_WORKER, activeWorkerId);
+        } else {
+          localStorage.removeItem(KEY_ACTIVE_WORKER);
+        }
+      } catch (e) {}
     }
 
     function getPhotoHtml(w) {
-      if (w && w.photo) {
-        return `<img src="${w.photo}" alt="${w.name}" />`;
-      }
+      if (w && w.photo) return `<img src="${w.photo}" alt="${w.name}" />`;
       return w && w.name ? w.name.charAt(0).toUpperCase() : "🛠️";
     }
 
     function getCategoryMeta(catId) {
-      return categories.find(c => c.id === catId) || { name: catId, ml: "", rate: "₹300 - ₹700" };
+      return categories.find(c => c.id === catId) || { name: catId, rate: "₹300 - ₹700" };
     }
 
     function getWorkerRatingBadge(w) {
@@ -2762,7 +3472,7 @@
     }
 
     function buildCompactWorkerSelfIdHtml(w) {
-      const cardNo = w.cardNo || "PK-201";
+      const cardNo = w.cardNo || "SG-201";
       const catMeta = getCategoryMeta(w.cat);
       const labourCharge = w.charge || catMeta.rate;
       const isOnline = w.isOnline !== false;
@@ -2771,13 +3481,7 @@
       return `
         <div class="id-card compact-self-id">
           <div class="id-card-banner">
-            <span class="id-banner-brand">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2.5L20 6V11.5C20 16.6 16.6 21.1 12 22.5C7.4 21.1 4 16.6 4 11.5V6L12 2.5Z" stroke="#6EE7B7" stroke-width="2"/>
-                <path d="M9 12.2L11.1 14.3L15.3 10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>WORKER ID • ${statusText}</span>
-            </span>
+            <span class="id-banner-brand">WORKER ID • ${statusText}</span>
             <span class="id-badge-num">ID: ${cardNo}</span>
           </div>
           <div class="id-card-body">
@@ -2785,18 +3489,17 @@
               <div class="id-photo-box">${getPhotoHtml(w)}</div>
               <div class="id-main-info">
                 <div class="id-name">${w.name}</div>
-                <div class="id-role">${w.cat} (${catMeta.ml})</div>
+                <div class="id-role">${catMeta.name}</div>
                 ${getWorkerRatingBadge(w)}
               </div>
             </div>
-
             <div class="id-meta-grid">
               <div class="id-meta-cell">
-                <div class="id-meta-label">Area (സ്ഥലം)</div>
+                <div class="id-meta-label">Area</div>
                 <div class="id-meta-val">📍 ${w.area}</div>
               </div>
               <div class="id-meta-cell">
-                <div class="id-meta-label">Labour Charge (ലേബർ ചാർജ്)</div>
+                <div class="id-meta-label">Labour Charge</div>
                 <div class="id-meta-val">💰 ${labourCharge}</div>
               </div>
             </div>
@@ -2807,7 +3510,7 @@
 
     function buildIdCardHtml(w) {
       const isSelfWorker = Boolean(activeWorkerId && activeWorkerId === w.id);
-      const cardNo = w.cardNo || "PK-201";
+      const cardNo = w.cardNo || "SG-201";
       const catMeta = getCategoryMeta(w.cat);
       const labourCharge = w.charge || catMeta.rate;
       const isOnline = w.isOnline !== false;
@@ -2816,13 +3519,7 @@
       return `
         <div class="id-card">
           <div class="id-card-banner">
-            <span class="id-banner-brand">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2.5L20 6V11.5C20 16.6 16.6 21.1 12 22.5C7.4 21.1 4 16.6 4 11.5V6L12 2.5Z" stroke="#6EE7B7" stroke-width="2"/>
-                <path d="M9 12.2L11.1 14.3L15.3 10" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span><strong>പണിക്കാരൻ.in</strong> • VERIFIED WORKER ID</span>
-            </span>
+            <span class="id-banner-brand"><strong>${APP_NAME}</strong> • VERIFIED WORKER ID</span>
             <span class="id-badge-num">ID: ${cardNo}</span>
           </div>
           <div class="id-card-body">
@@ -2833,28 +3530,28 @@
                   <div class="id-name">${w.name}</div>
                   <span class="id-live-chip ${isOnline ? "" : "offline"}">${statusText}</span>
                 </div>
-                <div class="id-role">${w.cat} (${catMeta.ml})</div>
+                <div class="id-role">${catMeta.name}</div>
                 ${getWorkerRatingBadge(w)}
               </div>
             </div>
 
             <div class="id-meta-grid">
               <div class="id-meta-cell">
-                <div class="id-meta-label">Place / Area (സ്ഥലം)</div>
+                <div class="id-meta-label">Place / Area</div>
                 <div class="id-meta-val">📍 ${w.area}</div>
               </div>
               <div class="id-meta-cell">
-                <div class="id-meta-label">Labour Charge (ലേബർ ചാർജ്)</div>
+                <div class="id-meta-label">Labour Charge</div>
                 <div class="id-meta-val">💰 ${labourCharge}</div>
               </div>
             </div>
 
             <div class="charge-box">
-              <strong>⚠️ Separate Charge Note:</strong> ലേബർ/സർവീസ് ചാർജിന് പുറമേ സ്പെയർ പാർട്സ്, മെറ്റീരിയലുകൾ മാറ്റണമെങ്കിൽ അതിന്റെ ചാർജ് സെപ്പറേറ്റ് ആയിരിക്കും.
+              <strong>⚠️ Separate Charge Note:</strong> Spare parts or materials replaced are charged separately from labour/service charge.
             </div>
 
             <div class="w-skills">
-              <strong>Works / Service (ചെയ്യുന്ന പണികൾ):</strong> ${w.skills || "General service & repair works"} • <em>(${w.exp})</em>
+              <strong>Works / Service:</strong> ${w.skills || "General service & repair works"} • <em>(${w.exp})</em>
               ${w.lastReview ? `<br/><strong>Latest Review:</strong> "${w.lastReview}"` : ""}
             </div>
 
@@ -2890,114 +3587,263 @@
 
     window.openWhatsApp = function(phone, text) {
       const cleanPhone = String(phone || "").replace(/\D/g, "");
-      const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text || "Hello, from Panikkaran.in")}`;
+      const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text || `Hello, from ${APP_NAME}`)}`;
       window.open(url, "_blank");
     };
+
+    function resetSheetDragTransform() {
+      const sheet = document.getElementById("customerTrackSheet");
+      const backdrop = document.getElementById("customerTrackModal");
+      if (sheet) {
+        sheet.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+        sheet.style.transform = "translateY(0px)";
+      }
+      if (backdrop) {
+        backdrop.style.backgroundColor = "rgba(15, 23, 42, 0.55)";
+      }
+    }
 
     window.openCustomerTrackModal = function() {
       const phoneHint = document.getElementById("custPhone").value.trim() || "";
       const inp = document.getElementById("trackPhoneInput");
       if (inp && phoneHint && !inp.value) inp.value = phoneHint;
+      currentTrackedReqId = "";
+      activeBikeLatLng = null;
+      stopLiveWorkerMovementTimer();
       renderCustomerTrackedOrders();
-      document.getElementById("customerTrackModal").classList.remove("hidden");
+      const modal = document.getElementById("customerTrackModal");
+      const sheet = document.getElementById("customerTrackSheet");
+      resetSheetDragTransform();
+      modal.classList.remove("hidden");
+      if (sheet) sheet.scrollTop = 0;
     };
 
     window.closeCustomerTrackModal = function() {
-      document.getElementById("customerTrackModal").classList.add("hidden");
+      stopLiveWorkerMovementTimer();
+      currentTrackedReqId = "";
+      activeBikeLatLng = null;
+      const modal = document.getElementById("customerTrackModal");
+      resetSheetDragTransform();
+      if (modal) modal.classList.add("hidden");
     };
 
-    window.submitCustomerRating = function(reqId, stars) {
-      const r = requests.find(x => x.id === reqId);
-      if (!r) return;
-      const reviewInp = document.getElementById("review_" + reqId);
-      const reviewText = reviewInp ? reviewInp.value.trim() : "";
+    (function setupPullDownTrackSheet() {
+      const handle = document.getElementById("trackPullHandle");
+      const topHeader = document.getElementById("trackSheetTopHeader");
+      const sheet = document.getElementById("customerTrackSheet");
+      const backdrop = document.getElementById("customerTrackModal");
+      if (!handle || !sheet || !backdrop) return;
 
-      const prevStars = r.ratingGiven || 0;
-      const w = workers.find(x => x.id === r.workerId);
-      if (w) {
-        if (!prevStars) {
-          w.ratingSum = (w.ratingSum || 0) + stars;
-          w.ratingCount = (w.ratingCount || 0) + 1;
-        } else {
-          w.ratingSum = (w.ratingSum || 0) - prevStars + stars;
+      let startY = 0;
+      let currentDeltaY = 0;
+      let isDragging = false;
+      let allowSheetBodyPull = false;
+      const CLOSE_THRESHOLD = 90;
+
+      function onDragStart(clientY, fromTopZone) {
+        startY = clientY;
+        currentDeltaY = 0;
+        isDragging = true;
+        allowSheetBodyPull = !fromTopZone && sheet.scrollTop <= 2;
+        sheet.style.transition = "none";
+      }
+
+      function onDragMove(clientY, e) {
+        if (!isDragging) return;
+        const dy = clientY - startY;
+        if (!allowSheetBodyPull && dy > 0 && sheet.scrollTop > 2) {
+          isDragging = false;
+          resetSheetDragTransform();
+          return;
         }
-        if (reviewText) w.lastReview = reviewText;
+        if (dy > 0) {
+          if (e && e.cancelable) e.preventDefault();
+          currentDeltaY = dy;
+          sheet.style.transform = `translateY(${currentDeltaY}px)`;
+          const alpha = Math.max(0.1, 0.55 * (1 - currentDeltaY / 320));
+          backdrop.style.backgroundColor = `rgba(15, 23, 42, ${alpha.toFixed(2)})`;
+        } else if (currentDeltaY > 0) {
+          currentDeltaY = 0;
+          sheet.style.transform = "translateY(0px)";
+        }
       }
 
-      r.ratingGiven = stars;
-      r.reviewText = reviewText || r.reviewText || "";
-      persist();
-      renderCustomerTrackedOrders();
-      if (!document.getElementById("listView").classList.contains("hidden")) {
-        renderCategoryWorkers();
+      function onDragEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        allowSheetBodyPull = false;
+        if (currentDeltaY >= CLOSE_THRESHOLD) {
+          sheet.style.transition = "transform 0.2s ease-in";
+          sheet.style.transform = "translateY(100%)";
+          backdrop.style.backgroundColor = "rgba(15, 23, 42, 0)";
+          setTimeout(() => {
+            closeCustomerTrackModal();
+          }, 190);
+        } else {
+          resetSheetDragTransform();
+        }
+        currentDeltaY = 0;
       }
-      if (!document.getElementById("inlineSearchResults").classList.contains("hidden")) {
-        renderInlineSearch();
+
+      function attachZoneListeners(el, fromTopZone) {
+        if (!el) return;
+        el.addEventListener("touchstart", e => {
+          if (e.touches && e.touches.length > 0) {
+            onDragStart(e.touches[0].clientY, fromTopZone);
+          }
+        }, { passive: true });
+
+        el.addEventListener("touchmove", e => {
+          if (isDragging && e.touches && e.touches.length > 0) {
+            onDragMove(e.touches[0].clientY, e);
+          }
+        }, { passive: false });
+
+        el.addEventListener("touchend", onDragEnd);
+        el.addEventListener("touchcancel", onDragEnd);
+
+        el.addEventListener("mousedown", e => {
+          if (e.button !== 0) return;
+          if (e.target && e.target.tagName === "INPUT") return;
+          onDragStart(e.clientY, fromTopZone);
+          const handleMouseMove = ev => onDragMove(ev.clientY, ev);
+          const handleMouseUp = () => {
+            window.removeEventListener("mousemove", handleMouseMove);
+            window.removeEventListener("mouseup", handleMouseUp);
+            onDragEnd();
+          };
+          window.addEventListener("mousemove", handleMouseMove);
+          window.addEventListener("mouseup", handleMouseUp);
+        });
       }
-      if (activeWorkerId) {
-        syncWorkerSection();
-      }
-    };
+
+      attachZoneListeners(handle, true);
+      attachZoneListeners(topHeader, true);
+      attachZoneListeners(sheet, false);
+    })();
+
+    function buildCustomerOrderCardHtml(r, isOldSection) {
+      const st = String(r.status || "PENDING").toUpperCase();
+      const badgeClass = st === "COMPLETED"
+        ? "status-completed"
+        : st === "ACCEPTED"
+          ? "status-accepted"
+          : st === "DISMISSED"
+            ? "status-dismissed"
+            : "status-pending";
+      const badgeText = st === "COMPLETED"
+        ? "🏁 Work Completed"
+        : st === "ACCEPTED"
+          ? "✔ Work Request Accepted"
+          : st === "DISMISSED"
+            ? "🚫 Work Request Dismissed"
+            : "⏳ New Work Alert Pending";
+
+      const canRate = st === "ACCEPTED" || st === "COMPLETED";
+      const currentStars = Number(draftRatings[r.id] || r.ratingGiven || 5);
+      const alreadyRated = Number(r.ratingGiven || 0) > 0;
+      const isMapOpenHere = !isOldSection && currentTrackedReqId === r.id;
+
+      const starsHtml = [1, 2, 3, 4, 5].map(num => `
+        <button type="button" class="star-btn ${num <= currentStars ? "active" : ""}" onclick="setDraftStarRating('${r.id}', ${num})">★</button>
+      `).join("");
+
+      const inlineMapHtml = !isOldSection
+        ? `
+          <div id="liveWorkerMapBox_${r.id}" class="live-map-panel ${isMapOpenHere ? "" : "hidden"}">
+            <div class="live-map-header">
+              <div class="live-map-title">🛵 ${r.workerName} (${r.workerCat}) • Live GPS</div>
+              <span class="live-map-dist" id="liveMapDistance_${r.id}">Calculating...</span>
+            </div>
+            <div class="live-move-bar">
+              <div><span class="live-pulse-dot"></span><span id="liveMoveStatusText_${r.id}">🛵 Bike Moving Live</span></div>
+              <button type="button" id="liveMoveToggleBtn_${r.id}" class="live-move-toggle-btn" onclick="toggleLiveWorkerMovement()">⏸ Pause</button>
+            </div>
+            <div id="workerLiveMap_${r.id}" class="inline-worker-map"></div>
+            <div class="live-map-meta" id="liveMapMeta_${r.id}"></div>
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="req-card" style="margin-bottom:8px;${isOldSection ? "opacity:0.9;" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${r.workerName} (${r.workerCat})</strong>
+            <span style="font-size:10.5px;color:#64748b;">🕒 ${r.time}</span>
+          </div>
+          <div class="w-sub"><strong>Work:</strong> ${r.note} • <strong>Area:</strong> ${r.location}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+            <span class="status-pill ${badgeClass}" style="margin-top:0;">${badgeText}</span>
+            ${
+              !isOldSection
+                ? `<button type="button" class="btn btn-map" style="padding:5px 9px;font-size:10.5px;" onclick="trackWorkerOnMap('${r.id}')">${isMapOpenHere ? "✕ Hide Map" : "🛵 Track Live GPS"}</button>`
+                : `<span style="font-size:10px;font-weight:800;color:#64748b;">Old Work History</span>`
+            }
+          </div>
+          ${
+            canRate
+              ? `
+                <div class="rating-box">
+                  <div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px;">
+                    ${alreadyRated ? `Rated: ★ ${r.ratingGiven}/5 — Update or add feedback:` : "Rate this worker & share feedback:"}
+                  </div>
+                  <div class="star-row">${starsHtml}</div>
+                  <input type="text" id="reviewInput_${r.id}" class="review-input" placeholder="Optional feedback (e.g. Fast and neat work)..." value="${String(r.reviewText || "").replace(/"/g, "&quot;")}" />
+                  <button type="button" class="btn btn-rating" style="width:100%;padding:6.5px 10px;" onclick="submitRequestRating('${r.id}')">⭐ Submit Rating</button>
+                </div>
+              `
+              : ""
+          }
+        </div>
+        ${inlineMapHtml}
+      `;
+    }
 
     window.renderCustomerTrackedOrders = function() {
       const raw = (document.getElementById("trackPhoneInput").value || "").replace(/\D/g, "");
       const box = document.getElementById("customerTrackResults");
-      const list = raw.length >= 10
-        ? requests.filter(r => String(r.custPhone || "").endsWith(raw.slice(-10)))
-        : requests.slice(0, 5);
+
+      const list = raw.length >= 4
+        ? requests.filter(r => String(r.custPhone || "").replace(/\D/g, "").includes(raw))
+        : requests;
 
       if (!list.length) {
-        box.innerHTML = `<div class="req-card" style="text-align:center;color:#64748b;">No work requests found to track.</div>`;
+        box.innerHTML = `<div class="req-card" style="text-align:center;color:#64748b;">No work requests found.</div>`;
         return;
       }
 
-      box.innerHTML = list.map(r => {
-        const badgeClass = r.status === "COMPLETED"
-          ? "status-completed"
-          : r.status === "ACCEPTED"
-            ? "status-accepted"
-            : r.status === "DISMISSED"
-              ? "status-dismissed"
-              : "status-pending";
-        const badgeText = r.status === "COMPLETED"
-          ? "🏁 Work Completed"
-          : r.status === "ACCEPTED"
-            ? "✔ Work Request Accepted"
-            : r.status === "DISMISSED"
-              ? "🚫 Work Request Dismissed"
-              : "⏳ New Work Alert Pending";
+      const liveItems = list.filter(r => !isOldHistoryStatus(r.status));
+      const oldItems = list.filter(r => isOldHistoryStatus(r.status));
 
-        const canRate = r.status === "ACCEPTED" || r.status === "COMPLETED";
-        const currentStars = r.ratingGiven || 0;
+      const liveHtml = `
+        <button type="button" class="collapsible-section-btn live-sec" onclick="toggleTrackSection('LIVE')">
+          <span>🟢 Live Active Requests (${liveItems.length})</span>
+          <span>${isLiveRequestsOpen ? "▲ Close" : "▼ Open"}</span>
+        </button>
+        ${
+          isLiveRequestsOpen
+            ? (liveItems.length
+                ? liveItems.map(r => buildCustomerOrderCardHtml(r, false)).join("")
+                : `<div class="req-card" style="text-align:center;color:#64748b;padding:10px;">No live active requests right now.</div>`)
+            : ""
+        }
+      `;
 
-        return `
-          <div class="req-card" style="margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${r.workerName} (${r.workerCat})</strong>
-              <span style="font-size:11px;color:#64748b;">🕒 ${r.time}</span>
-            </div>
-            <div class="w-sub"><strong>Work Request:</strong> ${r.note} • <strong>Area:</strong> ${r.location}</div>
-            <span class="status-pill ${badgeClass}">${badgeText}</span>
-            ${
-              canRate
-                ? `
-                  <div class="rating-box">
-                    <div style="font-size:11.5px;font-weight:800;color:#78350f;">
-                      ⭐ Rate Worker ${currentStars ? `(Rated: ${currentStars}/5 ★)` : "(Tap a star to rate)"}
-                    </div>
-                    <div class="star-row">
-                      ${[1, 2, 3, 4, 5].map(n => `
-                        <button type="button" class="star-btn ${currentStars === n ? "selected" : ""}" onclick="submitCustomerRating('${r.id}', ${n})">${n} ★</button>
-                      `).join("")}
-                    </div>
-                    <input type="text" id="review_${r.id}" value="${r.reviewText || ""}" placeholder="Optional short feedback (e.g. Good work, on time)" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fcd34d;font-size:12px;background:#fff;" />
-                  </div>
-                `
-                : ""
-            }
-          </div>
-        `;
-      }).join("");
+      const oldHtml = `
+        <button type="button" class="collapsible-section-btn old-sec" onclick="toggleTrackSection('OLD')">
+          <span>🗂️ Old Work Histories (${oldItems.length})</span>
+          <span>${isOldHistoriesOpen ? "▲ Close" : "▼ Open"}</span>
+        </button>
+        ${
+          isOldHistoriesOpen
+            ? (oldItems.length
+                ? oldItems.map(r => buildCustomerOrderCardHtml(r, true)).join("")
+                : `<div class="req-card" style="text-align:center;color:#64748b;padding:10px;">No old work histories yet.</div>`)
+            : ""
+        }
+      `;
+
+      box.innerHTML = liveHtml + oldHtml;
     };
 
     function openAdminPanel() {
@@ -3022,78 +3868,70 @@
 
     function renderAdminDashboard() {
       const totalOrders = requests.length;
-      const acceptedOrders = requests.filter(r => r.status === "ACCEPTED" || r.status === "COMPLETED").length;
-      const pendingOrders = requests.filter(r => r.status === "PENDING").length;
-      const dismissedOrders = requests.filter(r => r.status === "DISMISSED").length;
+      const acceptedOrders = requests.filter(r => {
+        const s = String(r.status || "").toUpperCase();
+        return s === "ACCEPTED" || s === "COMPLETED";
+      }).length;
+      const pendingOrders = requests.filter(r => String(r.status || "").toUpperCase() === "PENDING").length;
+      const dismissedOrders = requests.filter(r => String(r.status || "").toUpperCase() === "DISMISSED").length;
 
       document.getElementById("adminStatsBox").innerHTML = `
-        <div class="admin-stat-card">
-          <div class="admin-stat-num">${totalOrders}</div>
-          <div class="admin-stat-lbl">Total</div>
-        </div>
-        <div class="admin-stat-card">
-          <div class="admin-stat-num">${acceptedOrders}</div>
-          <div class="admin-stat-lbl">Accepted/Done</div>
-        </div>
-        <div class="admin-stat-card">
-          <div class="admin-stat-num">${pendingOrders}</div>
-          <div class="admin-stat-lbl">Pending</div>
-        </div>
-        <div class="admin-stat-card">
-          <div class="admin-stat-num">${dismissedOrders}</div>
-          <div class="admin-stat-lbl">Dismissed</div>
-        </div>
+        <div class="admin-stat-card"><div class="admin-stat-num">${totalOrders}</div><div class="admin-stat-lbl">Total</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-num">${acceptedOrders}</div><div class="admin-stat-lbl">Accepted/Done</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-num">${pendingOrders}</div><div class="admin-stat-lbl">Pending</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-num">${dismissedOrders}</div><div class="admin-stat-lbl">Dismissed</div></div>
       `;
 
       const statusSel = document.getElementById("adminStatusFilter");
       const searchInp = document.getElementById("adminSearchInput");
-      const stVal = statusSel ? statusSel.value : "ALL";
-      const qVal = searchInp ? searchInp.value.trim().toLowerCase() : "";
+      const stVal = statusSel ? String(statusSel.value || "ALL").trim().toUpperCase() : "ALL";
+      const qVal = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
 
       const filtered = requests.filter(r => {
-        const okSt = stVal === "ALL" || r.status === stVal;
+        const rStatus = String(r.status || "PENDING").trim().toUpperCase();
+        const okSt = stVal === "ALL" || rStatus === stVal;
         const okQ = !qVal ||
           String(r.custName || "").toLowerCase().includes(qVal) ||
           String(r.custPhone || "").toLowerCase().includes(qVal) ||
           String(r.workerName || "").toLowerCase().includes(qVal) ||
           String(r.location || "").toLowerCase().includes(qVal) ||
-          String(r.workerCat || "").toLowerCase().includes(qVal);
+          String(r.workerCat || "").toLowerCase().includes(qVal) ||
+          String(r.note || "").toLowerCase().includes(qVal);
         return okSt && okQ;
       });
 
       document.getElementById("adminOrdersList").innerHTML = filtered.length
-        ? filtered.map(r => `
-            <div class="admin-log-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <strong>${r.custName} (+${r.custPhone}) → ${r.workerName}</strong>
-                <span style="font-size:10.5px;color:#64748b;">🕒 ${r.time}</span>
+        ? filtered.map(r => {
+            const stDisplay = String(r.status || "PENDING").toUpperCase();
+            return `
+              <div class="admin-log-item">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong>${r.custName || "Customer"} (+${r.custPhone || ""}) → ${r.workerName || "Worker"}</strong>
+                  <span style="font-size:10px;color:#64748b;">🕒 ${r.time || ""}</span>
+                </div>
+                <div style="margin-top:4px;color:#334155;">
+                  <strong>Category:</strong> ${r.workerCat || ""} | <strong>Location:</strong> ${r.location || ""}<br/>
+                  <strong>Work Request:</strong> ${r.note || ""} | <strong>Status:</strong> ${stDisplay}
+                </div>
+                <div style="margin-top:7px;text-align:right;">
+                  <button type="button" class="btn btn-dismiss" style="padding:4.5px 9px;font-size:10.5px;display:inline-flex;" onclick="deleteAdminRequest('${r.id}')">🗑️ Delete Log</button>
+                </div>
               </div>
-              <div style="margin-top:4px;color:#334155;">
-                <strong>Category:</strong> ${r.workerCat} | <strong>Location:</strong> ${r.location}<br/>
-                <strong>Work Request:</strong> ${r.note} | <strong>Status:</strong> ${r.status}${r.ratingGiven ? ` | <strong>Rating:</strong> ${r.ratingGiven}★` : ""}
-              </div>
-              <div style="margin-top:8px;text-align:right;">
-                <button type="button" class="btn btn-dismiss" style="padding:5px 10px;font-size:11px;display:inline-flex;" onclick="deleteAdminRequest('${r.id}')">🗑️ Delete Log</button>
-              </div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="admin-log-item" style="text-align:center;color:#64748b;">No matching work requests found.</div>`;
     }
 
     function playCatchyChimeTone() {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate([120, 80, 120, 80, 220]);
-        }
+        if (navigator.vibrate) navigator.vibrate([120, 80, 120, 80, 220]);
       } catch (e) {}
 
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!alarmAudioCtx) alarmAudioCtx = new AudioCtx();
-        if (alarmAudioCtx.state === "suspended") {
-          alarmAudioCtx.resume().catch(() => {});
-        }
+        if (alarmAudioCtx.state === "suspended") alarmAudioCtx.resume().catch(() => {});
 
         const now = alarmAudioCtx.currentTime;
         const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
@@ -3102,7 +3940,6 @@
         notes.forEach((freq, idx) => {
           const start = now + idx * step;
           const dur = idx === notes.length - 1 ? 0.52 : 0.24;
-
           const osc = alarmAudioCtx.createOscillator();
           const overtone = alarmAudioCtx.createOscillator();
           const overtoneGain = alarmAudioCtx.createGain();
@@ -3134,10 +3971,6 @@
       } catch (e) {}
     }
 
-    function playAttractiveSirenTone() {
-      playCatchyChimeTone();
-    }
-
     function stopContinuousAlarm() {
       if (alarmTimer) {
         clearInterval(alarmTimer);
@@ -3162,7 +3995,7 @@
       } catch (e) {}
       playCatchyChimeTone();
       alarmTimer = setInterval(() => {
-        const hasPending = requests.some(r => r.status === "PENDING");
+        const hasPending = requests.some(r => String(r.status || "").toUpperCase() === "PENDING");
         const popupVisible = !document.getElementById("urgentPopupAlert").classList.contains("hidden");
         if (!hasPending && !popupVisible) {
           stopContinuousAlarm();
@@ -3201,7 +4034,7 @@
           if ("Notification" in window && Notification.permission === "granted") {
             const n = new Notification("New Work Alert", {
               body: `${title ? title + " • " : ""}${workAndLocationText}`,
-              tag: "panikkaran-popup-" + Date.now(),
+              tag: "sahaayamgo-popup-" + Date.now(),
               renotify: true,
               requireInteraction: true,
               silent: false,
@@ -3223,9 +4056,8 @@
 
       try {
         if ("Notification" in window) {
-          if (Notification.permission === "granted") {
-            fireSystemNotification();
-          } else if (Notification.permission === "default") {
+          if (Notification.permission === "granted") fireSystemNotification();
+          else if (Notification.permission === "default") {
             Notification.requestPermission().then(p => {
               if (p === "granted") fireSystemNotification();
             }).catch(() => {});
@@ -3250,24 +4082,6 @@
       `;
       document.getElementById("urgentPopupAlert").dataset.latestReqId = "";
       document.getElementById("urgentPopupAlert").classList.remove("hidden");
-
-      try {
-        if ("Notification" in window && Notification.permission === "granted") {
-          const n = new Notification("Work Request Accepted", {
-            body: `${reqObj.workerName} • Work: ${reqObj.note} • Location: ${reqObj.location}`,
-            tag: "panikkaran-accepted-" + Date.now(),
-            renotify: true,
-            requireInteraction: true,
-            silent: false,
-            vibrate: [120, 80, 120, 80, 220]
-          });
-          n.onclick = function() {
-            window.focus();
-            openTrackAfterAccept(reqObj.custPhone);
-            this.close();
-          };
-        }
-      } catch (e) {}
     }
 
     window.openTrackAfterAccept = function(custPhone) {
@@ -3283,36 +4097,25 @@
       const reqId = popupEl.dataset.latestReqId;
       if (reqId) {
         const target = requests.find(r => r.id === reqId);
-        if (target && target.status === "PENDING") {
-          target.status = "DISMISSED";
-        }
+        if (target && String(target.status || "").toUpperCase() === "PENDING") target.status = "DISMISSED";
         persist();
       }
       popupEl.dataset.latestReqId = "";
       popupEl.classList.add("hidden");
-      if (!requests.some(r => r.status === "PENDING")) {
-        stopContinuousAlarm();
-      }
+      if (!requests.some(r => String(r.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
 
-    function getCategoryMl(catId) {
-      const found = categories.find(c => c.id === catId);
-      return found ? found.ml : "";
-    }
-
     function updateCategories() {
       document.getElementById("categoryGrid").innerHTML = categories.map(c => `
-        <div class="cat-item" onclick="openCategory('${c.id}', '${c.name} (${c.ml})')">
+        <div class="cat-item" onclick="openCategory('${c.id}', '${c.name}')">
           <div class="cat-icon" style="background:${c.bg};">${c.icon}</div>
           <div class="cat-name">${c.name}</div>
-          <div class="cat-ml">${c.ml}</div>
         </div>
       `).join("");
 
       const activeW = workers.find(w => w.id === activeWorkerId);
       document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Register / Login";
-      document.getElementById("navRegMl").textContent = activeW ? "വർക്കർ ഹോം" : "വർക്കർ ലോഗിൻ";
     }
 
     window.switchMainSpace = function(space) {
@@ -3333,7 +4136,7 @@
           type: "warn",
           badge: "⚠️ WORKER LOGIN",
           title: "Phone Number or ID Required",
-          message: "Please enter your registered phone number or Worker ID (e.g. PK-101)."
+          message: "Please enter your registered phone number or Worker ID (e.g. SG-101)."
         });
         return;
       }
@@ -3404,7 +4207,10 @@
         panel.classList.remove("hidden");
         formBox.classList.add("hidden");
         document.getElementById("activeWorkerHeading").textContent = `${activeW.name} • Worker Home`;
-        const doneCount = requests.filter(r => r.workerId === activeW.id && (r.status === "ACCEPTED" || r.status === "COMPLETED")).length;
+        const doneCount = requests.filter(r => {
+          const s = String(r.status || "").toUpperCase();
+          return r.workerId === activeW.id && (s === "ACCEPTED" || s === "COMPLETED");
+        }).length;
         document.getElementById("acceptedCountLabel").textContent = `Active / Done: ${doneCount}`;
 
         const statusBtn = document.getElementById("onlineStatusBtn");
@@ -3460,7 +4266,7 @@
       const w = workers.find(x => x.id === workerId);
       if (!w) return;
       document.getElementById("workerDetailBody").innerHTML = buildCompactWorkerSelfIdHtml(w) +
-        `<div class="charge-box"><strong>⚠️ Separate Charge Note:</strong> ലേബർ/സർവീസ് ചാർജിന് പുറമേ സ്പെയർ പാർട്സ്, മെറ്റീരിയലുകൾ മാറ്റണമെങ്കിൽ അതിന്റെ ചാർജ് സെപ്പറേറ്റ് ആയിരിക്കും.</div>
+        `<div class="charge-box"><strong>⚠️ Separate Charge Note:</strong> Spare parts or materials replaced are charged separately from labour/service charge.</div>
          <div class="w-skills"><strong>Works / Service:</strong> ${w.skills || "General service & repair works"} • <em>(${w.exp})</em>${w.lastReview ? `<br/><strong>Latest Review:</strong> "${w.lastReview}"` : ""}</div>`;
 
       const detailReqBtn = document.getElementById("detailRequestBtn");
@@ -3508,10 +4314,8 @@
       inlineSearchResults.classList.remove("hidden");
 
       const matched = workers.filter(w => {
-        const catMl = getCategoryMl(w.cat).toLowerCase();
         return (
           w.cat.toLowerCase().includes(q) ||
-          catMl.includes(q) ||
           w.name.toLowerCase().includes(q) ||
           w.area.toLowerCase().includes(q) ||
           (w.skills || "").toLowerCase().includes(q) ||
@@ -3532,7 +4336,7 @@
       document.getElementById("searchResultsList").innerHTML = groupedCats.map(catName => {
         const catWorkers = matched.filter(w => w.cat === catName);
         return `
-          <div class="cat-group-label">📂 ${catName} (${getCategoryMl(catName)})</div>
+          <div class="cat-group-label">📂 ${catName}</div>
           ${catWorkers.map(renderWorkerCardHtml).join("")}
         `;
       }).join("");
@@ -3633,19 +4437,17 @@
 
     window.acceptRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
-      if (!r || r.status !== "PENDING") return;
+      if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "ACCEPTED";
       persist();
-      if (!requests.some(x => x.status === "PENDING")) {
-        stopContinuousAlarm();
-      }
+      if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
       triggerCustomerAcceptedAlert(r);
     };
 
     window.completeRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
-      if (!r || r.status === "DISMISSED") return;
+      if (!r || String(r.status || "").toUpperCase() === "DISMISSED") return;
       r.status = "COMPLETED";
       persist();
       syncWorkerSection();
@@ -3653,105 +4455,116 @@
 
     window.dismissRequestItem = function(reqId) {
       const r = requests.find(x => x.id === reqId);
-      if (!r || r.status !== "PENDING") return;
+      if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "DISMISSED";
       persist();
-      if (!requests.some(x => x.status === "PENDING")) {
-        stopContinuousAlarm();
-      }
+      if (!requests.some(x => String(r.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
 
-    function renderWorkerRequests(workerId) {
-      let items = requests.filter(r => r.workerId === workerId);
-      if (currentReqFilter !== "ALL") {
-        items = items.filter(r => r.status === currentReqFilter);
+    function buildWorkerReqCardHtml(r, isOldSection) {
+      const st = String(r.status || "PENDING").toUpperCase();
+      const isDismissed = st === "DISMISSED";
+      const isAccepted = st === "ACCEPTED";
+      const isCompleted = st === "COMPLETED";
+
+      if (isDismissed || isOldSection) {
+        return `
+          <div class="req-card" style="opacity:0.9;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${isCompleted ? "🏁 Completed" : "🚫 Dismissed"}: ${r.custName}</strong>
+              <span style="font-size:10.5px;color:#64748b;">🕒 ${r.time}</span>
+            </div>
+            <div class="w-sub" style="margin-top:5px;">
+              <strong>Work Request:</strong> ${r.note} (${r.workerCat})<br/>
+              <strong>Location:</strong> ${r.location} • <strong>Phone:</strong> +${r.custPhone}
+            </div>
+            <span class="status-pill ${isCompleted ? "status-completed" : "status-dismissed"}">${isCompleted ? "🏁 Work Completed" : "🚫 Dismissed"}</span>
+          </div>
+        `;
       }
 
-      document.getElementById("workerRequestsList").innerHTML = items.map(r => {
-        const isDismissed = r.status === "DISMISSED";
-        const isAccepted = r.status === "ACCEPTED";
-        const isCompleted = r.status === "COMPLETED";
+      const safeCust = String(r.custName || "").replace(/'/g, "\\'");
+      const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
-        if (isDismissed) {
-          return `
-            <div class="req-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>🚫 Dismissed Work Request</strong>
-                <span style="font-size:11px;color:#64748b;">🕒 ${r.time}</span>
-              </div>
-              <div class="w-sub" style="margin-top:5px;">
-                <strong>Work Request:</strong> ${r.note} (${r.workerCat})<br/>
-                <strong>Location:</strong> ${r.location}
-              </div>
-              <span class="status-pill status-dismissed">🚫 Dismissed</span>
-            </div>
-          `;
-        }
-
-        const safeCust = r.custName.replace(/'/g, "\\'");
-        const waMsg = `Hi ${safeCust}, your free work request on Panikkaran.in is accepted.`;
-
-        if (isCompleted) {
-          return `
-            <div class="req-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>🏁 Customer: ${r.custName}</strong>
-                <span style="font-size:11px;color:#64748b;">🕒 ${r.time}</span>
-              </div>
-              <div class="w-sub" style="margin-top:5px;">
-                <strong>Work Request:</strong> ${r.note}<br/>
-                <strong>Location:</strong> ${r.location}<br/>
-                <strong>Phone:</strong> +${r.custPhone}
-                ${r.ratingGiven ? `<br/><strong>Customer Rating:</strong> ${r.ratingGiven} ★${r.reviewText ? ` ("${r.reviewText}")` : ""}` : ""}
-              </div>
-              <span class="status-pill status-completed">🏁 Work Completed</span>
-            </div>
-          `;
-        }
-
-        if (isAccepted) {
-          return `
-            <div class="req-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>🔔 Customer: ${r.custName}</strong>
-                <span style="font-size:11px;color:#64748b;">🕒 ${r.time}</span>
-              </div>
-              <div class="w-sub" style="margin-top:5px;">
-                <strong>Work Request:</strong> ${r.note}<br/>
-                <strong>Location:</strong> ${r.location}<br/>
-                <strong>Phone:</strong> +${r.custPhone}
-              </div>
-              <span class="status-pill status-accepted">✔ Work Request Accepted</span>
-              <div class="req-actions-3">
-                <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
-                <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
-                <button type="button" class="btn btn-wa" onclick="openWhatsApp('${r.custPhone}', '${waMsg}')">💬 WA</button>
-              </div>
-            </div>
-          `;
-        }
-
+      if (isAccepted) {
         return `
           <div class="req-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong>🔔 Customer: ${r.custName}</strong>
-              <span style="font-size:11px;color:#64748b;">🕒 ${r.time}</span>
+              <span style="font-size:10.5px;color:#64748b;">🕒 ${r.time}</span>
             </div>
             <div class="w-sub" style="margin-top:5px;">
               <strong>Work Request:</strong> ${r.note}<br/>
               <strong>Location:</strong> ${r.location}<br/>
               <strong>Phone:</strong> +${r.custPhone}
             </div>
-            <span class="status-pill status-pending">⏳ New Work Alert</span>
+            <span class="status-pill status-accepted">✔ Work Request Accepted</span>
             <div class="req-actions-3">
-              <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
-              <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
+              <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
               <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
+              <button type="button" class="btn btn-wa" onclick="openWhatsApp('${r.custPhone}', '${waMsg}')">💬 WA</button>
             </div>
           </div>
         `;
-      }).join("") || `<div class="req-card" style="text-align:center;color:#64748b;">No work requests in this filter.</div>`;
+      }
+
+      return `
+        <div class="req-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>🔔 Customer: ${r.custName}</strong>
+            <span style="font-size:10.5px;color:#64748b;">🕒 ${r.time}</span>
+          </div>
+          <div class="w-sub" style="margin-top:5px;">
+            <strong>Work Request:</strong> ${r.note}<br/>
+            <strong>Location:</strong> ${r.location}<br/>
+            <strong>Phone:</strong> +${r.custPhone}
+          </div>
+          <span class="status-pill status-pending">⏳ New Work Alert</span>
+          <div class="req-actions-3">
+            <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
+            <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
+            <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkerRequests(workerId) {
+      const allWorkerItems = requests.filter(r => r.workerId === workerId);
+      const liveItems = allWorkerItems.filter(r => !isOldHistoryStatus(r.status));
+      const oldItems = allWorkerItems.filter(r => isOldHistoryStatus(r.status));
+
+      const liveBlock = `
+        <button type="button" class="collapsible-section-btn live-sec" onclick="toggleTrackSection('LIVE')">
+          <span>🟢 Live Active Requests (${liveItems.length})</span>
+          <span>${isLiveRequestsOpen ? "▲ Close" : "▼ Open"}</span>
+        </button>
+        ${
+          isLiveRequestsOpen
+            ? (liveItems.length
+                ? liveItems.map(r => buildWorkerReqCardHtml(r, false)).join("")
+                : `<div class="req-card" style="text-align:center;color:#64748b;">No live requests right now.</div>`)
+            : ""
+        }
+      `;
+
+      const oldBlock = `
+        <button type="button" class="collapsible-section-btn old-sec" onclick="toggleTrackSection('OLD')">
+          <span>🗂️ Old Work Histories (${oldItems.length})</span>
+          <span>${isOldHistoriesOpen ? "▲ Close" : "▼ Open"}</span>
+        </button>
+        ${
+          isOldHistoriesOpen
+            ? (oldItems.length
+                ? oldItems.map(r => buildWorkerReqCardHtml(r, true)).join("")
+                : `<div class="req-card" style="text-align:center;color:#64748b;">No old work histories yet.</div>`)
+            : ""
+        }
+      `;
+
+      document.getElementById("workerRequestsList").innerHTML =
+        workerHistoryTab === "OLD" ? (oldBlock + liveBlock) : (liveBlock + oldBlock);
     }
 
     document.getElementById("regSubmitBtn").addEventListener("click", () => {
@@ -3765,39 +4578,19 @@
       const rawPhone = document.getElementById("regPhone").value.trim().replace(/\D/g, "");
 
       if (!name) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORKER REGISTRATION",
-          title: "Full Name Required",
-          message: "Please enter your Full Name (*)."
-        });
+        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Full Name Required", message: "Please enter your Full Name (*)." });
         return;
       }
       if (!cat) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORKER REGISTRATION",
-          title: "Work Category Required",
-          message: "Please select a Work Category (*)."
-        });
+        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Work Category Required", message: "Please select a Work Category (*)." });
         return;
       }
       if (!area) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORKER REGISTRATION",
-          title: "Service Area Required",
-          message: "Please select or enter your Service Area (*)."
-        });
+        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Service Area Required", message: "Please select or enter your Service Area (*)." });
         return;
       }
       if (rawPhone.length < 10) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORKER REGISTRATION",
-          title: "Valid Phone Number Required",
-          message: "Please enter a valid 10-digit Phone Number (*)."
-        });
+        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Valid Phone Number Required", message: "Please enter a valid 10-digit Phone Number (*)." });
         return;
       }
 
@@ -3805,7 +4598,7 @@
       ensureOptionInSelect(document.getElementById("areaSelect"), area);
       ensureOptionInSelect(document.getElementById("regAreaSelect"), area);
 
-      const cardNo = "PK-" + String(600 + workers.length + 1);
+      const cardNo = "SG-" + String(600 + workers.length + 1);
 
       const newWorker = {
         id: "w_" + Date.now(),
@@ -3833,9 +4626,27 @@
       syncWorkerSection();
       showNicePopup({
         type: "success",
-        badge: "✅ REGISTRATION COMPLETE",
-        title: "Worker ID Card Ready",
-        message: `${name} registered (${area})! Your ID Card (${cardNo}) is ready.`
+        badge: "🎉 WORKER REGISTERED",
+        title: "ID Card Ready!",
+        message: "Your registration is complete. Customers can now view your ID card and send requests.",
+        buttonText: "Go to My Worker Home",
+        extraHtml: `
+          <div class="reg-success-card">
+            <span class="reg-success-id-pill">🪪 WORKER ID: ${cardNo}</span>
+            <div style="font-size:15px;font-weight:900;color:#0f172a;">${name}</div>
+            <div style="font-size:11.5px;font-weight:800;color:#047857;margin-top:2px;">${cat}</div>
+            <div class="reg-success-grid">
+              <div class="reg-success-cell">
+                <div class="reg-success-lbl">Area</div>
+                <div class="reg-success-val">📍 ${area}</div>
+              </div>
+              <div class="reg-success-cell">
+                <div class="reg-success-lbl">Labour Charge</div>
+                <div class="reg-success-val">💰 ${charge}</div>
+              </div>
+            </div>
+          </div>
+        `
       });
     });
 
