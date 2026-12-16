@@ -73,8 +73,8 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 4
-              versionName "1.0.4"
+              versionCode 5
+              versionName "1.0.5"
             }
             signingConfigs {
               customSign {
@@ -108,6 +108,7 @@ jobs:
           }
           dependencies {
             implementation 'androidx.appcompat:appcompat:1.7.0'
+            implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
             implementation 'androidx.webkit:webkit:1.11.0'
             implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
           }
@@ -117,6 +118,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.CAMERA" />
+            <uses-feature android:name="android.hardware.camera" android:required="false" />
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
@@ -141,10 +144,17 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:id="@+id/webview"
+          <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
+
+            <WebView
+              android:id="@+id/webview"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent" />
+
+          </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
           EOF
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
@@ -157,11 +167,17 @@ jobs:
           package in.panikkaran.webview;
 
           import android.Manifest;
+          import android.app.Activity;
+          import android.content.Intent;
           import android.content.pm.PackageManager;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
           import android.webkit.GeolocationPermissions;
           import android.webkit.PermissionRequest;
+          import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
@@ -169,48 +185,204 @@ jobs:
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
+          import androidx.core.content.FileProvider;
+          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+          import java.io.File;
+          import java.io.IOException;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Date;
+          import java.util.List;
+          import java.util.Locale;
 
           public class MainActivity extends AppCompatActivity {
+            private static final int FILE_CHOOSER_RESULT_CODE = 202;
+            private static final int PERMISSION_REQUEST_CODE = 101;
+
+            private WebView webView;
+            private SwipeRefreshLayout swipeRefreshLayout;
+            private ValueCallback<Uri[]> filePathCallback;
+            private String cameraPhotoPath;
+
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               setTitle("Panikkaran.in");
               setContentView(R.layout.activity_main);
 
-              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                  ActivityCompat.requestPermissions(this, new String[]{
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                  }, 101);
-                }
+              swipeRefreshLayout = findViewById(R.id.swipe_refresh);
+              webView = findViewById(R.id.webview);
+
+              List<String> neededPermissions = new ArrayList<>();
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+              }
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+              }
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.CAMERA);
+              }
+              if (!neededPermissions.isEmpty()) {
+                ActivityCompat.requestPermissions(this, neededPermissions.toArray(new String[0]), PERMISSION_REQUEST_CODE);
               }
 
-              WebView webView = findViewById(R.id.webview);
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
               settings.setDatabaseEnabled(true);
               settings.setGeolocationEnabled(true);
               settings.setAllowFileAccess(true);
+              settings.setAllowContentAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
 
-              webView.setWebViewClient(new WebViewClient());
+              swipeRefreshLayout.setOnRefreshListener(() -> webView.reload());
+
+              webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                  super.onPageFinished(view, url);
+                  if (swipeRefreshLayout.isRefreshing()) {
+                    swipeRefreshLayout.setRefreshing(false);
+                  }
+                }
+              });
+
               webView.setWebChromeClient(new WebChromeClient() {
                 @Override
                 public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                   callback.invoke(origin, true, false);
                 }
+
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
                   runOnUiThread(() -> request.grant(request.getResources()));
+                }
+
+                @Override
+                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                  if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                  }
+                  filePathCallback = callback;
+
+                  Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                  if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
+                    File photoFile = null;
+                    try {
+                      photoFile = createImageFile();
+                    } catch (IOException ex) {
+                      ex.printStackTrace();
+                    }
+                    if (photoFile != null) {
+                      cameraPhotoPath = "file:" + photoFile.getAbsolutePath();
+                      Uri photoURI = FileProvider.getUriForFile(
+                          MainActivity.this,
+                          getApplicationContext().getPackageName() + ".fileprovider",
+                          photoFile
+                      );
+                      takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
+                    } else {
+                      takePictureIntent = null;
+                    }
+                  }
+
+                  Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                  contentSelectionIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                  contentSelectionIntent.setType("image/*");
+
+                  Intent[] intentArray;
+                  if (takePictureIntent != null) {
+                    intentArray = new Intent[]{takePictureIntent};
+                  } else {
+                    intentArray = new Intent[0];
+                  }
+
+                  Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
+                  chooserIntent.putExtra(Intent.EXTRA_INTENT, contentSelectionIntent);
+                  chooserIntent.putExtra(Intent.EXTRA_TITLE, "Select Image or Selfie");
+                  chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray);
+
+                  startActivityForResult(chooserIntent, FILE_CHOOSER_RESULT_CODE);
+                  return true;
                 }
               });
 
               webView.loadUrl("file:///android_asset/index.html");
             }
+
+            private File createImageFile() throws IOException {
+              String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+              String imageFileName = "SELFIE_" + timeStamp + "_";
+              File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+              return File.createTempFile(imageFileName, ".jpg", storageDir);
+            }
+
+            @Override
+            protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+              if (requestCode == FILE_CHOOSER_RESULT_CODE) {
+                if (filePathCallback == null) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  return;
+                }
+                Uri[] results = null;
+                if (resultCode == Activity.RESULT_OK) {
+                  if (data == null || data.getData() == null) {
+                    if (cameraPhotoPath != null) {
+                      results = new Uri[]{Uri.parse(cameraPhotoPath)};
+                    }
+                  } else {
+                    String dataString = data.getDataString();
+                    if (dataString != null) {
+                      results = new Uri[]{Uri.parse(dataString)};
+                    }
+                  }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+              } else {
+                super.onActivityResult(requestCode, resultCode, data);
+              }
+            }
           }
           EOF
+
+          mkdir -p app/src/main/res/xml
+          cat << 'EOF' > app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <external-files-path name="my_images" path="Pictures/" />
+          </paths>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/providers.xml
+          <resources>
+            <string name="file_provider_authority">in.panikkaran.webview.fileprovider</string>
+          </resources>
+          EOF
+
+          python3 - << 'PYEOF'
+          manifest_path = "app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          provider_xml = """
+              <provider
+                android:name="androidx.core.content.FileProvider"
+                android:authorities="${applicationId}.fileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                  android:name="android.support.FILE_PROVIDER_PATHS"
+                  android:resource="@xml/file_paths" />
+              </provider>
+            </application>"""
+
+          if "androidx.core.content.FileProvider" not in content:
+              content = content.replace("    </application>", provider_xml)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+          PYEOF
 
           cp index.html app/src/main/assets/index.html
           if [ -f logo.png ]; then
