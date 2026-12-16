@@ -73,15 +73,32 @@ jobs:
               applicationId "in.panikkaran.webview"
               minSdk 23
               targetSdk 34
-              versionCode 3
-              versionName "1.0.3"
+              versionCode 4
+              versionName "1.0.4"
+            }
+            signingConfigs {
+              customSign {
+                def ksFile = file("../panikkaran-release.jks")
+                if (ksFile.exists()) {
+                  storeFile ksFile
+                  storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+                  keyAlias System.getenv("KEY_ALIAS") ?: ""
+                  keyPassword System.getenv("KEY_PASSWORD") ?: ""
+                }
+              }
             }
             buildTypes {
               release {
                 minifyEnabled false
+                if (file("../panikkaran-release.jks").exists()) {
+                  signingConfig signingConfigs.customSign
+                }
               }
               debug {
                 minifyEnabled false
+                if (file("../panikkaran-release.jks").exists()) {
+                  signingConfig signingConfigs.customSign
+                }
               }
             }
             compileOptions {
@@ -103,13 +120,14 @@ jobs:
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
             <application
-              android:label="panikkaran.in"
+              android:label="Panikkaran.in"
               android:icon="@mipmap/ic_launcher"
               android:roundIcon="@mipmap/ic_launcher_round"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
               <activity
                 android:name=".MainActivity"
+                android:label="Panikkaran.in"
                 android:exported="true"
                 android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
@@ -131,7 +149,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-            <string name="app_name">panikkaran.in</string>
+            <string name="app_name">Panikkaran.in</string>
           </resources>
           EOF
 
@@ -156,6 +174,7 @@ jobs:
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
+              setTitle("Panikkaran.in");
               setContentView(R.layout.activity_main);
 
               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -245,10 +264,21 @@ jobs:
                   fallback.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
           PYEOF
 
+      - name: Decode Signing Keystore if Configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > panikkaran-release.jks
+          fi
+
       - name: Setup Android SDK & Build APK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
@@ -260,5 +290,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Panikkaran.in-apk
-          path: Panikkaran.in.apk
+          name: panikkaran.in-apk
+          path: panikkaran.in.apk
