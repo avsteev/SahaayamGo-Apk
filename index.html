@@ -65,25 +65,33 @@
       pointer-events: none;
     }
     .splash-ring {
-      width: 106px;
-      height: 106px;
-      border-radius: 32px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1.5px solid rgba(167, 243, 208, 0.45);
+      width: 126px;
+      height: 126px;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(167, 243, 208, 0.55);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(16, 185, 129, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .splash-logo-inner {
-      width: 82px;
-      height: 82px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+      width: 106px;
+      height: 106px;
+      border-radius: 26px;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 4px;
       box-shadow: 0 8px 20px rgba(2, 44, 34, 0.3);
+      overflow: hidden;
+    }
+    .splash-logo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 22px;
     }
     .brand-stylish-en {
       margin: 18px 0 4px;
@@ -119,6 +127,29 @@
       color: rgba(255, 255, 255, 0.9);
       max-width: 300px;
       line-height: 1.5;
+    }
+    .splash-progress-wrap {
+      width: 210px;
+      margin-top: 16px;
+    }
+    .splash-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fde68a, #f59e0b);
+      transition: width 0.2s linear;
+    }
+    .splash-countdown-txt {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
     }
     .splash-bottom-credit {
       position: absolute;
@@ -159,6 +190,22 @@
       padding: 20px 18px;
       box-shadow: 0 22px 48px rgba(15, 23, 42, 0.35);
       border: 1.5px solid #cbd5e1;
+    }
+    .app-info-logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .app-info-logo-img {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
+      border: 1px solid #cbd5e1;
     }
     .app-info-badge {
       display: inline-block;
@@ -216,16 +263,24 @@
       flex-shrink: 0;
     }
     .top-logo-box {
-      width: 36px;
-      height: 36px;
+      width: 42px;
+      height: 42px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #022c22 0%, #047857 60%, #10b981 100%);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 2px;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.24);
-      border: 1px solid rgba(167, 243, 208, 0.55);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+    }
+    .top-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 9px;
     }
     .top-title-en {
       font-size: 15px;
@@ -1417,22 +1472,23 @@
 </head>
 <body>
 
-  <!-- Splash Screen -->
+  <!-- Splash Screen (6 Seconds + Same Logo) -->
   <div id="splash">
     <div class="splash-ring">
       <div class="splash-logo-inner">
-        <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
-          <path d="M32 7L50 14.5V29.5C50 42.2 42.3 52.8 32 57C21.7 52.8 14 42.2 14 29.5V14.5L32 7Z" fill="#064E3B"/>
-          <path d="M32 11.5L46 17.3V29.2C46 39.6 39.9 48.1 32 51.6C24.1 48.1 18 39.6 18 29.2V17.3L32 11.5Z" fill="#10B981" fill-opacity="0.22" stroke="#6EE7B7" stroke-width="1.5"/>
-          <path d="M38.5 21.5C35.8 21.5 33.6 23.7 33.6 26.4C33.6 27.1 33.8 27.7 34.1 28.3L23.2 39.2C22 40.4 22 42.3 23.2 43.5L24.7 45C25.9 46.2 27.8 46.2 29 45L39.9 34.1C40.5 34.4 41.1 34.6 41.8 34.6C44.5 34.6 46.7 32.4 46.7 29.7C46.7 28.8 46.4 28 46 27.3L42.3 31L39 27.7L42.7 24C41.5 22.5 40.1 21.5 38.5 21.5Z" fill="#FFFFFF"/>
-          <circle cx="43.5" cy="18.5" r="4.5" fill="#F59E0B"/>
-        </svg>
+        <img src="./logo.png?v=2" alt="Panikkaran Logo" />
       </div>
     </div>
     <div class="brand-stylish-en">Panikkaran.in</div>
     <div class="brand-stylish-ml"><strong>പണിക്കാരൻ.in</strong></div>
     <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK</div>
     <div class="splash-ml">വീട്ടിലെയും ഓഫീസിലെയും പണികൾക്ക് എളുപ്പത്തിൽ വർക്കേഴ്സിനെ കണ്ടെത്താം</div>
+    <div class="splash-progress-wrap">
+      <div class="splash-progress-track">
+        <div id="splashProgressFill" class="splash-progress-fill"></div>
+      </div>
+      <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
+    </div>
 
     <div class="splash-bottom-credit">
       <div class="splash-ver-heart">Version 1.0.1 • Crafted with ❤️</div>
@@ -1443,7 +1499,10 @@
   <!-- App Welcome Popup Box -->
   <div id="appInfoPopup" class="app-info-overlay hidden" onclick="closeAppInfoPopup()">
     <div class="app-info-box" onclick="event.stopPropagation()">
-      <span class="app-info-badge">KERALA'S NO.1 FREE SERVICE NETWORK</span>
+      <div class="app-info-logo-row">
+        <span class="app-info-badge" style="margin:0;">KERALA'S NO.1 FREE SERVICE NETWORK</span>
+        <img src="./logo.png?v=2" alt="Panikkaran Logo" class="app-info-logo-img" />
+      </div>
       <h3 class="app-info-title">Panikkaran.in-ലേക്ക് സ്വാഗതം</h3>
       <p class="app-info-text">
         വീട്ടിലെയും ഓഫീസിലെയും അറ്റകുറ്റപ്പണികൾക്കും മറ്റു സർവീസുകൾക്കും വിവിധ വിഭാഗങ്ങളിലെ വർക്കേഴ്സുമായി എളുപ്പത്തിൽ ബന്ധപ്പെടാവുന്ന പ്ലാറ്റ്‌ഫോമാണ് <strong>പണിക്കാരൻ.in</strong>.
@@ -1472,11 +1531,7 @@
   <div class="topbar">
     <div class="brand-wrap">
       <div class="top-logo-box">
-        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-          <path d="M32 7L50 14.5V29.5C50 42.2 42.3 52.8 32 57C21.7 52.8 14 42.2 14 29.5V14.5L32 7Z" fill="#FFFFFF" fill-opacity="0.18" stroke="#A7F3D0" stroke-width="2.5"/>
-          <path d="M38.5 21.5C35.8 21.5 33.6 23.7 33.6 26.4C33.6 27.1 33.8 27.7 34.1 28.3L23.2 39.2C22 40.4 22 42.3 23.2 43.5L24.7 45C25.9 46.2 27.8 46.2 29 45L39.9 34.1C40.5 34.4 41.1 34.6 41.8 34.6C44.5 34.6 46.7 32.4 46.7 29.7C46.7 28.8 46.4 28 46 27.3L42.3 31L39 27.7L42.7 24C41.5 22.5 40.1 21.5 38.5 21.5Z" fill="#FFFFFF"/>
-          <circle cx="43.5" cy="18.5" r="4.5" fill="#FBBF24"/>
-        </svg>
+        <img src="./logo.png?v=2" alt="Panikkaran Logo" />
       </div>
       <div>
         <div class="top-title-en">Panikkaran.in</div>
@@ -1829,9 +1884,10 @@
   <script>
     const APP_VERSION = "Version 1.0.1";
     const APP_AUTHOR = "STEEVIN";
-    const KEY_WORKERS = "pk_workers_kerala_v1_0_1_welder_v2";
-    const KEY_REQUESTS = "pk_requests_kerala_v1_0_1_welder_v2";
-    const KEY_ACTIVE_WORKER = "pk_active_worker_kerala_v1_0_1_welder_v2";
+    const SPLASH_DURATION_MS = 6000;
+    const KEY_WORKERS = "pk_workers_kerala_v1_0_1_worker_v1";
+    const KEY_REQUESTS = "pk_requests_kerala_v1_0_1_worker_v1";
+    const KEY_ACTIVE_WORKER = "pk_active_worker_kerala_v1_0_1_worker_v1";
     const ADMIN_SECRET_CODE = "PKADMIN";
 
     const KERALA_DISTRICTS = [
@@ -2377,16 +2433,32 @@
     }
 
     window.addEventListener("load", () => {
+      const startTs = Date.now();
+      const fillEl = document.getElementById("splashProgressFill");
+      const countEl = document.getElementById("splashCountdownTxt");
+
+      const splashTick = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
+        const remSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
+        if (fillEl) fillEl.style.width = pct + "%";
+        if (countEl) countEl.textContent = remSec + "s";
+      }, 150);
+
       setTimeout(() => {
+        clearInterval(splashTick);
+        if (fillEl) fillEl.style.width = "100%";
+        if (countEl) countEl.textContent = "0s";
         const sp = document.getElementById("splash");
         if (sp) sp.classList.add("hide");
         const infoPopup = document.getElementById("appInfoPopup");
         if (infoPopup) infoPopup.classList.remove("hidden");
-      }, 950);
+      }, SPLASH_DURATION_MS);
+
       requestNotifPermissionIfNeeded();
       setTimeout(() => {
         fetchLiveCurrentLocation(true);
-      }, 1150);
+      }, SPLASH_DURATION_MS + 200);
     });
 
     function create500DemoWorkersAllDistrictsAndCategories() {
