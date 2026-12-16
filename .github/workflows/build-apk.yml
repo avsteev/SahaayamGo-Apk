@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 17
+              versionCode 18
               versionName "1.0.1"
             }
             signingConfigs {
@@ -609,6 +609,11 @@ jobs:
               with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
                   html = f.read()
 
+              html = html.replace(
+                  "ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.",
+                  "വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം."
+              )
+
               splash_block = """
           <style id="sahaayam-splash-style">
             #sahaayamSplash {
@@ -683,7 +688,6 @@ jobs:
               });
               setTimeout(hideSahaayamSplash, 1800);
 
-              // Extra pull-down close guarantee for #customerTrackModal
               (function attachTrackerPullDown() {
                 var startY = null;
                 var dragging = false;
@@ -769,8 +773,8 @@ jobs:
                   else:
                       html = splash_block + html
 
-                  with open(asset_html_path, "w", encoding="utf-8") as f:
-                      f.write(html)
+              with open(asset_html_path, "w", encoding="utf-8") as f:
+                  f.write(html)
 
           sizes = {
               "mipmap-mdpi": 48,
