@@ -31,6 +31,11 @@ jobs:
           include ':app'
           EOF
 
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+
           cat << 'EOF' > build.gradle
           buildscript {
             repositories {
