@@ -453,7 +453,7 @@
     .popup-alert-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -464,25 +464,25 @@
       width: 100%;
       max-width: 400px;
       background: #ffffff;
-      border: 2.5px solid var(--danger);
+      border: 2.5px solid var(--primary-mid);
       border-radius: 22px;
       padding: 20px 18px;
-      box-shadow: 0 24px 50px rgba(220, 38, 38, 0.4);
-      animation: alertPulse 0.9s infinite ease-in-out;
+      box-shadow: 0 24px 50px rgba(4, 120, 87, 0.28);
+      animation: alertPulse 1.1s infinite ease-in-out;
     }
     .popup-alert-box.accepted-alert {
-      border-color: var(--accent);
-      box-shadow: 0 24px 50px rgba(16, 185, 129, 0.35);
+      border-color: var(--info);
+      box-shadow: 0 24px 50px rgba(29, 78, 216, 0.28);
     }
     @keyframes alertPulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
+      50% { transform: scale(1.015); }
     }
     .alert-top-badge {
       display: inline-block;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid #a7f3d0;
       font-size: 11px;
       font-weight: 900;
       padding: 4px 10px;
@@ -492,9 +492,9 @@
       letter-spacing: 0.6px;
     }
     .accepted-alert .alert-top-badge {
-      background: var(--accent-soft);
-      color: var(--primary);
-      border-color: #a7f3d0;
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: #bfdbfe;
     }
     .alert-title {
       font-size: 18px;
@@ -1518,8 +1518,8 @@
 
   <div id="urgentPopupAlert" class="popup-alert-overlay hidden" onclick="dismissPopupAndStopAlarm()">
     <div class="popup-alert-box" id="urgentPopupBox" onclick="event.stopPropagation()">
-      <div class="alert-top-badge" id="popupBadgeText">🚨 ന്യൂ വർക്ക് അലേർട്ട്</div>
-      <h3 class="alert-title" id="popupAlertTitle">ന്യൂ വർക്ക് അലേർട്ട്</h3>
+      <div class="alert-top-badge" id="popupBadgeText">🔔 New Worker</div>
+      <h3 class="alert-title" id="popupAlertTitle">New Worker</h3>
       <div class="alert-desc" id="popupAlertBody"></div>
       <div class="req-actions-2" id="popupActionRow">
         <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
@@ -2247,10 +2247,12 @@
       const regExp = document.getElementById("regExp");
       const regSkills = document.getElementById("regSkills");
       const regPhone = document.getElementById("regPhone");
+      const regLogin = document.getElementById("workerLoginInput");
       const photoInp = document.getElementById("regPhotoFile");
       const previewWrap = document.getElementById("selfiePreviewBox");
       const previewImg = document.getElementById("selfiePreviewImg");
 
+      setRegCatSelection("Electrician");
       if (regName) regName.value = "";
       if (regArea) regArea.value = "";
       setRegAreaSelection("");
@@ -2258,6 +2260,7 @@
       if (regExp) regExp.value = "";
       if (regSkills) regSkills.value = "";
       if (regPhone) regPhone.value = "";
+      if (regLogin) regLogin.value = "";
       if (photoInp) photoInp.value = "";
       if (previewImg) previewImg.src = "";
       if (previewWrap) previewWrap.classList.add("hidden");
@@ -2269,13 +2272,30 @@
     window.refreshDashboard = function() {
       const sp = document.getElementById("splash");
       if (sp) sp.classList.add("hide");
+
+      closeAllCustomMenus();
       resetWorkerFormAndSelfie();
+
+      currentReqFilter = "ALL";
+      const workerFilterLbl = document.getElementById("workerFilterTriggerLabel");
+      if (workerFilterLbl) workerFilterLbl.textContent = "📋 Filter: All Requests";
+
+      const adminStatusInp = document.getElementById("adminStatusFilter");
+      const adminStatusLbl = document.getElementById("adminStatusTriggerLabel");
+      const adminSearchInp = document.getElementById("adminSearchInput");
+      if (adminStatusInp) adminStatusInp.value = "ALL";
+      if (adminStatusLbl) adminStatusLbl.textContent = "All Status";
+      if (adminSearchInp) adminSearchInp.value = "";
+
       const searchInp = document.getElementById("homeSearch");
-      if (searchInp && searchInp.value) {
+      if (searchInp) {
         searchInp.value = "";
-        renderInlineSearch();
       }
+      renderInlineSearch();
+
+      setListAreaSelection("ALL");
       updateCategories();
+
       if (!document.getElementById("listView").classList.contains("hidden")) {
         renderCategoryWorkers();
       }
@@ -2286,6 +2306,10 @@
 
     window.addEventListener("panikkaran:refreshDashboard", () => {
       window.refreshDashboard();
+    });
+
+    window.addEventListener("pageshow", () => {
+      resetWorkerFormAndSelfie();
     });
 
     window.closeAppInfoPopup = function() {
@@ -2482,6 +2506,7 @@
     }
 
     window.addEventListener("load", () => {
+      resetWorkerFormAndSelfie();
       const startTs = Date.now();
       const fillEl = document.getElementById("splashProgressFill");
       const countEl = document.getElementById("splashCountdownTxt");
@@ -2865,10 +2890,10 @@
         const badgeText = r.status === "COMPLETED"
           ? "🏁 Work Completed"
           : r.status === "ACCEPTED"
-            ? "✔ വർക്ക് റിക്വസ്റ്റ് അക്സെപ്റ്റഡ്"
+            ? "✔ Work Request Accepted"
             : r.status === "DISMISSED"
               ? "🚫 Work Request Dismissed"
-              : "⏳ Work Request Pending Worker Response";
+              : "⏳ New Worker Pending";
 
         const canRate = r.status === "ACCEPTED" || r.status === "COMPLETED";
         const currentStars = r.ratingGiven || 0;
@@ -2983,10 +3008,10 @@
         : `<div class="admin-log-item" style="text-align:center;color:#64748b;">No matching work requests found.</div>`;
     }
 
-    function playAttractiveSirenTone() {
+    function playCatchyChimeTone() {
       try {
         if (navigator.vibrate) {
-          navigator.vibrate([700, 150, 700, 150, 900]);
+          navigator.vibrate([120, 80, 120, 80, 220]);
         }
       } catch (e) {}
 
@@ -2999,43 +3024,46 @@
         }
 
         const now = alarmAudioCtx.currentTime;
-        const dur = 2.4;
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        const step = 0.11;
 
-        const carrier = alarmAudioCtx.createOscillator();
-        const modOsc = alarmAudioCtx.createOscillator();
-        const modGain = alarmAudioCtx.createGain();
-        const filter = alarmAudioCtx.createBiquadFilter();
-        const masterGain = alarmAudioCtx.createGain();
+        notes.forEach((freq, idx) => {
+          const start = now + idx * step;
+          const dur = idx === notes.length - 1 ? 0.52 : 0.24;
 
-        carrier.type = "triangle";
-        carrier.frequency.setValueAtTime(760, now);
-        carrier.frequency.exponentialRampToValueAtTime(1480, now + dur * 0.5);
-        carrier.frequency.exponentialRampToValueAtTime(760, now + dur);
+          const osc = alarmAudioCtx.createOscillator();
+          const overtone = alarmAudioCtx.createOscillator();
+          const overtoneGain = alarmAudioCtx.createGain();
+          const gain = alarmAudioCtx.createGain();
 
-        modOsc.type = "sine";
-        modOsc.frequency.setValueAtTime(6.5, now);
-        modGain.gain.setValueAtTime(140, now);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.012, start + dur * 0.6);
 
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1150, now);
-        filter.Q.setValueAtTime(2.2, now);
+          overtone.type = "triangle";
+          overtone.frequency.setValueAtTime(freq * 2, start);
+          overtoneGain.gain.setValueAtTime(0.14, start);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.7);
 
-        masterGain.gain.setValueAtTime(0.001, now);
-        masterGain.gain.linearRampToValueAtTime(0.45, now + 0.08);
-        masterGain.gain.setValueAtTime(0.42, now + dur - 0.14);
-        masterGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.32, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
 
-        modOsc.connect(modGain);
-        modGain.connect(carrier.frequency);
-        carrier.connect(filter);
-        filter.connect(masterGain);
-        masterGain.connect(alarmAudioCtx.destination);
+          osc.connect(gain);
+          overtone.connect(overtoneGain);
+          overtoneGain.connect(gain);
+          gain.connect(alarmAudioCtx.destination);
 
-        carrier.start(now);
-        modOsc.start(now);
-        carrier.stop(now + dur + 0.03);
-        modOsc.stop(now + dur + 0.03);
+          osc.start(start);
+          overtone.start(start);
+          osc.stop(start + dur + 0.03);
+          overtone.stop(start + dur + 0.03);
+        });
       } catch (e) {}
+    }
+
+    function playAttractiveSirenTone() {
+      playCatchyChimeTone();
     }
 
     function stopContinuousAlarm() {
@@ -3060,7 +3088,7 @@
           window.AndroidVibrator.startContinuousSiren();
         }
       } catch (e) {}
-      playAttractiveSirenTone();
+      playCatchyChimeTone();
       alarmTimer = setInterval(() => {
         const hasPending = requests.some(r => r.status === "PENDING");
         const popupVisible = !document.getElementById("urgentPopupAlert").classList.contains("hidden");
@@ -3068,8 +3096,8 @@
           stopContinuousAlarm();
           return;
         }
-        playAttractiveSirenTone();
-      }, 2450);
+        playCatchyChimeTone();
+      }, 2200);
     }
 
     function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
@@ -3077,8 +3105,8 @@
 
       const box = document.getElementById("urgentPopupBox");
       box.classList.remove("accepted-alert");
-      document.getElementById("popupBadgeText").textContent = "🚨 ന്യൂ വർക്ക് അലേർട്ട്";
-      document.getElementById("popupAlertTitle").textContent = "ന്യൂ വർക്ക് അലേർട്ട്";
+      document.getElementById("popupBadgeText").textContent = "🔔 New Worker";
+      document.getElementById("popupAlertTitle").textContent = "New Worker";
       document.getElementById("popupAlertBody").textContent = `${title ? title + " • " : ""}${workAndLocationText}`;
       document.getElementById("popupActionRow").innerHTML = `
         <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
@@ -3099,13 +3127,13 @@
       const fireSystemNotification = () => {
         try {
           if ("Notification" in window && Notification.permission === "granted") {
-            const n = new Notification("ന്യൂ വർക്ക് അലേർട്ട്", {
+            const n = new Notification("New Worker", {
               body: `${title ? title + " • " : ""}${workAndLocationText}`,
               tag: "panikkaran-popup-" + Date.now(),
               renotify: true,
               requireInteraction: true,
               silent: false,
-              vibrate: [700, 150, 700, 150, 900]
+              vibrate: [120, 80, 120, 80, 220]
             });
             n.onclick = function() {
               window.focus();
@@ -3140,8 +3168,8 @@
 
       const box = document.getElementById("urgentPopupBox");
       box.classList.add("accepted-alert");
-      document.getElementById("popupBadgeText").textContent = "✅ വർക്ക് റിക്വസ്റ്റ് അക്സെപ്റ്റഡ്";
-      document.getElementById("popupAlertTitle").textContent = "വർക്ക് റിക്വസ്റ്റ് അക്സെപ്റ്റഡ്";
+      document.getElementById("popupBadgeText").textContent = "✅ Work Request Accepted";
+      document.getElementById("popupAlertTitle").textContent = "Work Request Accepted";
       document.getElementById("popupAlertBody").textContent =
         `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
       document.getElementById("popupActionRow").innerHTML = `
@@ -3153,13 +3181,13 @@
 
       try {
         if ("Notification" in window && Notification.permission === "granted") {
-          const n = new Notification("വർക്ക് റിക്വസ്റ്റ് അക്സെപ്റ്റഡ്", {
+          const n = new Notification("Work Request Accepted", {
             body: `${reqObj.workerName} • Work: ${reqObj.note} • Location: ${reqObj.location}`,
             tag: "panikkaran-accepted-" + Date.now(),
             renotify: true,
             requireInteraction: true,
             silent: false,
-            vibrate: [700, 150, 700, 150, 900]
+            vibrate: [120, 80, 120, 80, 220]
           });
           n.onclick = function() {
             window.focus();
@@ -3607,7 +3635,7 @@
                 <strong>Location:</strong> ${r.location}<br/>
                 <strong>Phone:</strong> +${r.custPhone}
               </div>
-              <span class="status-pill status-accepted">✔ വർക്ക് റിക്വസ്റ്റ് അക്സെപ്റ്റഡ്</span>
+              <span class="status-pill status-accepted">✔ Work Request Accepted</span>
               <div class="req-actions-3">
                 <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
                 <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
@@ -3628,7 +3656,7 @@
               <strong>Location:</strong> ${r.location}<br/>
               <strong>Phone:</strong> +${r.custPhone}
             </div>
-            <span class="status-pill status-pending">⏳ ന്യൂ വർക്ക് അലേർട്ട്</span>
+            <span class="status-pill status-pending">⏳ New Worker</span>
             <div class="req-actions-3">
               <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
               <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
