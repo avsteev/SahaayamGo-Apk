@@ -2275,7 +2275,7 @@
 
         <div class="form-group" id="fgCharge">
           <label>Labour Charge on ID Card<span class="req-star">*</span></label>
-          <input type="text" id="regCharge" inputmode="numeric" pattern="[0-9]*" placeholder="Enter numbers only (e.g. 500)" oninput="handleNumericOnlyInput('regCharge', 'errRegCharge', 'Please enter numbers only (letters not allowed)')" />
+          <input type="text" id="regCharge" inputmode="numeric" pattern="[0-9]*" placeholder="Enter amount or range (e.g. 300 - 700 or 500)" oninput="handleChargeRangeInput('regCharge', 'errRegCharge')" />
           <div id="errRegCharge" class="inline-field-error hidden"></div>
         </div>
         <div class="form-group" id="fgExp">
@@ -2461,6 +2461,69 @@
       if (before !== cleaned) {
         setFieldError(inputId, errId, errMsg || "Please enter numbers only (letters not allowed)");
       } else if (cleaned.length > 0) {
+        clearFieldError(inputId, errId);
+      }
+    };
+
+    window.formatChargeRange = function(rawVal, catId) {
+      const str = String(rawVal || "").trim();
+      if (!str) return { formatted: "", valid: false, reason: "Please enter labour charge (e.g. 400 or 500)" };
+      const normalized = str.replace(/[₹]/g, "").replace(/[–—−]/g, "-").replace(/\s+to\s+/gi, "-").trim();
+      if (/[^0-9\s\-]/.test(normalized)) {
+        return { formatted: "", valid: false, reason: "Use numbers only (e.g. 400, 500, 600)" };
+      }
+      const parts = normalized.split("-").map(p => p.trim()).filter(Boolean);
+      const catMeta = catId ? categories.find(c => c.id === catId) : null;
+      const catRateStr = catMeta && catMeta.rate ? String(catMeta.rate) : "";
+
+      if (parts.length === 1) {
+        const num = parseInt(parts[0], 10);
+        if (isNaN(num) || num <= 0) {
+          return { formatted: "", valid: false, reason: "Please enter a valid positive amount" };
+        }
+        // Lower bound below entered amount so worker has flexibility based on work
+        const stepDown = num >= 1000 ? 300 : num >= 500 ? 200 : Math.min(150, Math.max(50, Math.round(num * 0.35 / 50) * 50));
+        const lowVal = Math.max(50, num - stepDown);
+
+        // Upper bound: if category has a higher upper rate, use it; otherwise step up smoothly
+        let highVal = Math.max(num + 200, Math.round((num * 1.4) / 50) * 50);
+        const rateMatches = [...catRateStr.matchAll(/(\d+)/g)].map(m => parseInt(m[1], 10));
+        if (rateMatches.length >= 2) {
+          const catMax = rateMatches[rateMatches.length - 1];
+          if (catMax > num) highVal = catMax;
+        }
+        if (highVal <= lowVal) highVal = lowVal + 200;
+
+        return { formatted: `₹${lowVal} - ₹${highVal}`, valid: true, reason: "" };
+      }
+      if (parts.length === 2) {
+        const minVal = parseInt(parts[0], 10);
+        const maxVal = parseInt(parts[1], 10);
+        if (isNaN(minVal) || isNaN(maxVal) || minVal <= 0 || maxVal <= 0) {
+          return { formatted: "", valid: false, reason: "Please enter valid numbers for the charge range" };
+        }
+        if (minVal > maxVal) {
+          return { formatted: "", valid: false, reason: "Minimum charge cannot be greater than maximum charge" };
+        }
+        return { formatted: minVal === maxVal ? `₹${minVal}` : `₹${minVal} - ₹${maxVal}`, valid: true, reason: "" };
+      }
+      return { formatted: "", valid: false, reason: "Enter an amount like 400, 500, or 600" };
+    };
+
+    window.handleChargeRangeInput = function(inputId, errId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const before = String(el.value || "");
+      const cleaned = before.replace(/[^0-9\s\-–—−₹a-zA-Z]/g, "");
+      if (before !== cleaned) {
+        el.value = cleaned;
+      }
+      const res = formatChargeRange(el.value);
+      if (!el.value.trim()) {
+        clearFieldError(inputId, errId);
+      } else if (!res.valid && /[a-zA-Z]/.test(el.value.replace(/to/gi, ""))) {
+        setFieldError(inputId, errId, res.reason);
+      } else if (res.valid) {
         clearFieldError(inputId, errId);
       }
     };
@@ -5188,8 +5251,9 @@
       const name = document.getElementById("regName").value.trim();
       const cat = document.getElementById("regCat").value.trim();
       const area = (document.getElementById("regArea").value.trim() || document.getElementById("regAreaSelect").value.trim());
-      const chargeDigits = document.getElementById("regCharge").value.trim().replace(/\D/g, "");
-      const charge = chargeDigits ? `₹${chargeDigits}` : "";
+      const chargeRaw = document.getElementById("regCharge").value.trim();
+      const chargeParsed = formatChargeRange(chargeRaw, cat);
+      const charge = chargeParsed.valid ? chargeParsed.formatted : "";
       const expDigits = document.getElementById("regExp").value.trim().replace(/\D/g, "");
       const exp = expDigits ? `${expDigits} yrs experience` : "";
       const skills = document.getElementById("regSkills").value.trim() || `${cat} & general service`;
@@ -5214,8 +5278,8 @@
         hasError = true;
         if (!firstInvalidEl) firstInvalidEl = document.getElementById("regArea");
       }
-      if (!charge) {
-        setFieldError("regCharge", "errRegCharge", "Please enter labour charge");
+      if (!chargeParsed.valid) {
+        setFieldError("regCharge", "errRegCharge", chargeParsed.reason || "Please enter labour charge (e.g. 300 - 700)");
         hasError = true;
         if (!firstInvalidEl) firstInvalidEl = document.getElementById("regCharge");
       }
