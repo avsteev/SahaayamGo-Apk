@@ -47,7 +47,7 @@
       color: var(--text-main);
     }
 
-    /* Splash Screen */
+    /* Splash Screen: Stage 1 Logo Pop-up & Zoom -> Stage 2 Splash Section -> Dashboard */
     #splash {
       position: fixed;
       inset: 0;
@@ -57,89 +57,166 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 28px 36px;
+      padding: 20px;
       text-align: center;
       z-index: 9999;
+      overflow: hidden;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
+
     #splash.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .splash-ring {
-      width: 122px;
-      height: 122px;
-      border-radius: 32px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(167, 243, 208, 0.55);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(16, 185, 129, 0.25);
+
+    .splash-stage {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      min-height: 360px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    @keyframes splashLogoZoomIn {
-      0% { transform: scale(0.35); opacity: 0; }
-      65% { transform: scale(1.1); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+
+    /* Stage 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ചെയ്ത് വരുന്ന ഭാഗം */
+    .splash-logo-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition: opacity 0.35s ease, transform 0.4s ease, visibility 0.35s ease;
     }
+
+    .splash-logo-stage.stage-out {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.22);
+      pointer-events: none;
+    }
+
+    @keyframes splashLogoPopupZoom {
+      0% {
+        transform: scale(0.22);
+        opacity: 0;
+      }
+      58% {
+        transform: scale(1.16);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .splash-ring {
+      width: 132px;
+      height: 132px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(167, 243, 208, 0.58);
+      box-shadow: 0 18px 42px rgba(2, 44, 34, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .splash-logo-inner {
-      transform: scale(0.35);
+      transform: scale(0.22);
       opacity: 0;
       will-change: transform, opacity;
-      animation: splashLogoZoomIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0s 1 forwards;
-      width: 102px;
-      height: 102px;
-      border-radius: 24px;
+      animation: splashLogoPopupZoom 1.2s cubic-bezier(0.22, 1.35, 0.36, 1) 0s 1 forwards;
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 3px;
-      box-shadow: 0 8px 20px rgba(2, 44, 34, 0.3);
+      padding: 4px;
+      box-shadow: 0 10px 24px rgba(2, 44, 34, 0.32);
       overflow: hidden;
     }
+
     .splash-logo-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 21px;
+      border-radius: 22px;
+      display: block;
     }
+
+    .splash-stage1-tag {
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #d1fae5;
+      opacity: 0.92;
+    }
+
+    /* Stage 2: ലോഗോ പോപ്പ്-അപ്പ്/സൂമിന് ശേഷം വരുന്ന സ്പ്ലാഷ് സെക്ഷൻ */
+    .splash-detail-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+    }
+
+    .splash-detail-stage.stage-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
     .brand-stylish-en {
-      margin: 18px 0 6px;
+      margin: 8px 0 6px;
       font-size: 32px;
       font-weight: 900;
-      letter-spacing: -0.6px;
-      background: linear-gradient(95deg, #ffffff 0%, #a7f3d0 50%, #fde68a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.28));
+      letter-spacing: 0.4px;
+      color: #ffffff;
     }
+
     .brand-stylish-ml {
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
       color: #fde68a;
-      letter-spacing: 0.2px;
-      margin-bottom: 8px;
-      line-height: 1.4;
-      white-space: nowrap;
+      margin-bottom: 10px;
+      line-height: 1.45;
     }
+
     .brand-stylish-sub {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 1.3px;
-      text-transform: uppercase;
-      color: #6ee7b7;
-      background: rgba(2, 44, 34, 0.45);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #ecfdf5;
+      background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(110, 231, 183, 0.35);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
     }
+
     .splash-progress-wrap {
       width: 210px;
       margin-top: 16px;
     }
+
     .splash-progress-track {
       width: 100%;
       height: 5px;
@@ -147,18 +224,21 @@
       border-radius: 999px;
       overflow: hidden;
     }
+
     .splash-progress-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #fde68a, #f59e0b);
       transition: width 0.2s linear;
     }
+
     .splash-countdown-txt {
       margin-top: 6px;
       font-size: 11px;
       font-weight: 700;
       color: #a7f3d0;
     }
+
     .splash-bottom-credit {
       position: absolute;
       bottom: 24px;
@@ -167,12 +247,14 @@
       text-align: center;
       line-height: 1.45;
     }
+
     .splash-ver-heart {
       font-size: 12px;
       font-weight: 800;
       color: #ecfdf5;
       letter-spacing: 0.3px;
     }
+
     .splash-by-line {
       font-size: 11.5px;
       font-weight: 700;
@@ -1905,19 +1987,29 @@
 
   <!-- Splash Screen -->
   <div id="splash">
-    <div class="splash-ring">
-      <div class="splash-logo-inner">
-        <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
+    <div class="splash-stage">
+      <!-- ഘട്ടം 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ചെയ്ത് വരുന്നു -->
+      <div id="splashLogoStage" class="splash-logo-stage">
+        <div class="splash-ring">
+          <div class="splash-logo-inner">
+            <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
+          </div>
+        </div>
+        <div class="splash-stage1-tag">SahaayamGo</div>
       </div>
-    </div>
-    <div class="brand-stylish-en">SahaayamGo</div>
-    <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
-    <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
-    <div class="splash-progress-wrap">
-      <div class="splash-progress-track">
-        <div id="splashProgressFill" class="splash-progress-fill"></div>
+
+      <!-- ഘട്ടം 2: ലോഗോ പോപ്പ്-അപ്പ്/സൂമിന് ശേഷം വരുന്ന അടുത്ത സ്പ്ലാഷ് സെക്ഷൻ -->
+      <div id="splashDetailStage" class="splash-detail-stage">
+        <div class="brand-stylish-en">SahaayamGo</div>
+        <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
+        <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
+        <div class="splash-progress-wrap">
+          <div class="splash-progress-track">
+            <div id="splashProgressFill" class="splash-progress-fill"></div>
+          </div>
+          <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
+        </div>
       </div>
-      <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
     </div>
 
     <div class="splash-bottom-credit">
@@ -1926,7 +2018,7 @@
     </div>
   </div>
 
-  <!-- App Welcome Popup Box -->
+  <!-- App Welcome Popup Box (Matches Uploaded Screenshot) -->
   <div id="appInfoPopup" class="app-info-overlay hidden" onclick="closeAppInfoPopup()">
     <div class="app-info-box" onclick="event.stopPropagation()">
       <div class="app-info-logo-row">
@@ -2848,7 +2940,7 @@
       "Alappuzha", "Cherthala", "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara",
       "Kottayam", "Changanassery", "Pala", "Ettumanoor", "Vaikom", "Erattupetta",
       "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam",
-      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupuzha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur",
+      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur",
       "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad",
       "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery",
       "Malappuram", "Manjeri", "Perinthalmanna", "Tirur", "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery",
@@ -2955,7 +3047,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\\'");
+            const esc = item.value.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectListAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3028,7 +3120,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
-            const esc = c.id.replace(/'/g, "\\'");
+            const esc = c.id.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
@@ -3067,7 +3159,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = item.value && cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\\'");
+            const esc = item.value.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3118,7 +3210,7 @@
 
       listEl.innerHTML = filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
-        const escapedVal = item.value.replace(/'/g, "\\'");
+        const escapedVal = item.value.replace(/'/g, "\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
             <span>${item.label}</span>
@@ -3266,7 +3358,7 @@
     }
 
     function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return s.replace(/[.*+?^${}()|[\]\]/g, "\$&");
     }
 
     function matchKnownArea(text) {
@@ -3281,12 +3373,12 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/\bpala\b/.test(raw) && !/\bpalakkad\b/.test(raw)) return area;
+          if (/ pala /.test(raw) && !/ palakkad /.test(raw)) return area;
           continue;
         }
         const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
-        const reArea = new RegExp("\\b" + escapeRegex(lowArea) + "\\b", "i");
-        const reClean = clean.length >= 4 ? new RegExp("\\b" + escapeRegex(clean) + "\\b", "i") : null;
+        const reArea = new RegExp("\b" + escapeRegex(lowArea) + "\b", "i");
+        const reClean = clean.length >= 4 ? new RegExp("\b" + escapeRegex(clean) + "\b", "i") : null;
         if (reArea.test(raw) || (reClean && reClean.test(raw))) {
           return area;
         }
@@ -3419,26 +3511,50 @@
 
     window.addEventListener("load", () => {
       resetWorkerFormAndSelfie();
+
+      const logoStageEl = document.getElementById("splashLogoStage");
+      const detailStageEl = document.getElementById("splashDetailStage");
       const logoInnerEl = document.querySelector("#splash .splash-logo-inner");
-      if (logoInnerEl) {
-        logoInnerEl.style.animation = "none";
-        void logoInnerEl.offsetWidth;
-        logoInnerEl.style.animation = "splashLogoZoomIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0s 1 forwards";
-      }
-      const startTs = Date.now();
       const fillEl = document.getElementById("splashProgressFill");
       const countEl = document.getElementById("splashCountdownTxt");
 
-      const splashTick = setInterval(() => {
-        const elapsed = Date.now() - startTs;
-        const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
-        const remSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
-        if (fillEl) fillEl.style.width = pct + "%";
-        if (countEl) countEl.textContent = remSec + "s";
-      }, 150);
+      // ഘട്ടം 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ആനിമേഷൻ പ്ലേ ചെയ്യുന്നു
+      if (logoStageEl) logoStageEl.classList.remove("stage-out");
+      if (detailStageEl) detailStageEl.classList.remove("stage-active");
+      if (fillEl) fillEl.style.width = "0%";
+      if (countEl) countEl.textContent = Math.ceil(SPLASH_DURATION_MS / 1000) + "s";
+
+      if (logoInnerEl) {
+        logoInnerEl.style.animation = "none";
+        void logoInnerEl.offsetWidth;
+        logoInnerEl.style.animation = "splashLogoPopupZoom 1.2s cubic-bezier(0.22, 1.35, 0.36, 1) 0s 1 forwards";
+      }
+
+      // ഘട്ടം 2: ലോഗോ പോപ്പ്-അപ്പ് & സൂം കഴിഞ്ഞ ശേഷം അടുത്ത സ്പ്ലാഷ് സെക്ഷനിലേക്ക് മാറുന്നു
+      const logoStageDurationMs = 1550;
+      let splashTick = null;
 
       setTimeout(() => {
-        clearInterval(splashTick);
+        if (logoStageEl) logoStageEl.classList.add("stage-out");
+        setTimeout(() => {
+          if (detailStageEl) detailStageEl.classList.add("stage-active");
+        }, 220);
+
+        const detailStartTs = Date.now();
+        const detailDurationMs = Math.max(1500, SPLASH_DURATION_MS - logoStageDurationMs);
+
+        splashTick = setInterval(() => {
+          const elapsed = Date.now() - detailStartTs;
+          const pct = Math.min(100, (elapsed / detailDurationMs) * 100);
+          const remSec = Math.max(0, Math.ceil((detailDurationMs - elapsed) / 1000));
+          if (fillEl) fillEl.style.width = pct + "%";
+          if (countEl) countEl.textContent = remSec + "s";
+        }, 120);
+      }, logoStageDurationMs);
+
+      // ഘട്ടം 3: സ്പ്ലാഷ് പൂർത്തിയായ ശേഷം മെയിൻ ആപ്പ് / ഡാഷ്‌ബോർഡിലേക്ക് ഓപ്പൺ ആകുന്നു
+      setTimeout(() => {
+        if (splashTick) clearInterval(splashTick);
         if (fillEl) fillEl.style.width = "100%";
         if (countEl) countEl.textContent = "0s";
         const sp = document.getElementById("splash");
@@ -4678,7 +4794,7 @@
         `;
       }
 
-      const safeCust = String(r.custName || "").replace(/'/g, "\\'");
+      const safeCust = String(r.custName || "").replace(/'/g, "\'");
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
