@@ -47,6 +47,57 @@
       color: var(--text-main);
     }
 
+    /* Pre-Splash Logo Zoom Intro */
+    #preSplashIntro {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #065f46 0%, #064e3b 55%, #022c22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 1;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #preSplashIntro.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes preLogoZoomGrow {
+      0% {
+        transform: scale(0.15);
+        opacity: 0;
+      }
+      75% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    .pre-splash-logo-box {
+      width: 116px;
+      height: 116px;
+      border-radius: 28px;
+      background: #ffffff;
+      padding: 4px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(167, 243, 208, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: preLogoZoomGrow 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pre-splash-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 24px;
+    }
+
     /* Splash Screen */
     #splash {
       position: fixed;
@@ -57,7 +108,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 28px 36px;
+      padding: 24px 24px 24px;
       text-align: center;
       z-index: 9999;
       transition: opacity 0.45s ease, visibility 0.45s ease;
@@ -78,13 +129,9 @@
       align-items: center;
       justify-content: center;
     }
-        @keyframes splashLogoZoomIn {
-      0% { transform: scale(0.45); opacity: 0; }
-      65% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
     .splash-logo-inner {
-      animation: splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: none;
+      animation: none;
       width: 102px;
       height: 102px;
       border-radius: 24px;
@@ -158,23 +205,24 @@
     }
     .splash-bottom-credit {
       position: absolute;
-      bottom: 24px;
+      bottom: 8px;
       left: 0;
       right: 0;
       text-align: center;
-      line-height: 1.45;
+      line-height: 1.3;
+      opacity: 0.52;
     }
     .splash-ver-heart {
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 10px;
+      font-weight: 700;
       color: #ecfdf5;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
     }
     .splash-by-line {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 9.5px;
+      font-weight: 600;
       color: rgba(236, 253, 245, 0.85);
-      margin-top: 2px;
+      margin-top: 1.5px;
     }
 
     /* Popups */
@@ -1878,6 +1926,13 @@
 </head>
 <body>
 
+  <!-- Pre-Splash Zoom Logo Screen -->
+  <div id="preSplashIntro">
+    <div class="pre-splash-logo-box">
+      <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
+    </div>
+  </div>
+
   <!-- Splash Screen -->
   <div id="splash">
     <div class="splash-ring">
@@ -2324,7 +2379,7 @@
     </button>
     <button class="nav-btn" id="navReg" onclick="switchMainSpace('register')">
       <span class="nav-icon">🛠️</span>
-      <span class="nav-en" id="navRegEn">Register Worker</span>
+      <span class="nav-en" id="navRegEn">Worker Portal</span>
     </button>
   </div>
 
@@ -2434,20 +2489,96 @@
       clearFieldError("regPhone", "errRegPhone");
     }
 
+    const LOCAL_PLACE_COORDS_CACHE = {
+      "kodumba": [10.7465, 76.6642],
+      "palakkad town": [10.7758, 76.6536],
+      "palakkad": [10.7867, 76.6548],
+      "ottapalam": [10.7736, 76.3788],
+      "shoranur": [10.7615, 76.2738],
+      "mannarkkad": [10.9935, 76.4622],
+      "chittur": [10.6975, 76.7438],
+      "alathur": [10.6442, 76.5446],
+      "pattambi": [10.8065, 76.1835],
+      "cherpulassery": [10.8794, 76.3145],
+      "malampuzha": [10.8312, 76.6838]
+    };
+
+    function deterministicPlaceOffset(placeStr) {
+      let hash = 0;
+      const s = String(placeStr || "").toLowerCase().trim();
+      for (let i = 0; i < s.length; i++) {
+        hash = ((hash << 5) - hash) + s.charCodeAt(i);
+        hash |= 0;
+      }
+      const dLat = (((Math.abs(hash) % 90) - 45) / 1000);
+      const dLon = (((Math.abs(hash >> 4) % 90) - 45) / 1000);
+      return [dLat, dLon];
+    }
+
     function getCoordsForLocationText(locText, fallbackCoords) {
       if (fallbackCoords && typeof fallbackCoords.lat === "number" && typeof fallbackCoords.lon === "number") {
-        return [fallbackCoords.lat, fallbackCoords.lon];
+        return [Number(fallbackCoords.lat), Number(fallbackCoords.lon)];
+      }
+      const raw = String(locText || "").trim().toLowerCase();
+      if (raw) {
+        if (LOCAL_PLACE_COORDS_CACHE[raw]) {
+          return LOCAL_PLACE_COORDS_CACHE[raw];
+        }
+        for (const key of Object.keys(LOCAL_PLACE_COORDS_CACHE)) {
+          if (raw.includes(key)) {
+            return LOCAL_PLACE_COORDS_CACHE[key];
+          }
+        }
       }
       const matched = matchKnownArea(locText || "");
       if (matched && AREA_COORDS[matched]) {
-        return AREA_COORDS[matched];
+        const base = AREA_COORDS[matched];
+        if (raw && raw !== matched.toLowerCase()) {
+          const [dLat, dLon] = deterministicPlaceOffset(raw);
+          return [base[0] + dLat, base[1] + dLon];
+        }
+        return base;
       }
       for (const dist of Object.keys(AREA_COORDS)) {
         if (String(locText || "").toLowerCase().includes(dist.toLowerCase())) {
-          return AREA_COORDS[dist];
+          const base = AREA_COORDS[dist];
+          const [dLat, dLon] = deterministicPlaceOffset(raw);
+          return [base[0] + dLat, base[1] + dLon];
         }
       }
       return [10.7867, 76.6548];
+    }
+
+    async function geocodeLocationTextToCoords(locText) {
+      const query = String(locText || "").trim();
+      if (!query || isCoordinateString(query)) return null;
+      const low = query.toLowerCase();
+      if (LOCAL_PLACE_COORDS_CACHE[low]) {
+        const [lat, lon] = LOCAL_PLACE_COORDS_CACHE[low];
+        return { lat, lon };
+      }
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const qFull = low.includes("kerala") ? query : `${query}, Kerala, India`;
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(qFull)}`,
+          { headers: { "Accept": "application/json" }, signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr.length > 0 && arr[0].lat && arr[0].lon) {
+            const lat = parseFloat(arr[0].lat);
+            const lon = parseFloat(arr[0].lon);
+            if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+              LOCAL_PLACE_COORDS_CACHE[low] = [lat, lon];
+              return { lat, lon };
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
     }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
@@ -2536,12 +2667,15 @@
         routePolylineObj.setLatLngs([curWorkerPt, customerTargetLatLng]);
       }
 
-      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(curWorkerPt[0] + "," + curWorkerPt[1])}&destination=${encodeURIComponent(customerTargetLatLng[0] + "," + customerTargetLatLng[1])}`;
+      const workerObjMeta = workers.find(w => w.id === r.workerId);
+      const acceptedPlaceLabel = r.workerLiveLocation || (workerObjMeta ? workerObjMeta.area : "Worker GPS");
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(curWorkerPt[0] + "," + curWorkerPt[1])}&destination=${encodeURIComponent(customerTargetLatLng[0] + "," + customerTargetLatLng[1])}&travelmode=driving`;
       if (metaEl) {
         metaEl.innerHTML = `
+          📍 <strong>Accepted From GPS:</strong> ${acceptedPlaceLabel}${r.acceptedAt ? ` (${r.acceptedAt})` : ""}<br/>
           🏠 <strong>Destination:</strong> ${r.location}<br/>
-          🛵 <strong>Live Bike GPS:</strong> ${curWorkerPt[0].toFixed(4)}, ${curWorkerPt[1].toFixed(4)} • <strong>ETA:</strong> ~${etaMins} min<br/>
-          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="gmaps-link-btn">🧭 Open Route in Google Maps</a>
+          🛵 <strong>Live GPS:</strong> ${curWorkerPt[0].toFixed(5)}, ${curWorkerPt[1].toFixed(5)} • <strong>ETA:</strong> ~${etaMins} min<br/>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="gmaps-link-btn">🧭 Navigate via Google Maps</a>
         `;
       }
     }
@@ -2624,15 +2758,25 @@
       liveMovePlaying = true;
       isLiveRequestsOpen = true;
 
-      customerTargetLatLng = getCoordsForLocationText(r.location, r.coords);
+      customerTargetLatLng = Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2
+        ? [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])]
+        : getCoordsForLocationText(r.location, r.coords);
       const workerObj = workers.find(w => w.id === r.workerId);
-      const workerArea = workerObj ? workerObj.area : r.location;
-      const baseWorkerLatLng = getCoordsForLocationText(workerArea, null);
+      const workerArea = r.workerLiveLocation || (workerObj ? workerObj.area : r.location);
 
-      workerStartLatLng = [
-        customerTargetLatLng[0] + (baseWorkerLatLng[0] - customerTargetLatLng[0]) * 0.45 + 0.016,
-        customerTargetLatLng[1] + (baseWorkerLatLng[1] - customerTargetLatLng[1]) * 0.45 + 0.016
-      ];
+      if (Array.isArray(r.workerLiveLatLng) && r.workerLiveLatLng.length === 2) {
+        workerStartLatLng = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
+      } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
+        workerStartLatLng = [r.workerCoords.lat, r.workerCoords.lon];
+      } else if (currentCoords && typeof currentCoords.lat === "number" && typeof currentCoords.lon === "number" && activeWorkerId && activeWorkerId === r.workerId) {
+        workerStartLatLng = [currentCoords.lat, currentCoords.lon];
+      } else {
+        const baseWorkerLatLng = getCoordsForLocationText(workerArea, null);
+        workerStartLatLng = [
+          customerTargetLatLng[0] + (baseWorkerLatLng[0] - customerTargetLatLng[0]) * 0.45 + 0.016,
+          customerTargetLatLng[1] + (baseWorkerLatLng[1] - customerTargetLatLng[1]) * 0.45 + 0.016
+        ];
+      }
 
       const st = String(r.status || "PENDING").toUpperCase();
       moveProgressT = st === "COMPLETED" ? 1.0 : st === "ACCEPTED" ? 0.35 : 0.15;
@@ -2817,20 +2961,222 @@
     ];
 
     const KERALA_LOCATIONS = [
-      "Thiruvananthapuram", "Neyyattinkara", "Nedumangad", "Attingal", "Varkala",
-      "Kollam", "Karunagappally", "Punalur", "Kottarakkara",
-      "Pathanamthitta", "Thiruvalla", "Adoor", "Ranni", "Kozhencherry",
-      "Alappuzha", "Cherthala", "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara",
-      "Kottayam", "Changanassery", "Pala", "Ettumanoor", "Vaikom", "Erattupetta",
-      "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam",
-      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur",
-      "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad",
-      "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery",
-      "Malappuram", "Manjeri", "Perinthalmanna", "Tirur", "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery",
-      "Kozhikode", "Vatakara", "Koyilandy", "Mukkam", "Koduvally", "Feroke", "Ramanattukara", "Payyoli",
-      "Wayanad", "Kalpetta", "Sultan Bathery", "Mananthavady",
-      "Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty", "Panoor",
-      "Kasaragod", "Kanhangad", "Nileshwaram", "Uppala"
+      "Thiruvananthapuram", "Neyyattinkara", "Nedumangad", "Attingal", "Varkala", "Kollam", "Karunagappally", "Punalur",
+      "Kottarakkara", "Pathanamthitta", "Thiruvalla", "Adoor", "Ranni", "Kozhencherry", "Alappuzha", "Cherthala",
+      "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara", "Kottayam", "Changanassery", "Pala", "Ettumanoor",
+      "Vaikom", "Erattupetta", "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam",
+      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupha", "Kothamangalam", "Kalamassery", "Thrippunithura",
+      "North Paravur", "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry",
+      "Chavakkad", "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad",
+      "Chittur", "Alathur", "Kanjikode", "Cherpulassery", "Malappuram", "Manjeri", "Perinthalmanna", "Tirur",
+      "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery", "Kozhikode", "Vatakara",
+      "Koyilandy", "Mukkam", "Koduvally", "Feroke", "Ramanattukara", "Payyoli", "Wayanad", "Kalpetta",
+      "Sultan Bathery", "Mananthavady", "Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty",
+      "Panoor", "Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Kadankode", "Kollengode", "Nenmara",
+      "Ayiloor", "Pudunagaram", "Coyalmannam", "Tarur", "Vadakkencherry", "Elappully", "Pudussery", "Marutharoad",
+      "Chandranagar", "Olvakode", "Kallekkad", "Puthuppariyaram", "Mundur", "Malampuzha", "Akathethara", "Kongad",
+      "Parli", "Mankara", "Keralassery", "Kannadi", "Kuzhalmannam", "Mathur", "Peruvemba", "Puthucode",
+      "Vandazhy", "Kizhakkencherry", "Ayakkad", "Sreekrishnapuram", "Karimba", "Alanallur", "Kottoppadam", "Agali",
+      "Attappady", "Mannarkkad Town", "Tachampara", "Kumaramputhur", "Lakkidi", "Mangalam", "Thiruvilwamala", "Pazhayannur",
+      "Chelakkara", "Vallapuzha", "Nellaya", "Chalissery", "Koppam", "Thrithala", "Pattithara", "Anakkara",
+      "Kappur", "Vaniyamkulam", "Mundamuka", "Ottapalam Town", "Lakkidi Perur", "Ambalappara", "Ollur", "Mannuthy",
+      "Puzhakkal", "Ayyanthole", "Punkunnam", "Kuriachira", "Viyyur", "Chevoor", "Nadathara", "Kuttanellur",
+      "Puthur", "Anthikkad", "Manalur", "Mullassery", "Pavaratty", "Edakkazhiyur", "Chavakkad Beach", "Punnayurkulam",
+      "Engandiyur", "Vatanappally", "Thalikulam", "Nattika", "Triprayar", "Valapad", "Cherpu", "Arimboor",
+      "Paralam", "Pudukkad", "Amballur", "Alagappa Nagar", "Pottore", "Mala", "Annamanada", "Kuzhur",
+      "Vellangallur", "Mathilakam", "Kaipamangalam", "Sree Narayanapuram", "Koratty", "Meloor", "Athirappilly", "Vazhachal",
+      "Pariyaram", "Muringoor", "Mundathikode", "Erumapetty", "Velur", "Desamangalam", "Varavoor", "Thalapilly",
+      "Mayannur", "Kondazhy", "Edappally", "Palarivattom", "Vyttila", "Kaloor", "MG Road", "Fort Kochi",
+      "Mattancherry", "Thoppumpady", "Palluruthy", "Panampilly Nagar", "Kadavanthra", "Elamkulam", "Ponnurunni", "Maradu",
+      "Tripunithura", "Petta", "Chottanikkara", "Piravom", "Mulanthuruthy", "Udayamperoor", "Kakkanad", "Infopark",
+      "Thrikkakara", "Pukkattupady", "Vadacode", "Cheranalloor", "Eloor", "Udyogamandal", "Kalamassery Town", "Pathadipalam",
+      "South Kalamassery", "Varapuzha", "Cherai", "Munambam", "Njarakkal", "Vypin", "Malippuram", "Kumbalangi",
+      "Kumbalam", "Aroor", "Eramalloor", "Thuravoor", "Kuthiathodu", "Neeleshwaram", "Kalady", "Mattoor",
+      "Nayathode", "Nedumbassery", "AirPort Road", "Mookkannoor", "Karukutty", "Kothamangalam Town", "Oonnukal", "Pothanicad",
+      "Nellimattom", "Kavalangad", "Muvattupuzha Town", "Valakom", "Rayamangalam", "Kuruppampady", "Vengola", "Perumbavoor Town",
+      "Koovappady", "Kazhakuttom", "Technopark", "Pattom", "Kesavadasapuram", "Ulloor", "Sreekaryam", "Medical College",
+      "Kumarapuram", "Thampanoor", "East Fort", "Vazhuthacaud", "Sasthamangalam", "Poojappura", "Jagathy", "Karamana",
+      "Pappanamcode", "Nemom", "Balaramapuram", "Vizhinjam", "Kovalam", "Poovar", "Parassala", "Kattakada",
+      "Malayinkeezhu", "Vellanad", "Kuttichal", "Peringammala", "Palode", "Ponmudi", "Kilimanoor", "Navayikulam",
+      "Kallambalam", "Parippally", "Pothencode", "Menamkulam", "Kaniyapuram", "Murukkumpuzha", "Mangalapuram", "Chinnakada",
+      "Polayathodu", "Kilikollur", "Kadappakada", "Anandavalleswaram", "Kundara", "Perinad", "Kottiyam", "Chathannoor",
+      "Paravur", "Mayyanad", "Neendakara", "Sakthikulangara", "Chavara", "Oachira", "Sasthamcotta", "Sooranad",
+      "Bharanikavu", "Kunnathur", "Anchal", "Kulathupuzha", "Thenmala", "Aryankavu", "Pathanapuram", "Punalur Town",
+      "Ezhukone", "Veliyam", "Pooyappally", "Chadayamangalam", "Ayur", "Nilamel", "Kadakkal", "Thiruvalla Town",
+      "Mallappally", "Kallooppara", "Kaviyoor", "Ezhumattoor", "Konni", "Pathanamthitta Town", "Omalloor", "Elanthoor",
+      "Chittar", "Seethathodu", "Vadasserikkara", "Pamba", "Sabarimala", "Pandalam", "Kulanada", "Mylapra",
+      "Aranmula", "Chengannur Town", "Ambalappuzha", "Punnapra", "Thumpoly", "Kalavoor", "Mararikulam", "Muhamma",
+      "Kanjikuzhy", "Arthinkal", "Pattanakkad", "Arookutty", "Edathua", "Kuttanad", "Pulincunnoo", "Moncompu",
+      "Champakkulam", "Veliyanad", "Champakulam", "Mannar", "Charummoodu", "Nooranad", "Vallikunnam", "Ochira",
+      "Kareelakulangara", "Thrikkunnapuzha", "Pallana", "Nagampadam", "Thirunakkara", "Gandhinagar", "Aymanam", "Kumarakom",
+      "Manarcad", "Pampady", "Kanjirappally", "Ponkunnam", "Mundakayam", "Erumely", "Koruthodu", "Pala Town",
+      "Bharananganam", "Ramapuram", "Kuravilangad", "Kaduthuruthy", "Thalayolaparambu", "Vaikom Town", "Ullala", "Vechoor",
+      "Changanassery Town", "Kurichy", "Madappally", "Karukachal", "Painavu", "Cheruthoni", "Idukki Town", "Kattappana Town",
+      "Pulluparambu", "Upputhara", "Elappara", "Wagamon", "Peermade", "Kumily", "Thekkady", "Vandiperiyar",
+      "Devikulam", "Chinnakanal", "Suryanelli", "Vellathooval", "Adimali Town", "Mankulam", "Kothamangalam Border", "Karimannoor",
+      "Vannappuram", "Muttom", "Thodupuzha Town", "Udumbannoor", "Kanjikuzhi Idukki", "Kottakkal Town", "Edarikode", "Puthanathani",
+      "Kalpakanchery", "Valanchery Town", "Kuttippuram", "Edappal", "Changaramkulam", "Ponnani Town", "Biyyam", "Maranchery",
+      "Tirur Town", "Tanur Town", "Parappanangadi", "Tirurangadi", "Chemmad", "Vengara", "Malappuram Town", "Kottappadi",
+      "Down Hill", "Pandikkad", "Wandoor", "Nilambur Town", "Chungathara", "Edakkara", "Pothukallu", "Kalikavu",
+      "Karuvarakundu", "Mampad", "Melattur", "Karipur", "Calicut Airport", "Kondotty Town", "Pulikkal", "Areacode",
+      "Urangattiri", "Edavanna", "Perinthalmanna Town", "Angadipuram", "Kolathur", "Mankada", "Pattikkad", "Manjeri Town",
+      "Muthuvallur", "Kuzhimanna", "Kavanoor", "Mavoor Road", "Palayam", "SM Street", "Beypore", "Cheruvannur",
+      "Nallalam", "Mankavu", "Thondayad", "Medical College Kozhikode", "Chevayur", "Kunnamangalam", "Chathamangalam", "NIT Calicut",
+      "Koduvally Town", "Thamarassery", "Engapuzha", "Puduppady", "Balussery", "Ulliyeri", "Perambra", "Kuttiady",
+      "Nadapuram", "Vatakara Town", "Chorode", "Azhiyur", "Payyoli Town", "Melady", "Koyilandy Town", "Chemancherry",
+      "Kakkodi", "Chelannur", "Ramanattukara Town", "Faroke College", "Omassery", "Thiruvambady", "Koodaranhi", "Anakkampoyil",
+      "Kalpetta Town", "Muttil", "Meenangadi", "Sulthan Bathery Town", "Ambalavayal", "Noolpuzha", "Pulpally", "Muthanga",
+      "Panamaram", "Kambalakkad", "Padinharethara", "Vythiri", "Lakkidi Wayanad", "Pozhuthana", "Meppadi", "Chooralmala",
+      "Mananthavady Town", "Thondernad", "Vellamunda", "Kattikulam", "Thirunelly", "Payyampally", "Edavaka", "Poothadi",
+      "Thavakkara", "Payyambalam", "Pallikunnu", "Chala", "Edakkad", "Muzhappilangad", "Dharmadam", "Thalassery Town",
+      "Mahe", "Kuthuparamba", "Mattannur Town", "Kannur Airport", "Iritty Town", "Ulikkal", "Sreekandapuram", "Taliparamba Town",
+      "Mayyil", "Chapparapadavu", "Pazhayangadi", "Madayi", "Payyanur Town", "Cherupuzha", "Alakode", "Peringome",
+      "Panoor Town", "Chokli", "New Mahe", "Keezhallur", "Anjarakandy", "Chakkarakkal", "Mundayad", "Valapattanam",
+      "Kasaragod Town", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Uppala Town", "Bekal",
+      "Pallikere", "Udma", "Kanhangad Town", "Ajanur", "Hosdurg", "Pullur", "Vellarikundu", "Balal",
+      "Chittarikkal", "Panathur", "Nileshwaram Town", "Cheruvathur", "Trikarpur", "Padanna", "Valiyaparamba", "Kallara Kasaragod",
+      "Kadambazhipuram", "Kanjikkuzhi Palakkad", "Alanallur Junction", "Karimpuzha", "Kottayi", "Peringottukurissi", "Thiruvazhiyad", "Pudur",
+      "Sholayur", "Agali Town", "Mukkali", "Anakkatti", "Puduppariyaram Town", "Hemambika Nagar", "Vennakkara", "Pirayiri",
+      "Yakkara", "Moothanthara", "Sekharipuram", "Kinassery", "Kottekkad", "Peruvemba Town", "Koduvayur", "Pallarimangalam",
+      "Vithanassery", "Ozhalapathy", "Meenakshipuram", "Govindapuram", "Velanthavalam", "Kozhinjampara", "Nalleppilly", "Erattayal",
+      "Pudussery West", "Kanjikode Town", "Mannarghat", "Karakurissi", "Thachanattukara", "Kalladikode", "Nellippuzha", "Pottassery",
+      "Kumaranellur", "Vellinezhi", "Vallappuzha Town", "Koppam Town", "Ongallur", "Kallur", "Panamanna", "Vaniamkulam Town",
+      "Karakkad", "Mayannur Palakkad", "Cheruthuruthy", "Kizhakkumpattukara", "Thonnurkara", "Mullurkara", "Varandarappilly", "Palappilly",
+      "East Fort Thrissur", "West Fort Thrissur", "Swaraj Round", "Koorkenchery", "Kanimangalam", "Nedupuzha", "Chiyyaram", "Panamukkumpilly",
+      "Marathakkara", "Puthurkkara", "Avinissery", "Cheroor", "Laloor", "Thrissur Railway Station", "KSRTC Stand Thrissur", "Kuttumuck",
+      "Peramangalam", "Mundur Thrissur", "Kaiparambu", "Adat", "Amala Nagar", "Thiroor", "Kechery", "Choondal",
+      "Chowannur", "Kunnamkulam Town", "Guruvayur Temple", "Mammiyoor", "Chavakkad Town", "Orumanayur", "Punnayur", "Kadappuram",
+      "Venkitangu", "Mullassery Town", "Manalur Town", "Kanjany", "Chazhur", "Cherpu Town", "Avittathur", "Nellayi",
+      "Kodakara", "Mattathur", "Vellikkulangara", "Chalakkudy Town", "Potta", "Mala Town", "Poyya", "Annamanada Town",
+      "Puthenvelikkara", "Kodungallur Town", "Azhikode", "Eriyad", "Pullut", "Methala", "Iritty Thrissur", "Wadakkancherry Town",
+      "Chelakkara Town", "Pazhayannur Town", "Aluva Town", "Edathala", "Choornikkara", "Keezhmad", "Chengamanad", "Nedumbassery Airport",
+      "Angamaly Town", "Kalady Town", "Malayattoor", "Kodanad", "Iringole", "Vengoor", "Mudakkuzha", "Pindimana",
+      "Varappetty", "Kuttampuzha", "Muvattupuzha", "Marady", "Arakuzha", "Avoli", "Kalloorkad", "Paipra",
+      "Piravom Town", "Ramamangalam", "Maneed", "Thiruvaniyoor", "Puthencruz", "Kolenchery", "Tripunithura Town", "Eroor",
+      "Vyttila Hub", "Palarivattom Junction", "Edappally Toll", "Lulu Mall Area", "Kakkanad Civil Station", "CSEZ Kakkanad", "Thrikkakara Town", "CUSAT",
+      "Eloor Ferry", "North Paravur Town", "Kottuvally", "Vadakkekkara", "Chendamangalam", "Pattanam", "Cherai Beach", "Elamkunnapuzha",
+      "Pallipuram Kochi", "Fort Kochi Beach", "Willingdon Island", "Thevara", "Ravipuram", "Ernakulam South", "Ernakulam North", "Kowdiar",
+      "Ambalamukku", "Peroorkada", "Vattiyoorkavu", "Nettayam", "Peyad", "Vilappilsala", "Marayamuttom", "Neyyar Dam",
+      "Balaramapuram Town", "Kanjiramkulam", "Vellarada", "Amboori", "Poovar Beach", "Kovalam Beach", "Pachalloor", "Thiruvallam",
+      "Enchakkal", "Chackai", "Sanghumugham", "Airport Trivandrum", "Pettah", "Kannammoola", "Prasanth Nagar", "Pongumoodu",
+      "Sreekariyam Town", "Karyavattom", "Pothencode Town", "Venjaramoodu", "Attingal Town", "Alamcode", "Chirayinkeezhu", "Anchuthengu",
+      "Varkala Town", "Papanasam", "Janardhanapuram", "Paripally Town", "Madathara", "Kuttichal Town", "Kollam Town", "Cantonment Kollam",
+      "Asramam", "Karicode", "Kottarakkara Town", "Kottara", "Pathanapuram Town", "Piravanthoor", "Kulathupuzha Town", "Anchal Town",
+      "Karavaloor", "Chithara", "Kadakkal Town", "Chadayamangalam Town", "Kundara Town", "Kottiyam Town", "Chathannoor Town", "Paravur Town",
+      "Chavara Town", "Karunagappally Town", "Clappana", "Thodiyur", "Oachira Town", "Sasthamcotta Town", "Kunnathur Town", "Kozhencherry Town",
+      "Ranni Town", "Perunad", "Naranammoozhi", "Konni Town", "Kumbazha", "Adoor Town", "Parakode", "Ezhamkulam",
+      "Kodumon", "Pandalam Town", "Kulanada Town", "Mallappally Town", "Keezhvaipur", "Kuttapuzha", "Niranam", "Alappuzha Town",
+      "Punnapra North", "Ambalappuzha Town", "Thakazhy", "Nedumudi", "Kuttanad Town", "Ramankary", "Veliyanad Town", "Cherthala Town",
+      "Panavally", "Thanneermukkom", "Kanjikuzhy Town", "Mararikulam South", "Arthunkal Town", "Haripad Town", "Veeyapuram", "Karthikappally",
+      "Kayamkulam Town", "Krishnapuram", "Mavelikkara Town", "Thazhakara", "Mannar Town", "Budhanoor", "Pandanad", "Kottayam Town",
+      "Ettumanoor Town", "Neendoor", "Aymanam Town", "Kumarakom Town", "Meenachil", "Bharananganam Town", "Erattupetta Town", "Poonjar",
+      "Teekoy", "Ponkunnam Town", "Chirakkadavu", "Kanjirappally Town", "Mundakayam Town", "Koottickal", "Pampady Town", "Kottickal",
+      "Thalayolaparambu Town", "Kaduthuruthy Town", "Kurichy Town", "Vakathanam", "Nedumkunnam", "Karukachal Town", "Muttom Town", "Karimkunnam",
+      "Kudayathoor", "Velliyamattom", "Kanjar", "Cheruthoni Town", "Vandanmedu", "Nedumkandam Town", "Udumbanchola", "Rajakkad",
+      "Vellathooval Town", "Munnar Town", "Marayoor", "Kanathoor", "Devikulam Town", "Kumily Town", "Thekkady Town", "Peermade Town",
+      "Wagamon Town", "Kottappadi Town", "Pandikkad Town", "Areekode", "Kizhuparamba", "Pulikkal Town", "Othukkungal", "Angadipuram Town",
+      "Kolathur Town", "Mankada Town", "Melattur Town", "Karipur Airport", "B.P Angadi", "Vetom", "Parappanangadi Town", "Tirurangadi Town",
+      "Kakkad", "Vengara Town", "Changuvetty", "Edayur", "Kuttippuram Town", "Edappal Town", "Changaramkulam Town", "Edakkara Town",
+      "Chungathara Town", "Kozhikode City", "Nadakkavu", "East Hill", "West Hill", "Elathur", "Kakkodi Town", "Chelannur Town",
+      "Kunnamangalam Town", "Mukkam Town", "Thamarassery Town", "Kodencheri", "Thiruvambady Town", "Balussery Town", "Ulliyeri Town", "Perambra Town",
+      "Kuttiady Town", "Nadapuram Town", "Chorode Town", "Beypore Beach", "Mavoor", "Poolacode", "Kaniyambetta", "Padinjarathara",
+      "Meppadi Town", "Vythiri Town", "Panamaram Town", "Tharuvana", "Vellamunda Town", "Pulpally Town", "Mullankolly", "Sulthan Bathery",
+      "Kenichira", "Meenangadi Town", "Ambalavayal Town", "Noolpuzha Town", "Bathery", "Kannur City", "Thavakkara Town", "Payyambalam Beach",
+      "Pallikunnu Town", "Valapattanam Town", "Azhikode Kannur", "Chirakkal", "Kalliassery", "Pazhayangadi Town", "Ezhimala", "Ramanthali",
+      "Cherupuzha Town", "Alakode Town", "Mayyil Town", "Sreekandapuram Town", "Ulikkal Town", "Kuthuparamba Town", "Kodiyeri", "Peringathur",
+      "Chokli Town", "Dharmadam Town", "Kumble", "Manjeswaram", "Bekal Fort", "Pallikkara", "Udma Town", "Ajanur Town",
+      "Pullur Town", "Vellarikundu Town", "Chittarikkal Town", "Cheruvathur Town", "Trikaripur", "Padanna Town", "Valiyaparamba Town", "Bandadka",
+      "Muliyar", "Badiadka Town", "Kowdiar Junction", "Pattom Junction", "Kesavadasapuram Junction", "Ulloor Junction", "Sreekaryam Junction", "Pothencode Junction",
+      "Venjaramoodu Junction", "Kilimanoor Town", "Attingal Bus Stand", "Varkala Cliff", "Varkala Beach", "Kappil Beach", "Edava", "Pallickal TVM",
+      "Navaikulam", "Kallambalam Town", "Parippally Junction", "Chathannoor Junction", "Mevaram", "Kadappakkada", "Kollam Beach", "Thirumullavaram",
+      "Sakthikulangara Harbour", "Neendakara Harbour", "Karunagappally Junction", "Ochira Junction", "Sooranad North", "Sooranad South", "Kunnathur Junction", "Sasthamcotta Lake",
+      "Bharanikavu Junction", "Poruvazhy", "Mynagappally", "Thevalakkara", "Chavara Bridge", "Panmana", "Alappad", "Kottarakkara Bus Stand",
+      "Ezhukone Junction", "Veliyam Junction", "Pooyappally Junction", "Jatayu Earth Center", "Nilamel Junction", "Kadakkal Junction", "Chithara Junction", "Madathara Junction",
+      "Thenmala Eco Tourism", "Aryankavu Junction", "Edamon", "Punalur Bus Stand", "Pathanapuram Bus Stand", "Piravanthoor Junction", "Koodal", "Kumbazha Junction",
+      "Vechoochira", "Vadasserikkara Junction", "Perunad Junction", "Angamoozhy", "Gavi", "Ranni Perunad", "Chengaroor", "Kozhencherry Bus Stand",
+      "Aranmula Temple", "Elanthoor Junction", "Omalloor Junction", "Pathanamthitta KSRTC", "Adoor KSRTC", "Parakode Junction", "Ezhamkulam Junction", "Kodumon Junction",
+      "Kalanjoor", "Enadimangalam", "Pandalam Bus Stand", "Kulanada Junction", "Thumpamon", "Mylapra Junction", "Vallana", "Thiruvalla KSRTC",
+      "Muthooor", "Kuttapuzha Junction", "Niranam Junction", "Kaviyoor Junction", "Kallooppara Junction", "Mallappally Bus Stand", "Keezhvaipur Junction", "Anicadu",
+      "Vennikulam", "Peringara", "Nedumpuram", "Alappuzha Beach", "Punnapra Beach", "Ambalappuzha Temple", "Thakazhy Junction", "Nedumudi Junction",
+      "Champakulam Boat Jetty", "Pulincunnoo Junction", "Moncompu Junction", "Kuttanad Kayal", "Edathua Church", "Veeyapuram Junction", "Haripad Bus Stand", "Karthikappally Junction",
+      "Thrikkunnapuzha Beach", "Pallana Beach", "Kayamkulam KSRTC", "Krishnapuram Palace", "Ochira Parabrahma Temple", "Vallikunnam Junction", "Charummoodu Junction", "Nooranad Junction",
+      "Mavelikkara KSRTC", "Thazhakara Junction", "Mannar Bridge", "Budhanoor Junction", "Pandanad Junction", "Chengannur Railway Station", "Venmony", "Puliyoor",
+      "Ala", "Cherthala KSRTC", "Arthunkal Beach", "Mararikulam Beach", "Kanjikuzhy Alappuzha", "Muhamma Ferry", "Thanneermukkom Bund", "Vayalar",
+      "Pattanakkad Junction", "Ezhupunna", "Kuthiathodu Junction", "Arookutty Ferry", "Panavally Junction", "Perumbalam", "Kottayam KSRTC", "Nagampadam Junction",
+      "Thirunakkara Maidan", "Shastri Road", "Collectorate Kottayam", "Gandhinagar Kottayam", "Medical College Kottayam", "Athirampuzha", "Ettumanoor Temple", "Neendoor Junction",
+      "Kaipuzha", "Aymanam Junction", "Kumarakom Bird Sanctuary", "Thiruvarppu", "Puthuppally", "Manarcad Church", "Pampady Bus Stand", "Kanjirappally Bus Stand",
+      "Koottickal Junction", "Erumely Petta", "Kanamala", "Ponkunnam Bus Stand", "Chirakkadavu Junction", "Nedumkunnam Junction", "Karukachal Bus Stand", "Changanassery KSRTC",
+      "Kurichy Junction", "Madappally Kottayam", "Vakathanam Junction", "Pala KSRTC", "Bharananganam Church", "Ramapuram Bazaar", "Kuravilangad Church", "Monippally",
+      "Kaduthuruthy Junction", "Thalayolaparambu Bus Stand", "Vaikom Bus Stand", "Vaikom Temple", "Ullala Kottayam", "Vechoor Ferry", "Erattupetta Bus Stand", "Poonjar Palace",
+      "Teekoy Junction", "Melukavu", "Painavu Civil Station", "Cheruthoni Dam", "Idukki Arch Dam", "Kulamaavu", "Kattappana Bus Stand", "Pulluparambu Junction",
+      "Upputhara Junction", "Elappara Junction", "Wagamon Meadows", "Kumily Bus Stand", "Thekkady Periyar", "Vandiperiyar Town", "Cumbummettu", "Vandanmedu Town",
+      "Nedumkandam Bus Stand", "Kallar Idukki", "Rajakkad Junction", "Bison Valley", "Adimali Bus Stand", "Valara Waterfalls", "Cheeyappara Waterfalls", "Vellathooval Junction",
+      "Munnar Town Center", "Mattupetty Dam", "Echo Point Munnar", "Top Station", "Marayoor Sandalwood", "Kanthalloor", "Chinnakanal Junction", "Suryanelli Junction",
+      "Mankulam Town", "Thodupuzha KSRTC", "Muttom Idukki", "Karimkunnam Junction", "Kudayathoor Junction", "Velliyamattom Junction", "Kanjar Junction", "Udumbannoor Junction",
+      "Karimannoor Junction", "Vannappuram Junction", "Kaliyar", "Moonnilavu", "Ernakulam South Junction", "Ernakulam North Junction", "MG Road Kochi", "Marine Drive Kochi",
+      "High Court Junction", "Valanjambalam", "Kadavanthra Junction", "Panampilly Nagar Main", "Elamkulam Junction", "Vyttila Mobility Hub", "Ponnurunni Junction", "Maradu Junction",
+      "Kundanoor", "Thevara Ferry", "Willingdon Island Port", "Fort Kochi Ferry", "Mattancherry Bazaar", "Jew Town", "Thoppumpady Junction", "Palluruthy Junction",
+      "Kumbalangi Model Village", "Kumbalam Toll", "Aroor Bypass", "Eramalloor Junction", "Edappally Junction", "Palarivattom Bypass", "Kaloor Stadium", "Kathrikadavu",
+      "Thammanam", "Ponnurunni North", "Kakkanad Infopark Phase 1", "Kakkanad Infopark Phase 2", "SmartCity Kochi", "CSEZ Seaport Airport Road", "Thrikkakara Temple", "CUSAT Junction",
+      "Kalamassery Premier", "HMT Junction", "Pathadipalam Junction", "South Kalamassery Metro", "Eloor Industrial Area", "Udyogamandal Junction", "Cheranalloor Bridge", "Varapuzha Bridge",
+      "North Paravur KSRTC", "Moothakunnam", "Munambam Beach", "Cherai Beach Resort", "Kuzhuppilly", "Njarakkal Junction", "Vypin Ferry", "Palliport",
+      "Pallipuram Cherai", "Aluva Palace", "Aluva Metro", "Companypady", "Edathala Junction", "Choornikkara Junction", "Keezhmad Junction", "Chengamanad Junction",
+      "Nedumbassery Airport Terminal", "Athani Ernakulam", "Angamaly KSRTC", "Kalady Birthplace", "Malayattoor Hill", "Kodanad Elephant Kraal", "Iringole Kavu", "Perumbavoor KSRTC",
+      "Kuruppampady Junction", "Rayamangalam Junction", "Vengola Junction", "Mudakkuzha Junction", "Koovappady Junction", "Kothamangalam KSRTC", "Bhoothathankettu", "Thattekad Bird Sanctuary",
+      "Nellimattom Junction", "Pothanicad Junction", "Oonnukal Junction", "Muvattupuzha KSRTC", "Velloorkunnam", "Marady Junction", "Kalloorkad Junction", "Paipra Junction",
+      "Piravom Bus Stand", "Ramamangalam Junction", "Mulanthuruthy Junction", "Chottanikkara Temple", "Tripunithura Hill Palace", "Petta Metro", "Vadakkekotta Metro", "SN Junction Metro",
+      "Eroor Railway", "Thrissur Swaraj Round", "Thekkinkadu Maidan", "Vadakkunnathan Temple", "Round South", "Round North", "Round East", "Round West",
+      "Poothole", "Ayyanthole Civil Station", "Punkunnam Junction", "Kuriachira Junction", "Viyyur Central Jail", "Chevoor Junction", "Nadathara Junction", "Kuttanellur Junction",
+      "Puthur Zoo", "Mannuthy Junction", "Ollur Junction", "Edakunni", "Marathakkara Junction", "Puthurkkara Junction", "Avinissery Junction", "Cheroor Junction",
+      "Laloor Junction", "Kuttumuck Junction", "Peramangalam Junction", "Mundur Thrissur Junction", "Kaiparambu Junction", "Adat Junction", "Amala Nagar Junction", "Thiroor Junction",
+      "Kechery Junction", "Choondal Junction", "Chowannur Junction", "Kunnamkulam KSRTC", "Guruvayur Railway Station", "Mammiyoor Temple", "Chavakkad KSRTC", "Edakkazhiyur Beach",
+      "Punnayurkulam Junction", "Orumanayur Junction", "Punnayur Beach", "Kadappuram Beach", "Engandiyur Junction", "Vatanappally Beach", "Thalikulam Beach", "Nattika Beach",
+      "Triprayar Temple", "Valapad Beach", "Cherpu Bus Stand", "Arimboor Junction", "Paralam Junction", "Anthikkad Junction", "Manalur Junction", "Kanjany Junction",
+      "Chazhur Junction", "Avittathur Temple", "Nellayi Junction", "Kodakara Junction", "Mattathur Junction", "Vellikkulangara Junction", "Varandarappilly Junction", "Palappilly Junction",
+      "Chimalayam", "Chalakkudy KSRTC", "Potta Ashram", "Muringoor Junction", "Koratty Junction", "Meloor Junction", "Athirappilly Waterfalls", "Vazhachal Waterfalls",
+      "Pariyaram Thrissur", "Mala Bus Stand", "Annamanada Temple", "Kuzhur Junction", "Poyya Junction", "Puthenvelikkara Ferry", "Vellangallur Junction", "Kodungallur KSRTC",
+      "Cheraman Juma Masjid", "Azhikode Munakkal Beach", "Eriyad Junction", "Pullut Junction", "Methala Junction", "Mathilakam Junction", "Kaipamangalam Junction", "Sree Narayanapuram Junction",
+      "Wadakkancherry KSRTC", "Mundathikode Junction", "Erumapetty Junction", "Velur Thrissur", "Desamangalam Junction", "Varavoor Junction", "Mayannur Bridge", "Kondazhy Junction",
+      "Chelakkara Bus Stand", "Pazhayannur Junction", "Thiruvilwamala Temple", "Lakkidi Bridge", "Palakkad KSRTC", "Palakkad Junction Railway", "Palakkad Fort", "Victoria College Palakkad",
+      "Kalpathy Heritage Village", "Sultanpet", "Nurani", "Vadakkanthara", "Kunnathurmedu", "Thirunellayi", "Sekharipuram Junction", "Kinassery Junction",
+      "Kottekkad Junction", "Pirayiri Junction", "Yakkara Junction", "Moothanthara Junction", "Vennakkara Junction", "Puduppariyaram Junction", "Olvakode Junction", "Kallekkad Junction",
+      "Mundur Palakkad", "Akathethara Junction", "Malampuzha Dam", "Malampuzha Garden", "Marutharoad Junction", "Chandranagar Junction", "Pudussery East", "Kanjikode Industrial Estate",
+      "Walayar", "Elappully Junction", "Pudunagaram Junction", "Coyalmannam Junction", "Tarur Junction", "Alathur KSRTC", "Vadakkencherry Palakkad", "Kizhakkencherry Junction",
+      "Ayakkad Junction", "Vandazhy Junction", "Puthucode Junction", "Kannadi Junction", "Kuzhalmannam Junction", "Mathur Junction", "Peruvemba Junction", "Koduvayur Town",
+      "Pallarimangalam Junction", "Vithanassery Junction", "Ozhalapathy Junction", "Meenakshipuram Border", "Govindapuram Palakkad", "Chittur Bus Stand", "Nalleppilly Junction", "Erattayal Junction",
+      "Velanthavalam Junction", "Kozhinjampara Town", "Kollengode Palace", "Nenmara Bus Stand", "Ayiloor Junction", "Pothundi Dam", "Seethargundu Viewpoint", "Ottapalam KSRTC",
+      "Ottapalam Railway", "Lakkidi Perur Junction", "Ambalappara Junction", "Vaniyamkulam Junction", "Mundamuka Junction", "Cheruthuruthy Junction", "Kalamandalam", "Shoranur Railway Junction",
+      "Shoranur KSRTC", "Kavalappara", "Pattambi Bus Stand", "Mezhathur", "Koppam Palakkad", "Thrithala Junction", "Pattithara Junction", "Anakkara Palakkad",
+      "Kappur Junction", "Vallapuzha Junction", "Nellaya Junction", "Chalissery Junction", "Ongallur Junction", "Kallur Palakkad", "Panamanna Junction", "Karakkad Junction",
+      "Cherpulassery Bus Stand", "Sreekrishnapuram Junction", "Karimba Junction", "Kadambazhipuram Junction", "Thiruvegappura", "Mannarkkad KSRTC", "Kumaramputhur Junction", "Tachampara Junction",
+      "Karakurissi Junction", "Thachanattukara Junction", "Kalladikode Junction", "Nellippuzha Junction", "Pottassery Junction", "Kumaranellur Junction", "Vellinezhi Junction", "Agali Bus Stand",
+      "Mukkali Junction", "Anakkatti Border", "Pudur Attappady", "Sholayur Junction", "Silent Valley Buffer", "Malappuram KSRTC", "Up Hill Malappuram", "Down Hill Malappuram",
+      "Kottappadi Malappuram", "Mongam", "Pandikkad Bus Stand", "Wandoor Bus Stand", "Nilambur KSRTC", "Nilambur Teak Museum", "Chungathara Junction", "Edakkara Bus Stand",
+      "Pothukallu Junction", "Kalikavu Bus Stand", "Karuvarakundu Bus Stand", "Mampad Junction", "Melattur Bus Stand", "Karipur International Airport", "Kondotty Bus Stand", "Pulikkal Junction",
+      "Areekode Bus Stand", "Kizhuparamba Junction", "Othukkungal Junction", "Manjeri KSRTC", "Manjeri Medical College", "Muthuvallur Junction", "Kuzhimanna Junction", "Kavanoor Junction",
+      "Urangattiri Junction", "Edavanna Bus Stand", "Perinthalmanna KSRTC", "Angadipuram Railway", "Kolathur Malappuram", "Mankada Bus Stand", "Pattikkad Malappuram", "Kottakkal Arya Vaidya Sala",
+      "Edarikode Junction", "Puthanathani Junction", "Kalpakanchery Junction", "Valanchery KSRTC", "Kuttippuram Bridge", "Edappal Junction", "Changaramkulam Junction", "Ponnani Harbour",
+      "Biyyam Kayal", "Maranchery Junction", "Tirur Railway Station", "Tirur KSRTC", "B.P Angadi Junction", "Tanur Railway Station", "Tanur Beach", "Parappanangadi Railway",
+      "Chemmad Town", "Kakkad Malappuram", "Vengara Bus Stand", "Changuvetty Junction", "Edayur Junction", "Kozhikode KSRTC", "Kozhikode Railway Station", "Palayam Kozhikode",
+      "SM Street Mittai Theruvu", "Kozhikode Beach", "Bhatt Road", "Mavoor Road Junction", "Nadakkavu Junction", "East Hill Kozhikode", "West Hill Kozhikode", "Elathur Junction",
+      "Kakkodi Junction", "Chelannur Junction", "Beypore Port", "Cheruvannur Kozhikode", "Nallalam Junction", "Mankavu Junction", "Thondayad Bypass", "Chevayur Junction",
+      "Kunnamangalam Bus Stand", "Chathamangalam Junction", "NIT Calicut Campus", "Mavoor Town", "Poolacode Junction", "Mukkam Bus Stand", "Koduvally Bus Stand", "Thamarassery Churam",
+      "Engapuzha Junction", "Puduppady Junction", "Kodencheri Junction", "Thiruvambady Bus Stand", "Koodaranhi Junction", "Anakkampoyil Junction", "Omassery Junction", "Balussery Bus Stand",
+      "Ulliyeri Junction", "Perambra Bus Stand", "Kuttiady Bus Stand", "Nadapuram Bus Stand", "Vatakara Railway Station", "Vatakara KSRTC", "Sand Banks Vatakara", "Chorode Junction",
+      "Azhiyur Border", "Payyoli Railway Station", "Payyoli Beach", "Melady Junction", "Koyilandy Railway Station", "Koyilandy KSRTC", "Chemancherry Junction", "Kappad Beach",
+      "Thikkodi", "Kalpetta KSRTC", "Kalpetta New Bus Stand", "Muttil Junction", "Meenangadi Bus Stand", "Sulthan Bathery KSRTC", "Ambalavayal Heritage Museum", "Noolpuzha Junction",
+      "Mullankolly Junction", "Muthanga Wildlife Sanctuary", "Kenichira Junction", "Kambalakkad Junction", "Padinharethara Junction", "Banasura Sagar Dam", "Lakkidi Viewpoint", "Pozhuthana Junction",
+      "Chooralmala Junction", "Soochipara Waterfalls", "Mananthavady KSRTC", "Thondernad Junction", "Vellamunda Junction", "Kattikulam Junction", "Thirunelly Temple", "Payyampally Junction",
+      "Edavaka Junction", "Poothadi Junction", "Kaniyambetta Junction", "Tharuvana Junction", "Kannur KSRTC", "Kannur Railway Station", "Thavakkara Bus Stand", "Payyambalam Beach Park",
+      "Pallikunnu Junction", "Chala Bypass", "Edakkad Kannur", "Muzhappilangad Drive-In Beach", "Dharmadam Island", "Thalassery Railway Station", "Thalassery KSRTC", "Overbury's Folly",
+      "Kodiyeri Junction", "New Mahe Junction", "Mahe River Bridge", "Kuthuparamba Bus Stand", "Mattannur Bus Stand", "Kannur International Airport", "Iritty KSRTC", "Taliparamba Bus Stand",
+      "Rajarajeshwara Temple", "Mayyil Junction", "Chapparapadavu Junction", "Pazhayangadi Railway Station", "Madayi Kavu", "Ezhimala Naval Academy", "Ramanthali Beach", "Payyanur Railway Station",
+      "Payyanur KSRTC", "Peringome Junction", "Panoor Bus Stand", "Peringathur Junction", "Keezhallur Junction", "Anjarakandy Medical College", "Chakkarakkal Junction", "Mundayad Stadium",
+      "Valapattanam Bridge", "Azhikode Kannur Beach", "Chirakkal Kovilakam", "Kalliassery Junction", "Kasaragod Railway Station", "Kasaragod KSRTC", "Vidyanagar Junction", "Cherkala Junction",
+      "Badiadka Bus Stand", "Bandadka Junction", "Muliyar Junction", "Kumbla Town", "Kumble Bridge", "Manjeshwar Railway Station", "Manjeswaram Town", "Uppala Bus Stand",
+      "Bekal Fort Beach", "Pallikkara Beach", "Udma Railway Station", "Kanhangad Railway Station", "Kanhangad KSRTC", "Ajanur Junction", "Hosdurg Fort", "Pullur Junction",
+      "Balal Junction", "Panathur Border", "Nileshwaram Railway Station", "Cheruvathur Railway Station", "Trikaripur Town", "Padanna Junction", "Valiyaparamba Backwaters", "Kallara Kasaragod Junction",
+      "Madhur Temple", "Ananthapura Lake Temple", "Ranipuram Hills"
     ];
 
     let topComboLocations = [...KERALA_LOCATIONS];
@@ -3169,6 +3515,8 @@
     window.resetWorkerForm = resetWorkerFormAndSelfie;
 
     window.refreshDashboard = function() {
+      const pre = document.getElementById("preSplashIntro");
+      if (pre) pre.classList.add("hide");
       const sp = document.getElementById("splash");
       if (sp) sp.classList.add("hide");
 
@@ -3256,13 +3604,17 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/pala/.test(raw) && !/palakkad/.test(raw)) return area;
+          if (/(^|\s|,)pala(\s|,|$)/.test(raw) && !/palakkad/.test(raw)) return area;
           continue;
         }
-        const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
-        const reArea = new RegExp("\\b" + escapeRegex(lowArea) + "\\b", "i");
-        const reClean = clean.length >= 4 ? new RegExp("\\b" + escapeRegex(clean) + "\\b", "i") : null;
-        if (reArea.test(raw) || (reClean && reClean.test(raw))) {
+        const clean = lowArea
+          .replace("ernakulam / ", "")
+          .replace(" town", "")
+          .replace(" city", "")
+          .trim();
+        const reArea = new RegExp("(^|[^a-zA-Z0-9])" + escapeRegex(lowArea) + "([^a-zA-Z0-9]|$)", "i");
+        const reClean = clean.length >= 3 ? new RegExp("(^|[^a-zA-Z0-9])" + escapeRegex(clean) + "([^a-zA-Z0-9]|$)", "i") : null;
+        if (reArea.test(raw) || (reClean && reClean.test(raw)) || (clean.length >= 4 && raw.includes(clean))) {
           return area;
         }
       }
@@ -3394,33 +3746,47 @@
 
     window.addEventListener("load", () => {
       resetWorkerFormAndSelfie();
+      const preEl = document.getElementById("preSplashIntro");
+      const preLogoBox = document.querySelector("#preSplashIntro .pre-splash-logo-box");
+      if (preLogoBox) {
+        preLogoBox.style.animation = "none";
+        void preLogoBox.offsetWidth;
+        preLogoBox.style.animation = "preLogoZoomGrow 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards";
+      }
       const logoInnerEl = document.querySelector("#splash .splash-logo-inner");
       if (logoInnerEl) {
         logoInnerEl.style.animation = "none";
-        void logoInnerEl.offsetWidth;
-        logoInnerEl.style.animation = "splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards";
+        logoInnerEl.style.transform = "none";
       }
-      const startTs = Date.now();
-      const fillEl = document.getElementById("splashProgressFill");
-      const countEl = document.getElementById("splashCountdownTxt");
 
-      const splashTick = setInterval(() => {
-        const elapsed = Date.now() - startTs;
-        const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
-        const remSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
-        if (fillEl) fillEl.style.width = pct + "%";
-        if (countEl) countEl.textContent = remSec + "s";
-      }, 150);
+      const PRE_SPLASH_MS = 1250;
+      let splashTick = null;
 
       setTimeout(() => {
-        clearInterval(splashTick);
-        if (fillEl) fillEl.style.width = "100%";
-        if (countEl) countEl.textContent = "0s";
-        const sp = document.getElementById("splash");
-        if (sp) sp.classList.add("hide");
-        const infoPopup = document.getElementById("appInfoPopup");
-        if (infoPopup) infoPopup.classList.remove("hidden");
-      }, SPLASH_DURATION_MS);
+        if (preEl) preEl.classList.add("hide");
+
+        const startTs = Date.now();
+        const fillEl = document.getElementById("splashProgressFill");
+        const countEl = document.getElementById("splashCountdownTxt");
+
+        splashTick = setInterval(() => {
+          const elapsed = Date.now() - startTs;
+          const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
+          const remSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
+          if (fillEl) fillEl.style.width = pct + "%";
+          if (countEl) countEl.textContent = remSec + "s";
+        }, 150);
+
+        setTimeout(() => {
+          clearInterval(splashTick);
+          if (fillEl) fillEl.style.width = "100%";
+          if (countEl) countEl.textContent = "0s";
+          const sp = document.getElementById("splash");
+          if (sp) sp.classList.add("hide");
+          const infoPopup = document.getElementById("appInfoPopup");
+          if (infoPopup) infoPopup.classList.remove("hidden");
+        }, SPLASH_DURATION_MS);
+      }, PRE_SPLASH_MS);
 
       requestNotifPermissionIfNeeded();
       setTimeout(() => {
@@ -3600,8 +3966,7 @@
     function buildCompactWorkerSelfIdHtml(w) {
       const cardNo = w.cardNo || "SG-201";
       const catMeta = getCategoryMeta(w.cat);
-      const rawCharge = String(w.charge || "").replace(/\D/g, "");
-      const labourCharge = rawCharge ? `₹${rawCharge}` : catMeta.rate;
+      const labourCharge = w.charge || catMeta.rate;
       const rawExp = String(w.exp || "").replace(/\D/g, "");
       const expText = rawExp ? `${rawExp} Yrs` : (w.exp || "");
       const isOnline = w.isOnline !== false;
@@ -4244,7 +4609,7 @@
       `).join("");
 
       const activeW = workers.find(w => w.id === activeWorkerId);
-      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Register Worker";
+      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Worker Portal";
     }
 
     window.switchMainSpace = function(space) {
@@ -4573,6 +4938,7 @@
       const assignedWorker = resolveWorkerForCurrentLocation(targetWorkerForReq, custLocation);
       const formattedCustPhone = custPhone.length === 10 ? "91" + custPhone : custPhone;
 
+      const fallbackCustPt = getCoordsForLocationText(custLocation, currentCoords);
       const newReq = {
         id: "req_" + Date.now(),
         workerId: assignedWorker.id,
@@ -4581,7 +4947,8 @@
         custName,
         custPhone: formattedCustPhone,
         location: custLocation,
-        coords: currentCoords,
+        coords: currentCoords || { lat: fallbackCustPt[0], lon: fallbackCustPt[1] },
+        custTargetLatLng: fallbackCustPt,
         note,
         status: "PENDING",
         ratingGiven: 0,
@@ -4596,6 +4963,18 @@
       document.getElementById("custWorkNote").value = "";
       closeRequestModal();
 
+      geocodeLocationTextToCoords(custLocation).then(geoPt => {
+        if (geoPt) {
+          newReq.coords = geoPt;
+          newReq.custTargetLatLng = [geoPt.lat, geoPt.lon];
+          persist();
+          if (currentTrackedReqId === newReq.id) {
+            customerTargetLatLng = [geoPt.lat, geoPt.lon];
+            updateLiveMovementVisuals();
+          }
+        }
+      });
+
       triggerShockAlert(
         `${assignedWorker.name} (${assignedWorker.cat})`,
         `Work: ${note} • Location: ${custLocation}`,
@@ -4604,12 +4983,59 @@
       );
     });
 
+    function captureLiveWorkerGpsForAccept(reqObj, onDone) {
+      const finalize = (coords, placeName) => {
+        if (coords && typeof coords.lat === "number" && typeof coords.lon === "number") {
+          reqObj.workerCoords = { lat: coords.lat, lon: coords.lon };
+          reqObj.workerLiveLatLng = [coords.lat, coords.lon];
+        }
+        if (placeName && !isCoordinateString(placeName)) {
+          reqObj.workerLiveLocation = placeName;
+        } else if (currentCustomerLocation && !isCoordinateString(currentCustomerLocation)) {
+          reqObj.workerLiveLocation = currentCustomerLocation;
+        }
+        persist();
+        if (typeof onDone === "function") onDone();
+      };
+
+      if (!("geolocation" in navigator)) {
+        finalize(currentCoords, currentCustomerLocation);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          currentCoords = { lat, lon };
+          const placeName = await reverseGeocodeCoords(lat, lon);
+          if (placeName && !isCoordinateString(placeName)) {
+            applyAreaToApp(placeName, "gps");
+          }
+          finalize({ lat, lon }, placeName);
+        },
+        () => {
+          finalize(currentCoords, currentCustomerLocation);
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
+      );
+    }
+
     window.acceptRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "ACCEPTED";
+      r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       persist();
       if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
+
+      captureLiveWorkerGpsForAccept(r, () => {
+        syncWorkerSection();
+        if (currentTrackedReqId === r.id) {
+          trackWorkerOnMap(r.id);
+        }
+      });
+
       syncWorkerSection();
       triggerCustomerAcceptedAlert(r);
     };
@@ -4657,6 +5083,22 @@
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
+        const custPt = Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2
+          ? [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])]
+          : getCoordsForLocationText(r.location, r.coords);
+        const startPt = (Array.isArray(r.workerLiveLatLng) && r.workerLiveLatLng.length === 2)
+          ? r.workerLiveLatLng
+          : ((r.workerCoords && typeof r.workerCoords.lat === "number")
+              ? [r.workerCoords.lat, r.workerCoords.lon]
+              : (currentCoords ? [currentCoords.lat, currentCoords.lon] : null));
+        const distToCustKm = startPt ? haversineKm(startPt[0], startPt[1], custPt[0], custPt[1]) : null;
+        const distBadgeStr = distToCustKm !== null
+          ? (distToCustKm < 1 ? `${Math.max(50, Math.round(distToCustKm * 1000))} m` : `${distToCustKm.toFixed(1)} km`)
+          : "GPS Ready";
+        const navHref = startPt
+          ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(startPt[0] + "," + startPt[1])}&destination=${encodeURIComponent(custPt[0] + "," + custPt[1])}&travelmode=driving`
+          : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(custPt[0] + "," + custPt[1])}&travelmode=driving`;
+
         return `
           <div class="req-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -4665,10 +5107,14 @@
             </div>
             <div class="w-sub" style="margin-top:5px;">
               <strong>Work Request:</strong> ${r.note}<br/>
-              <strong>Location:</strong> ${r.location}<br/>
+              <strong>Customer Destination:</strong> ${r.location} (${custPt[0].toFixed(4)}, ${custPt[1].toFixed(4)})<br/>
+              <strong>Worker GPS:</strong> ${r.workerLiveLocation || "Live GPS Captured"} • <strong>Distance:</strong> ${distBadgeStr}<br/>
               <strong>Phone:</strong> +${r.custPhone}
             </div>
             <span class="status-pill status-accepted">✔ Work Request Accepted</span>
+            <div style="margin-top:7px;">
+              <a href="${navHref}" target="_blank" rel="noopener noreferrer" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer (${distBadgeStr})</a>
+            </div>
             <div class="req-actions-3">
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
               <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
