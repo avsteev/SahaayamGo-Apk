@@ -7,10 +7,13 @@ app:
   version: "1.0.1"
   author: "STEEVIN"
   language: "en"
+  language_support:
+    - en
+    - ml
   free_service: true
 
-theme:
-  colors:
+ui:
+  theme:
     primary: "#064e3b"
     primary_mid: "#047857"
     accent: "#10b981"
@@ -29,13 +32,36 @@ theme:
     text_sub: "#475569"
     text_ml: "#64748b"
     border: "#e2e8f0"
-
-splash:
-  duration_ms: 6000
-  tick_ms: 150
-  fade_transition_ms: 450
-  logo_src: "./logo.png?v=2"
-  show_welcome_popup_after: true
+  splash:
+    duration_ms: 6000
+    tick_ms: 150
+    fade_transition_ms: 450
+    logo_path: "./logo.png?v=2"
+    show_welcome_popup_after: true
+    zoom_in:
+      enabled: true
+      start_scale: 0.72
+      end_scale: 1.0
+      duration_ms: 850
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)"
+  navigation:
+    spaces:
+      - customer
+      - list
+      - register
+    bottom_tabs:
+      - id: customer
+        label: "Find Worker"
+        icon: "🔎"
+      - id: register
+        label: "Register / Login"
+        icon: "🛠️"
+  features:
+    live_gps_tracking: true
+    pull_down_tracker_sheet: true
+    worker_ratings_and_reviews: true
+    admin_live_tracking_panel: true
+    offline_local_storage: true
 
 storage:
   keys:
@@ -45,19 +71,6 @@ storage:
   admin_secret_code: "SGADMIN"
   demo_workers_count: 500
   worker_card_prefix: "SG-"
-
-navigation:
-  spaces:
-    - customer
-    - list
-    - register
-  bottom_tabs:
-    - id: customer
-      label: "Find Worker"
-      icon: "🔎"
-    - id: register
-      label: "Register / Login"
-      icon: "🛠️"
 
 tracking:
   pull_down_close_threshold_px: 90
@@ -150,6 +163,7 @@ locations:
     - name: "Kasaragod"
       coords: [12.4996, 74.9869]
   default_coords: [10.7867, 76.6548]
+  locations_count: 105
 
 integrations:
   leaflet_css: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
