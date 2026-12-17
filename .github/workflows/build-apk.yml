@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 69
+              versionCode 70
               versionName "1.0.1"
             }
             signingConfigs {
@@ -1281,10 +1281,11 @@ jobs:
                     if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop") return;
                     var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
                     if (!txt) return;
-                    if (/worker\s*registration/i.test(txt) && /(required|please\s*enter|invalid|mobile\s*number)/i.test(txt) && txt.length < 260) {
-                      var box = (el.closest && el.closest("[role='dialog'], .modal, .popup, .backdrop, .overlay")) || el;
-                      if (box && box.id !== "sahaayamCloseModalBackdrop") {
+                    if (/worker\s*registration/i.test(txt) && /(full\s*name\s*required|required|please\s*enter|invalid|mobile\s*number)/i.test(txt) && txt.length < 320) {
+                      var box = (el.closest && el.closest("[role='dialog'], .modal, .popup, .backdrop, .overlay, .fixed")) || el;
+                      if (box && box.id !== "sahaayamCloseModalBackdrop" && box !== document.body && box !== document.documentElement) {
                         box.style.setProperty("display", "none", "important");
+                        box.style.setProperty("visibility", "hidden", "important");
                       }
                     }
                   });
@@ -1323,7 +1324,7 @@ jobs:
                 var meta = getFieldMeta(el);
                 return Boolean(
                   el.required ||
-                  /full\s*name|\bname\b|phone|mobile|mob|contact|whatsapp|tel|area|location|district|place|city|taluk|panchayat|category|service|work\s*type|trade|experience|exp|labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)
+                  /full\s*name|\bname\b|phone|mobile|mob|contact|whatsapp|tel|area|location|district|place|city|taluk|panchayat|category|service|work\s*type|trade|experience|\bexp\b|labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)
                 );
               }
 
@@ -1336,9 +1337,30 @@ jobs:
                     if (el.querySelector && el.querySelector("input, select, textarea")) return;
                     if (el.querySelector && el.querySelector(".sg-req-star")) return;
                     var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!raw || raw.length > 55) return;
+                    if (!raw || raw.length > 80) return;
+
+                    if (/labour\s*charge|labor\s*charge/i.test(raw)) {
+                      var cleanedCharge = raw.replace(/\s*\(?\s*optional\s*\)?\s*\*?/ig, "").trim();
+                      el.textContent = cleanedCharge;
+                      var starC = document.createElement("span");
+                      starC.className = "sg-req-star";
+                      starC.textContent = "*";
+                      el.appendChild(starC);
+                      return;
+                    }
+
+                    if (/experience/i.test(raw) && !/years\s*of\s*experience/i.test(raw)) {
+                      var cleanedExp = raw.replace(/\s*\(?\s*optional\s*\)?\s*\*?/ig, "").trim();
+                      el.textContent = cleanedExp;
+                      var starE = document.createElement("span");
+                      starE.className = "sg-req-star";
+                      starE.textContent = "*";
+                      el.appendChild(starE);
+                      return;
+                    }
+
                     if (/\*/.test(raw)) return;
-                    if (/^(full\s*name|name|mobile\s*number|phone\s*number|mobile|phone|area|service\s*area|location|category|service|experience|years\s*of\s*experience|labour\s*charge|labor\s*charge|charge|amount)$/i.test(raw)) {
+                    if (/^(full\s*name|name|mobile\s*number|phone\s*number|mobile|phone|area|service\s*area|service\s*area\s*\/\s*district\s*or\s*town|location|category|work\s*category|service|years\s*of\s*experience|charge|amount)$/i.test(raw)) {
                       var star = document.createElement("span");
                       star.className = "sg-req-star";
                       star.textContent = "*";
@@ -1417,7 +1439,7 @@ jobs:
                 return document.body;
               }
 
-              function validateAndHighlightScope(scopeEl, blockIfInvalid) {
+              function validateAndHighlightScope(scopeEl) {
                 if (!scopeEl) return false;
                 var hasInvalid = false;
 
@@ -1506,11 +1528,13 @@ jobs:
                   var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
                   if (/\b(register|generate\s*id|id\s*card|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
                     var scope = findRegisterScope(btn);
-                    var invalid = validateAndHighlightScope(scope, true);
+                    var invalid = validateAndHighlightScope(scope);
                     if (invalid) {
                       e.preventDefault();
                       e.stopImmediatePropagation();
                       hideWorkerRegistrationErrorPopups();
+                      setTimeout(hideWorkerRegistrationErrorPopups, 30);
+                      setTimeout(hideWorkerRegistrationErrorPopups, 120);
                     }
                   }
                 }, true);
@@ -1521,24 +1545,13 @@ jobs:
                 var cur = hdr.nextElementSibling;
                 while (cur) {
                   var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
-                  if (/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(t) && cur.children.length <= 2 && t.length < 45) {
+                  if (/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(t) && cur.children.length <= 3 && t.length < 55) {
                     break;
                   }
                   if (cur.children.length > 0 || t.length > 0) {
                     return cur;
                   }
                   cur = cur.nextElementSibling;
-                }
-                if (hdr.parentElement) {
-                  var pKids = Array.prototype.slice.call(hdr.parentElement.children || []);
-                  var idx = pKids.indexOf(hdr);
-                  if (idx !== -1 && idx + 1 < pKids.length) {
-                    var cand = pKids[idx + 1];
-                    var cTxt = (cand.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(cTxt)) {
-                      return cand;
-                    }
-                  }
                 }
                 return null;
               }
@@ -1627,6 +1640,7 @@ jobs:
                 shortenWorkerAuthLabel();
                 applyImportantStarMarkings();
                 bindWorkerRegistrationPhoneValidation();
+                hideWorkerRegistrationErrorPopups();
                 syncWorkerHistorySections();
                 rearrangeDashboardForBusyLife();
                 updateCleanerAndWelderIcons();
@@ -1646,7 +1660,10 @@ jobs:
               window.addEventListener("load", function() {
                 bindExitModal();
                 window.sgReapplyFixes();
-                setInterval(syncWorkerHistorySections, 350);
+                setInterval(function() {
+                  syncWorkerHistorySections();
+                  applyImportantStarMarkings();
+                }, 350);
                 setTimeout(window.sgReapplyFixes, 350);
                 setTimeout(window.sgReapplyFixes, 900);
 
@@ -1659,6 +1676,7 @@ jobs:
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
                     applyImportantStarMarkings();
+                    hideWorkerRegistrationErrorPopups();
                     syncWorkerHistorySections();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
