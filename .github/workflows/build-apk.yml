@@ -1,12 +1,10 @@
 app:
   name: SahaayamGo
-  title: "SahaayamGo - ‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’"
   tagline_ml: "ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo"
   tagline_en: "Trusted Local Workers, Just a Tap Away"
   badge: "KERALA'S NO.1 FREE SERVICE NETWORK APP"
   version: "1.0.1"
   author: "STEEVIN"
-  language: "en"
   language_support:
     - en
     - ml
@@ -17,38 +15,16 @@ ui:
     primary: "#064e3b"
     primary_mid: "#047857"
     accent: "#10b981"
-    accent_soft: "#ecfdf5"
     gold: "#f59e0b"
-    gold_soft: "#fef3c7"
     danger: "#dc2626"
-    danger_soft: "#fef2f2"
     info: "#1d4ed8"
-    info_soft: "#eff6ff"
     whatsapp: "#16a34a"
     background: "#eef2f6"
-    surface: "#f8fafc"
     card: "#ffffff"
-    text_main: "#0f172a"
-    text_sub: "#475569"
-    text_ml: "#64748b"
-    border: "#e2e8f0"
   splash:
     duration_ms: 6000
-    tick_ms: 150
-    fade_transition_ms: 450
     logo_path: "./logo.png?v=2"
-    show_welcome_popup_after: true
-    zoom_in:
-      enabled: true
-      start_scale: 0.72
-      end_scale: 1.0
-      duration_ms: 850
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)"
   navigation:
-    spaces:
-      - customer
-      - list
-      - register
     bottom_tabs:
       - id: customer
         label: "Find Worker"
@@ -69,21 +45,6 @@ storage:
     requests: "sahaayamgo_requests_kerala_v1_0_1_worker_v1"
     active_worker: "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
   admin_secret_code: "SGADMIN"
-  demo_workers_count: 500
-  worker_card_prefix: "SG-"
-
-tracking:
-  pull_down_close_threshold_px: 90
-  live_movement_interval_ms: 1200
-  default_speed_kmh: 28
-  request_statuses:
-    - PENDING
-    - ACCEPTED
-    - COMPLETED
-    - DISMISSED
-  old_history_statuses:
-    - COMPLETED
-    - DISMISSED
 
 categories:
   - id: "Electrician"
@@ -162,16 +123,10 @@ locations:
       coords: [11.8745, 75.3704]
     - name: "Kasaragod"
       coords: [12.4996, 74.9869]
-  default_coords: [10.7867, 76.6548]
-  locations_count: 105
 
-integrations:
+external_dependencies:
   leaflet_css: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   leaflet_js: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  leaflet_fallback_js: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-  osm_tiles: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
   reverse_geocoding:
     - "https://nominatim.openstreetmap.org/reverse"
     - "https://api.bigdatacloud.net/data/reverse-geocode-client"
-  google_maps_directions_base: "https://www.google.com/maps/dir/?api=1"
-  whatsapp_base: "https://wa.me/"
