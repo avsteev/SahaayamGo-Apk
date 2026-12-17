@@ -47,160 +47,115 @@
       color: var(--text-main);
     }
 
-    /* Splash Screen: Matches video_1.mp4 pop-up & reveal flow */
+    /* Splash Screen */
     #splash {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, #06784f 0%, #055d3e 52%, #03452d 100%);
+      background: radial-gradient(circle at 80% 15%, #10b981 0%, #064e3b 48%, #022c22 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 28px 28px 36px;
       text-align: center;
       z-index: 9999;
-      overflow: hidden;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-
     #splash.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-
-    @keyframes splashLogoPopupZoom {
-      0% {
-        transform: scale(0.32);
-        opacity: 0.15;
-      }
-      60% {
-        transform: scale(1.1);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    @keyframes splashContentReveal {
-      0% {
-        transform: translateY(14px);
-        opacity: 0;
-      }
-      100% {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-
     .splash-ring {
-      width: 116px;
-      height: 116px;
-      border-radius: 28px;
+      width: 122px;
+      height: 122px;
+      border-radius: 32px;
       background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(167, 243, 208, 0.5);
-      box-shadow: 0 16px 36px rgba(2, 44, 34, 0.36);
+      border: 1.5px solid rgba(167, 243, 208, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(16, 185, 129, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
-      transform: scale(0.32);
-      opacity: 0.15;
-      will-change: transform, opacity;
-      animation: splashLogoPopupZoom 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) 0.05s 1 forwards;
     }
-
+        @keyframes splashLogoZoomIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     .splash-logo-inner {
+      animation: splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       width: 102px;
       height: 102px;
-      border-radius: 22px;
+      border-radius: 24px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 3px;
-      box-shadow: 0 8px 20px rgba(2, 44, 34, 0.25);
+      box-shadow: 0 8px 20px rgba(2, 44, 34, 0.3);
       overflow: hidden;
     }
-
     .splash-logo-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 19px;
-      display: block;
+      border-radius: 21px;
     }
-
-    .splash-reveal-group {
-      opacity: 0;
-      transform: translateY(14px);
-      will-change: transform, opacity;
-      animation: splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
     .brand-stylish-en {
-      margin: 2px 0 6px;
+      margin: 18px 0 6px;
       font-size: 32px;
       font-weight: 900;
-      letter-spacing: 0.2px;
-      color: #ffffff;
-      line-height: 1.15;
+      letter-spacing: -0.6px;
+      background: linear-gradient(95deg, #ffffff 0%, #a7f3d0 50%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.28));
     }
-
     .brand-stylish-ml {
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: #fde68a;
-      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+      margin-bottom: 8px;
       line-height: 1.4;
+      white-space: nowrap;
     }
-
     .brand-stylish-sub {
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.65px;
-      color: #ecfdf5;
-      background: rgba(255, 255, 255, 0.14);
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(2, 44, 34, 0.45);
       border: 1px solid rgba(110, 231, 183, 0.35);
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-
     .splash-progress-wrap {
-      width: 240px;
-      max-width: 82vw;
-      margin-top: 8px;
+      width: 210px;
+      margin-top: 16px;
     }
-
     .splash-progress-track {
       width: 100%;
       height: 5px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       overflow: hidden;
     }
-
     .splash-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      background: linear-gradient(90deg, #fde68a, #f59e0b);
       transition: width 0.2s linear;
     }
-
     .splash-countdown-txt {
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 6px;
+      font-size: 11px;
       font-weight: 700;
-      color: #d1fae5;
+      color: #a7f3d0;
     }
-
     .splash-bottom-credit {
       position: absolute;
       bottom: 24px;
@@ -208,17 +163,13 @@
       right: 0;
       text-align: center;
       line-height: 1.45;
-      opacity: 0;
-      animation: splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s 1 forwards;
     }
-
     .splash-ver-heart {
       font-size: 12px;
       font-weight: 800;
       color: #ecfdf5;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
     }
-
     .splash-by-line {
       font-size: 11.5px;
       font-weight: 700;
@@ -608,44 +559,22 @@
       z-index: 500;
     }
     .popup-alert-box {
-      width: 92%;
-      max-width: 320px;
+      width: 100%;
+      max-width: 400px;
       background: #ffffff;
-      border: 2px solid var(--primary-mid);
-      border-radius: 18px;
-      padding: 14px 13px;
-      box-shadow: 0 18px 36px rgba(4, 120, 87, 0.24);
+      border: 2.5px solid var(--primary-mid);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 24px 50px rgba(4, 120, 87, 0.28);
       animation: alertPulse 1.1s infinite ease-in-out;
     }
     .popup-alert-box.accepted-alert {
       border-color: var(--info);
-      box-shadow: 0 18px 36px rgba(29, 78, 216, 0.24);
+      box-shadow: 0 24px 50px rgba(29, 78, 216, 0.28);
     }
     @keyframes alertPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.015); }
-    }
-    .popup-alert-box .alert-top-badge {
-      font-size: 9.5px;
-      padding: 3px 8px;
-      margin-bottom: 7px;
-    }
-    .popup-alert-box .alert-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--text-main);
-      margin: 0 0 4px;
-    }
-    .popup-alert-box .alert-desc {
-      font-size: 11.5px;
-      color: var(--text-sub);
-      line-height: 1.38;
-      margin-bottom: 11px;
-    }
-    .popup-alert-box .btn {
-      padding: 7px 6px;
-      font-size: 10.5px;
-      border-radius: 9px;
     }
     .alert-top-badge {
       display: inline-block;
@@ -1956,16 +1885,14 @@
         <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
       </div>
     </div>
-    <div class="splash-reveal-group">
-      <div class="brand-stylish-en">SahaayamGo</div>
-      <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
-      <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
-      <div class="splash-progress-wrap">
-        <div class="splash-progress-track">
-          <div id="splashProgressFill" class="splash-progress-fill"></div>
-        </div>
-        <div id="splashCountdownTxt" class="splash-countdown-txt">5s</div>
+    <div class="brand-stylish-en">SahaayamGo</div>
+    <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
+    <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
+    <div class="splash-progress-wrap">
+      <div class="splash-progress-track">
+        <div id="splashProgressFill" class="splash-progress-fill"></div>
       </div>
+      <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
     </div>
 
     <div class="splash-bottom-credit">
@@ -2397,7 +2324,7 @@
     </button>
     <button class="nav-btn" id="navReg" onclick="switchMainSpace('register')">
       <span class="nav-icon">🛠️</span>
-      <span class="nav-en" id="navRegEn">Worker Auth</span>
+      <span class="nav-en" id="navRegEn">Register Worker</span>
     </button>
   </div>
 
@@ -3003,7 +2930,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\'");
+            const esc = item.value.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectListAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3076,7 +3003,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
-            const esc = c.id.replace(/'/g, "\'");
+            const esc = c.id.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
@@ -3115,7 +3042,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = item.value && cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\'");
+            const esc = item.value.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3166,7 +3093,7 @@
 
       listEl.innerHTML = filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
-        const escapedVal = item.value.replace(/'/g, "\'");
+        const escapedVal = item.value.replace(/'/g, "\\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
             <span>${item.label}</span>
@@ -3314,7 +3241,7 @@
     }
 
     function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
     function matchKnownArea(text) {
@@ -3329,12 +3256,12 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/ pala /.test(raw) && !/ palakkad /.test(raw)) return area;
+          if (/pala/.test(raw) && !/palakkad/.test(raw)) return area;
           continue;
         }
         const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
-        const reArea = new RegExp("\b" + escapeRegex(lowArea) + "\b", "i");
-        const reClean = clean.length >= 4 ? new RegExp("\b" + escapeRegex(clean) + "\b", "i") : null;
+        const reArea = new RegExp("\\b" + escapeRegex(lowArea) + "\\b", "i");
+        const reClean = clean.length >= 4 ? new RegExp("\\b" + escapeRegex(clean) + "\\b", "i") : null;
         if (reArea.test(raw) || (reClean && reClean.test(raw))) {
           return area;
         }
@@ -3467,26 +3394,12 @@
 
     window.addEventListener("load", () => {
       resetWorkerFormAndSelfie();
-      const ringEl = document.querySelector("#splash .splash-ring");
-      const revealGroupEl = document.querySelector("#splash .splash-reveal-group");
-      const bottomCreditEl = document.querySelector("#splash .splash-bottom-credit");
-
-      if (ringEl) {
-        ringEl.style.animation = "none";
-        void ringEl.offsetWidth;
-        ringEl.style.animation = "splashLogoPopupZoom 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) 0.05s 1 forwards";
+      const logoInnerEl = document.querySelector("#splash .splash-logo-inner");
+      if (logoInnerEl) {
+        logoInnerEl.style.animation = "none";
+        void logoInnerEl.offsetWidth;
+        logoInnerEl.style.animation = "splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards";
       }
-      if (revealGroupEl) {
-        revealGroupEl.style.animation = "none";
-        void revealGroupEl.offsetWidth;
-        revealGroupEl.style.animation = "splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards";
-      }
-      if (bottomCreditEl) {
-        bottomCreditEl.style.animation = "none";
-        void bottomCreditEl.offsetWidth;
-        bottomCreditEl.style.animation = "splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s 1 forwards";
-      }
-
       const startTs = Date.now();
       const fillEl = document.getElementById("splashProgressFill");
       const countEl = document.getElementById("splashCountdownTxt");
@@ -3494,7 +3407,7 @@
       const splashTick = setInterval(() => {
         const elapsed = Date.now() - startTs;
         const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
-        const remSec = Math.max(1, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
+        const remSec = Math.max(0, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
         if (fillEl) fillEl.style.width = pct + "%";
         if (countEl) countEl.textContent = remSec + "s";
       }, 150);
@@ -3502,7 +3415,7 @@
       setTimeout(() => {
         clearInterval(splashTick);
         if (fillEl) fillEl.style.width = "100%";
-        if (countEl) countEl.textContent = "1s";
+        if (countEl) countEl.textContent = "0s";
         const sp = document.getElementById("splash");
         if (sp) sp.classList.add("hide");
         const infoPopup = document.getElementById("appInfoPopup");
@@ -4331,7 +4244,7 @@
       `).join("");
 
       const activeW = workers.find(w => w.id === activeWorkerId);
-      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Worker Auth";
+      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Register Worker";
     }
 
     window.switchMainSpace = function(space) {
@@ -4740,7 +4653,7 @@
         `;
       }
 
-      const safeCust = String(r.custName || "").replace(/'/g, "\'");
+      const safeCust = String(r.custName || "").replace(/'/g, "\\'");
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
