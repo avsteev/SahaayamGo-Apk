@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 52
+              versionCode 55
               versionName "1.0.1"
             }
             signingConfigs {
@@ -230,11 +230,14 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.content.ClipData;
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.content.pm.ResolveInfo;
+          import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -245,6 +248,9 @@ jobs:
           import android.os.Vibrator;
           import android.os.VibratorManager;
           import android.provider.MediaStore;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
           import android.webkit.GeolocationPermissions;
           import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
@@ -253,6 +259,10 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import androidx.activity.OnBackPressedCallback;
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
@@ -273,6 +283,7 @@ jobs:
             private TrackerAwareSwipeRefreshLayout swipeRefreshLayout;
             private ValueCallback<Uri[]> filePathCallback;
             private File cameraPhotoFile;
+            private AlertDialog nativeExitDialog;
 
             private final Handler sirenHandler = new Handler(Looper.getMainLooper());
             private boolean isContinuousSirenRunning = false;
@@ -334,6 +345,141 @@ jobs:
                   sirenHandler.removeCallbacks(continuousVibrateRunnable);
                   cancelVibration();
                 });
+              }
+            }
+
+            private int dp(int value) {
+              return Math.round(TypedValue.applyDimension(
+                  TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()
+              ));
+            }
+
+            private void showNativeExitModal() {
+              runOnUiThread(() -> {
+                if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
+                  return;
+                }
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER_HORIZONTAL);
+                card.setPadding(dp(22), dp(24), dp(22), dp(20));
+                GradientDrawable cardBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.WHITE, Color.parseColor("#F0FDF4")}
+                );
+                cardBg.setCornerRadius(dp(24));
+                cardBg.setStroke(dp(1), Color.parseColor("#A7F3D0"));
+                card.setBackground(cardBg);
+
+                TextView badge = new TextView(this);
+                badge.setText("SAHAAYAMGO");
+                badge.setTextColor(Color.WHITE);
+                badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                badge.setTypeface(badge.getTypeface(), android.graphics.Typeface.BOLD);
+                badge.setPadding(dp(16), dp(6), dp(16), dp(6));
+                GradientDrawable badgeBg = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#064E3B"), Color.parseColor("#059669")}
+                );
+                badgeBg.setCornerRadius(dp(999));
+                badge.setBackground(badgeBg);
+                LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                badgeLp.bottomMargin = dp(12);
+                card.addView(badge, badgeLp);
+
+                TextView title = new TextView(this);
+                title.setText("Are you sure to exit?");
+                title.setTextColor(Color.parseColor("#064E3B"));
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+                title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+                title.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                titleLp.bottomMargin = dp(8);
+                card.addView(title, titleLp);
+
+                TextView sub = new TextView(this);
+                sub.setText("Closing the app will take you back to your home screen.");
+                sub.setTextColor(Color.parseColor("#374151"));
+                sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                sub.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                subLp.bottomMargin = dp(20);
+                card.addView(sub, subLp);
+
+                LinearLayout actions = new LinearLayout(this);
+                actions.setOrientation(LinearLayout.HORIZONTAL);
+                actions.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ));
+
+                Button stayBtn = new Button(this);
+                stayBtn.setText("No");
+                stayBtn.setAllCaps(false);
+                stayBtn.setTextColor(Color.parseColor("#064E3B"));
+                stayBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                stayBtn.setTypeface(stayBtn.getTypeface(), android.graphics.Typeface.BOLD);
+                GradientDrawable stayBg = new GradientDrawable();
+                stayBg.setColor(Color.parseColor("#D1FAE5"));
+                stayBg.setCornerRadius(dp(14));
+                stayBtn.setBackground(stayBg);
+                LinearLayout.LayoutParams stayLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+                stayLp.rightMargin = dp(5);
+                stayBtn.setOnClickListener(v -> {
+                  if (nativeExitDialog != null) nativeExitDialog.dismiss();
+                });
+
+                Button exitBtn = new Button(this);
+                exitBtn.setText("Yes, Close");
+                exitBtn.setAllCaps(false);
+                exitBtn.setTextColor(Color.WHITE);
+                exitBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                exitBtn.setTypeface(exitBtn.getTypeface(), android.graphics.Typeface.BOLD);
+                GradientDrawable exitBg = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#059669"), Color.parseColor("#047857")}
+                );
+                exitBg.setCornerRadius(dp(14));
+                exitBtn.setBackground(exitBg);
+                LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+                exitLp.leftMargin = dp(5);
+                exitBtn.setOnClickListener(v -> {
+                  if (nativeExitDialog != null) nativeExitDialog.dismiss();
+                  finishAffinity();
+                });
+
+                actions.addView(stayBtn, stayLp);
+                actions.addView(exitBtn, exitLp);
+                card.addView(actions);
+
+                nativeExitDialog = new AlertDialog.Builder(this)
+                    .setView(card)
+                    .setCancelable(true)
+                    .create();
+                if (nativeExitDialog.getWindow() != null) {
+                  nativeExitDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+                nativeExitDialog.show();
+              });
+            }
+
+            private void handleBackNavigation() {
+              if (webView != null) {
+                webView.evaluateJavascript(
+                    "(function(){ if (typeof window.openSahaayamCloseModal === 'function') { window.openSahaayamCloseModal(); return 'handled'; } return 'missing'; })();",
+                    result -> {
+                      if (result == null || !result.contains("handled")) {
+                        showNativeExitModal();
+                      }
+                    }
+                );
+              } else {
+                showNativeExitModal();
               }
             }
 
@@ -404,23 +550,15 @@ jobs:
 
             @Override
             public void onBackPressed() {
-              if (webView != null) {
-                webView.evaluateJavascript(
-                    "(function(){ if (typeof window.openSahaayamCloseModal === 'function') { window.openSahaayamCloseModal(); return true; } return false; })();",
-                    result -> {
-                      if (!"true".equals(result)) {
-                        MainActivity.super.onBackPressed();
-                      }
-                    }
-                );
-              } else {
-                super.onBackPressed();
-              }
+              handleBackNavigation();
             }
 
             @Override
             protected void onDestroy() {
               super.onDestroy();
+              if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
+                nativeExitDialog.dismiss();
+              }
               isContinuousSirenRunning = false;
               sirenHandler.removeCallbacks(continuousVibrateRunnable);
               cancelVibration();
@@ -432,6 +570,13 @@ jobs:
               super.onCreate(savedInstanceState);
               setTitle("SahaayamGo");
               setContentView(R.layout.activity_main);
+
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  handleBackNavigation();
+                }
+              });
 
               swipeRefreshLayout = findViewById(R.id.swipe_refresh);
               webView = findViewById(R.id.webview);
@@ -493,10 +638,6 @@ jobs:
                 public void onPageFinished(WebView view, String url) {
                   super.onPageFinished(view, url);
                   String shim = "(function() {" +
-                      "  try {" +
-                      "    var sp = document.getElementById('sahaayamSplash');" +
-                      "    if (sp) { sp.classList.add('splash-hide'); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 250); }" +
-                      "  } catch(e) {}" +
                       "  if (window.AndroidVibrator && navigator) {" +
                       "    navigator.vibrate = function(pat) {" +
                       "      if (Array.isArray(pat)) { window.AndroidVibrator.sirenVibrate(); }" +
@@ -654,27 +795,27 @@ jobs:
               align-items: center;
               justify-content: center;
               background: linear-gradient(160deg, #064e3b 0%, #059669 55%, #10b981 100%);
-              transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+              transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
             }
             #sahaayamSplash.splash-hide {
               opacity: 0;
-              transform: scale(1.05);
+              transform: scale(1.06);
               visibility: hidden;
               pointer-events: none;
             }
             .sahaayam-logo-zoom {
-              width: 124px;
-              height: 124px;
-              border-radius: 30px;
+              width: 132px;
+              height: 132px;
+              border-radius: 32px;
               object-fit: cover;
               background: #ffffff;
               padding: 6px;
-              box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-              animation: sahaayamLogoPop 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+              box-shadow: 0 22px 48px rgba(0, 0, 0, 0.30);
+              animation: sahaayamLogoPop 0.9s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
             }
             @keyframes sahaayamLogoPop {
-              0% { opacity: 0; transform: scale(0.38); }
-              70% { opacity: 1; transform: scale(1.1); }
+              0% { opacity: 0; transform: scale(0.35); }
+              65% { opacity: 1; transform: scale(1.12); }
               100% { opacity: 1; transform: scale(1); }
             }
             #customerTrackSheet,
@@ -682,9 +823,6 @@ jobs:
             #customerTrackModal .pull-handle,
             #customerTrackModal .drag-handle {
               touch-action: none;
-            }
-            .sg-acc-panel.sg-collapsed {
-              display: none !important;
             }
             #sahaayamCloseModalBackdrop {
               position: fixed;
@@ -796,16 +934,10 @@ jobs:
                     try {
                       if (el && el.parentNode) el.parentNode.removeChild(el);
                     } catch (e) {}
-                  }, 350);
+                  }, 420);
                 } catch (e) {}
               }
-              document.addEventListener("DOMContentLoaded", function() {
-                setTimeout(hideSahaayamSplash, 1100);
-              });
-              window.addEventListener("load", function() {
-                setTimeout(hideSahaayamSplash, 1100);
-              });
-              setTimeout(hideSahaayamSplash, 1650);
+              setTimeout(hideSahaayamSplash, 1300);
 
               function safeRun(fn) {
                 try { fn(); } catch (e) {}
@@ -813,14 +945,21 @@ jobs:
 
               window.openSahaayamCloseModal = function() {
                 safeRun(function() {
+                  bindExitModal();
                   var b = document.getElementById("sahaayamCloseModalBackdrop");
-                  if (b) b.classList.add("sg-show");
+                  if (b) {
+                    b.style.display = "flex";
+                    b.classList.add("sg-show");
+                  }
                 });
               };
               window.closeSahaayamCloseModal = function() {
                 safeRun(function() {
                   var b = document.getElementById("sahaayamCloseModalBackdrop");
-                  if (b) b.classList.remove("sg-show");
+                  if (b) {
+                    b.style.display = "none";
+                    b.classList.remove("sg-show");
+                  }
                 });
               };
               function bindExitModal() {
@@ -854,16 +993,15 @@ jobs:
               function updateWelcomePopupBullets() {
                 safeRun(function() {
                   if (!document.body) return;
-                  var gpsLine = "Live GPS Tracking: ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
-                  var jobsLine = "Live & Past Jobs: നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
-                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-                  var node;
-                  while ((node = walker.nextNode())) {
-                    var v = node.nodeValue || "";
-                    if (/live\s*gps\s*movement\s*:/i.test(v)) {
-                      node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsLine);
-                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(v)) {
-                      node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, jobsLine);
+                  var items = Array.prototype.slice.call(document.querySelectorAll("li, p, div, span"));
+                  for (var i = 0; i < items.length; i++) {
+                    var el = items[i];
+                    if (el.children.length > 1) continue;
+                    var t = (el.textContent || "").trim();
+                    if (/live\s*gps\s*movement\s*:/i.test(t) && t.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
+                      el.innerHTML = "• <strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(t) && t.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
+                      el.innerHTML = "• <strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
                     }
                   }
                 });
@@ -922,10 +1060,8 @@ jobs:
                     if (el.children.length > 1) return;
                     var raw = (el.textContent || "").trim();
                     if (!raw || raw.length > 55) return;
-                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login|worker\s*auth)$/i.test(raw)) {
-                      if (raw !== "Worker Auth") {
-                        el.textContent = "Worker Auth";
-                      }
+                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                      el.textContent = "Worker Auth";
                     }
                   });
                 });
@@ -1039,20 +1175,20 @@ jobs:
                     }
                   });
 
-                  var targetHeader = liveHeader || oldHeader;
-                  if (targetHeader && targetHeader.dataset.sgToggleReady !== "1") {
-                    targetHeader.dataset.sgToggleReady = "1";
-                    targetHeader.style.cursor = "pointer";
-                    targetHeader.addEventListener("click", function(ev) {
+                  function toggleBlock(hdr) {
+                    if (!hdr || hdr.dataset.sgToggleReady === "1") return;
+                    hdr.dataset.sgToggleReady = "1";
+                    hdr.style.cursor = "pointer";
+                    hdr.addEventListener("click", function(ev) {
                       ev.preventDefault();
                       ev.stopPropagation();
-                      var body = targetHeader.nextElementSibling;
+                      var body = hdr.nextElementSibling;
                       if (!body) return;
                       var isHidden = body.style.display === "none";
                       body.style.display = isHidden ? "" : "none";
-                      var walker = document.createTreeWalker(targetHeader, NodeFilter.SHOW_TEXT, null, false);
+                      var w = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
                       var n;
-                      while ((n = walker.nextNode())) {
+                      while ((n = w.nextNode())) {
                         var v = n.nodeValue || "";
                         if (/▼\s*OPEN|▲\s*CLOSE|▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
                           n.nodeValue = v.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, isHidden ? "▲ CLOSE" : "▼ OPEN");
@@ -1062,31 +1198,34 @@ jobs:
                     }, true);
                   }
 
-                  function setTabHeaderTitle(mode) {
-                    if (!targetHeader) return;
-                    var walker = document.createTreeWalker(targetHeader, NodeFilter.SHOW_TEXT, null, false);
-                    var n;
-                    while ((n = walker.nextNode())) {
-                      var v = n.nodeValue || "";
-                      if (mode === "live" && /old work histories/i.test(v)) {
-                        n.nodeValue = v.replace(/old work histories/gi, "LIVE ACTIVE REQUESTS");
-                      } else if (mode === "old" && /live active requests/i.test(v)) {
-                        n.nodeValue = v.replace(/live active requests/gi, "OLD WORK HISTORIES");
-                      }
-                    }
-                  }
+                  toggleBlock(liveHeader);
+                  toggleBlock(oldHeader);
 
                   if (liveTab && liveTab.dataset.sgLiveBound !== "1") {
                     liveTab.dataset.sgLiveBound = "1";
                     liveTab.addEventListener("click", function() {
-                      setTimeout(function() { setTabHeaderTitle("live"); }, 30);
+                      if (liveHeader) {
+                        liveHeader.style.display = "";
+                        if (liveHeader.nextElementSibling) liveHeader.nextElementSibling.style.display = "";
+                      }
+                      if (oldHeader) {
+                        oldHeader.style.display = "none";
+                        if (oldHeader.nextElementSibling) oldHeader.nextElementSibling.style.display = "none";
+                      }
                     }, true);
                   }
 
                   if (oldTab && oldTab.dataset.sgOldBound !== "1") {
                     oldTab.dataset.sgOldBound = "1";
                     oldTab.addEventListener("click", function() {
-                      setTimeout(function() { setTabHeaderTitle("old"); }, 30);
+                      if (oldHeader) {
+                        oldHeader.style.display = "";
+                        if (oldHeader.nextElementSibling) oldHeader.nextElementSibling.style.display = "";
+                      }
+                      if (liveHeader) {
+                        liveHeader.style.display = "none";
+                        if (liveHeader.nextElementSibling) liveHeader.nextElementSibling.style.display = "none";
+                      }
                     }, true);
                   }
                 });
