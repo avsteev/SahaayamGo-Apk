@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 36
+              versionCode 37
               versionName "1.0.1"
             }
             signingConfigs {
@@ -759,6 +759,13 @@ jobs:
               color: #ffffff;
               box-shadow: 0 10px 20px rgba(5, 150, 105, 0.32);
             }
+            .sg-phone-error-msg {
+              color: #dc2626 !important;
+              font-size: 12px !important;
+              font-weight: 700 !important;
+              margin-top: 6px !important;
+              display: block !important;
+            }
           </style>
           <div id="sahaayamSplash" aria-hidden="true">
             <img src="logo.png" alt="SahaayamGo Logo" class="sahaayam-logo-zoom" onerror="this.style.display='none'" />
@@ -815,6 +822,281 @@ jobs:
                   });
                 }
               });
+
+              (function refineWorkerAuthLabels() {
+                function updateLabels() {
+                  var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
+                  nodes.forEach(function(el) {
+                    if (el.children.length > 1) return;
+                    var raw = (el.textContent || "").trim();
+                    if (!raw || raw.length > 55) return;
+                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                      if (raw !== "Worker Auth") {
+                        el.textContent = "Worker Auth";
+                      }
+                    }
+                  });
+                }
+                window.addEventListener("load", function() {
+                  updateLabels();
+                  setTimeout(updateLabels, 500);
+                });
+              })();
+
+              (function enhanceWorkerSections() {
+                var activeMode = "live";
+                var openStateMap = { live: true, old: true };
+                var isSyncing = false;
+
+                function getHeaderBar(el) {
+                  if (!el) return null;
+                  var cur = el;
+                  for (var i = 0; i < 4 && cur; i++) {
+                    var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
+                      if (t.length < 100 && cur.children.length >= 1) return cur;
+                    }
+                    cur = cur.parentElement;
+                  }
+                  return el;
+                }
+
+                function getSectionBody(headerBar) {
+                  if (!headerBar) return null;
+                  var sib = headerBar.nextElementSibling;
+                  while (sib) {
+                    var txt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
+                      return null;
+                    }
+                    if (txt.length > 0) return sib;
+                    sib = sib.nextElementSibling;
+                  }
+                  return null;
+                }
+
+                function setHeaderTitleAndIndicator(headerBar, modeKey, isOpen) {
+                  if (!headerBar) return;
+                  var targetArrow = isOpen ? "▲ CLOSE" : "▼ OPEN";
+                  var walker = document.createTreeWalker(headerBar, NodeFilter.SHOW_TEXT, null, false);
+                  var node;
+                  var arrowReplaced = false;
+                  while ((node = walker.nextNode())) {
+                    var v = node.nodeValue || "";
+                    if (/live active requests/i.test(v) && modeKey === "old") {
+                      node.nodeValue = v.replace(/live active requests/i, "OLD WORK HISTORIES");
+                      v = node.nodeValue;
+                    } else if (/old work histories/i.test(v) && modeKey === "live") {
+                      node.nodeValue = v.replace(/old work histories/i, "LIVE ACTIVE REQUESTS");
+                      v = node.nodeValue;
+                    }
+                    if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
+                      node.nodeValue = v
+                        .replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, function() {
+                          if (!arrowReplaced) {
+                            arrowReplaced = true;
+                            return targetArrow;
+                          }
+                          return "";
+                        })
+                        .replace(/\s{2,}/g, " ")
+                        .trim();
+                    }
+                  }
+                }
+
+                function locateUI() {
+                  var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
+                  var liveTab = null;
+                  var oldTab = null;
+                  var activeBar = null;
+
+                  all.forEach(function(el) {
+                    var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!t || t.length > 120) return;
+
+                    if (/^live requests$/i.test(t) || t === "Live Requests") {
+                      if (!liveTab || el.children.length <= liveTab.children.length) liveTab = el;
+                    }
+                    if (/^old work histories$/i.test(t) || t === "Old Work Histories") {
+                      if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
+                    }
+                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
+                      var h = getHeaderBar(el);
+                      if (h && (!activeBar || (h.textContent || "").length <= (activeBar.textContent || "").length)) {
+                        activeBar = h;
+                      }
+                    }
+                  });
+
+                  return { liveTab: liveTab, oldTab: oldTab, activeBar: activeBar };
+                }
+
+                function attachHeaderClick(headerBar) {
+                  if (!headerBar || headerBar.dataset.sgHeaderBound === "1") return;
+                  headerBar.dataset.sgHeaderBound = "1";
+                  headerBar.style.cursor = "pointer";
+
+                  function handleToggle(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openStateMap[activeMode] = !openStateMap[activeMode];
+                    applyUI();
+                  }
+
+                  headerBar.addEventListener("click", handleToggle, true);
+                  Array.prototype.slice.call(headerBar.querySelectorAll("*")).forEach(function(child) {
+                    child.style.cursor = "pointer";
+                    child.addEventListener("click", handleToggle, true);
+                  });
+                }
+
+                function applyUI() {
+                  if (isSyncing) return;
+                  isSyncing = true;
+                  try {
+                    var ui = locateUI();
+
+                    if (ui.activeBar) {
+                      attachHeaderClick(ui.activeBar);
+                      var isOpen = !!openStateMap[activeMode];
+                      setHeaderTitleAndIndicator(ui.activeBar, activeMode, isOpen);
+
+                      var bodyCard = getSectionBody(ui.activeBar);
+                      if (bodyCard) {
+                        bodyCard.classList.toggle("sg-collapsed", !isOpen);
+                        bodyCard.style.setProperty("display", isOpen ? "" : "none", "important");
+                      }
+                    }
+
+                    if (ui.liveTab && ui.liveTab.dataset.sgTabBound !== "1") {
+                      ui.liveTab.dataset.sgTabBound = "1";
+                      ui.liveTab.addEventListener("click", function() {
+                        activeMode = "live";
+                        openStateMap.live = true;
+                        setTimeout(applyUI, 0);
+                        setTimeout(applyUI, 60);
+                      }, true);
+                    }
+
+                    if (ui.oldTab && ui.oldTab.dataset.sgTabBound !== "1") {
+                      ui.oldTab.dataset.sgTabBound = "1";
+                      ui.oldTab.addEventListener("click", function() {
+                        activeMode = "old";
+                        openStateMap.old = true;
+                        setTimeout(applyUI, 0);
+                        setTimeout(applyUI, 60);
+                      }, true);
+                    }
+                  } finally {
+                    isSyncing = false;
+                  }
+                }
+
+                window.addEventListener("load", function() {
+                  applyUI();
+                  setTimeout(applyUI, 350);
+                  var observer = new MutationObserver(function() {
+                    if (!isSyncing) {
+                      setTimeout(applyUI, 20);
+                    }
+                  });
+                  if (document.body) {
+                    observer.observe(document.body, { childList: true, subtree: true });
+                  }
+                });
+              })();
+
+              (function enforceTenDigitPhoneValidation() {
+                function isPhoneInput(el) {
+                  if (!el || el.tagName !== "INPUT") return false;
+                  var t = (el.type || "").toLowerCase();
+                  if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
+                  var meta = [
+                    el.id || "",
+                    el.name || "",
+                    el.placeholder || "",
+                    el.getAttribute("aria-label") || "",
+                    el.autocomplete || ""
+                  ].join(" ").toLowerCase();
+                  return /phone|mobile|mob|contact|whatsapp|tel/.test(meta);
+                }
+
+                function getDigits(val) {
+                  return String(val || "").replace(/\D/g, "");
+                }
+
+                function showError(inputEl) {
+                  if (!inputEl) return;
+                  inputEl.style.borderColor = "#dc2626";
+                  var errId = "sg-phone-err";
+                  var next = inputEl.nextElementSibling;
+                  var errEl = (next && next.classList && next.classList.contains(errId)) ? next : null;
+                  if (!errEl) {
+                    errEl = document.createElement("span");
+                    errEl.className = errId + " sg-phone-error-msg";
+                    errEl.textContent = "Mobile number incorrect (enter 10 digits)";
+                    inputEl.parentNode.insertBefore(errEl, inputEl.nextSibling);
+                  }
+                }
+
+                function clearError(inputEl) {
+                  if (!inputEl) return;
+                  inputEl.style.borderColor = "";
+                  var next = inputEl.nextElementSibling;
+                  if (next && next.classList && next.classList.contains("sg-phone-error-msg")) {
+                    next.remove();
+                  }
+                }
+
+                function validateScope(root) {
+                  var container = root || document;
+                  var inputs = Array.prototype.slice.call(container.querySelectorAll("input"));
+                  var phoneInputs = inputs.filter(isPhoneInput);
+                  var invalidFound = false;
+
+                  phoneInputs.forEach(function(inp) {
+                    var digits = getDigits(inp.value);
+                    if (digits.length !== 10) {
+                      invalidFound = true;
+                      showError(inp);
+                    } else {
+                      clearError(inp);
+                    }
+                  });
+
+                  return !invalidFound;
+                }
+
+                document.addEventListener("input", function(e) {
+                  if (isPhoneInput(e.target)) {
+                    var d = getDigits(e.target.value);
+                    if (d.length === 10) {
+                      clearError(e.target);
+                    }
+                  }
+                }, true);
+
+                document.addEventListener("submit", function(e) {
+                  if (!validateScope(e.target)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                  }
+                }, true);
+
+                document.addEventListener("click", function(e) {
+                  var btn = e.target.closest("button, input[type='submit'], a");
+                  if (!btn) return;
+                  var label = (btn.textContent || btn.value || "").toLowerCase();
+                  if (/register|submit|sign\s*up|create\s*account|save/.test(label)) {
+                    var form = btn.closest("form") || btn.closest("[role='dialog']") || document;
+                    if (!validateScope(form)) {
+                      e.preventDefault();
+                      e.stopImmediatePropagation();
+                    }
+                  }
+                }, true);
+              })();
 
               (function updateMobilePunctureAndTwoIcons() {
                 var svgMap = {
