@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 59
+              versionCode 60
               versionName "1.0.1"
             }
             signingConfigs {
@@ -1103,6 +1103,23 @@ jobs:
                 });
               }
 
+              function isBannerOrNonCategoryElement(el) {
+                if (!el) return true;
+                var txt = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                var cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+                var id = (el.id || "").toLowerCase();
+                if (/banner|hero|slider|carousel|promo|offer|welcome|header|footer|nav|track\s*my\s*work|worker\s*auth/.test(cls + " " + id)) {
+                  return true;
+                }
+                if (el.querySelector("img[src*='banner'], video, iframe, canvas, input, form, table")) {
+                  return true;
+                }
+                if (txt.length > 55) {
+                  return true;
+                }
+                return false;
+              }
+
               function rearrangeDashboardForBusyLife() {
                 safeRun(function() {
                   if (!document.body) return;
@@ -1134,26 +1151,29 @@ jobs:
                     return 999;
                   }
 
-                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, ul, section, main"));
+                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, ul"));
                   for (var i = 0; i < containers.length; i++) {
                     var cont = containers[i];
                     if (cont.dataset.sgBusySorted === "1") continue;
                     if (cont.id === "sahaayamSplash" || cont.id === "sahaayamCloseModalBackdrop" || (cont.closest && cont.closest("#sahaayamCloseModalBackdrop"))) continue;
-                    var directChildren = Array.prototype.slice.call(cont.children || []);
-                    if (directChildren.length < 4) continue;
+                    var contCls = (typeof cont.className === "string" ? cont.className : "").toLowerCase();
+                    if (/banner|hero|slider|carousel|header|footer|nav|modal|popup|wrapper|page|main|app/.test(contCls)) continue;
 
-                    var serviceLikeCount = 0;
+                    var directChildren = Array.prototype.slice.call(cont.children || []);
+                    if (directChildren.length < 4 || directChildren.length > 40) continue;
+
+                    var allChildrenAreCategories = directChildren.every(function(ch) {
+                      return !isBannerOrNonCategoryElement(ch);
+                    });
+                    if (!allChildrenAreCategories) continue;
+
                     var scored = directChildren.map(function(ch, idx) {
                       var cText = (ch.textContent || "").replace(/\s+/g, " ").trim();
-                      var p = getPriority(cText);
-                      if (p < 999 || (cText.length > 1 && cText.length < 48)) {
-                        serviceLikeCount++;
-                      }
-                      return { el: ch, prio: p, orig: idx };
+                      return { el: ch, prio: getPriority(cText), orig: idx };
                     });
 
                     var matchedCount = scored.filter(function(s) { return s.prio < 999; }).length;
-                    if (matchedCount >= 2 && serviceLikeCount >= 4) {
+                    if (matchedCount >= 2) {
                       scored.sort(function(a, b) {
                         if (a.prio !== b.prio) return a.prio - b.prio;
                         return a.orig - b.orig;
