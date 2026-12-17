@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 51
+              versionCode 52
               versionName "1.0.1"
             }
             signingConfigs {
@@ -670,11 +670,11 @@ jobs:
               background: #ffffff;
               padding: 6px;
               box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-              animation: sahaayamLogoPop 0.8s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+              animation: sahaayamLogoPop 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
             }
             @keyframes sahaayamLogoPop {
-              0% { opacity: 0; transform: scale(0.42); }
-              70% { opacity: 1; transform: scale(1.08); }
+              0% { opacity: 0; transform: scale(0.38); }
+              70% { opacity: 1; transform: scale(1.1); }
               100% { opacity: 1; transform: scale(1); }
             }
             #customerTrackSheet,
@@ -800,12 +800,12 @@ jobs:
                 } catch (e) {}
               }
               document.addEventListener("DOMContentLoaded", function() {
-                setTimeout(hideSahaayamSplash, 1050);
+                setTimeout(hideSahaayamSplash, 1100);
               });
               window.addEventListener("load", function() {
-                setTimeout(hideSahaayamSplash, 1050);
+                setTimeout(hideSahaayamSplash, 1100);
               });
-              setTimeout(hideSahaayamSplash, 1550);
+              setTimeout(hideSahaayamSplash, 1650);
 
               function safeRun(fn) {
                 try { fn(); } catch (e) {}
@@ -847,6 +847,24 @@ jobs:
                     backdrop.addEventListener("click", function(e) {
                       if (e.target === backdrop) window.closeSahaayamCloseModal();
                     });
+                  }
+                });
+              }
+
+              function updateWelcomePopupBullets() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var gpsLine = "Live GPS Tracking: ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                  var jobsLine = "Live & Past Jobs: നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
+                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                  var node;
+                  while ((node = walker.nextNode())) {
+                    var v = node.nodeValue || "";
+                    if (/live\s*gps\s*movement\s*:/i.test(v)) {
+                      node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsLine);
+                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(v)) {
+                      node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, jobsLine);
+                    }
                   }
                 });
               }
@@ -910,59 +928,6 @@ jobs:
                       }
                     }
                   });
-                });
-              }
-
-              function reorderCategoriesForBusyLife() {
-                safeRun(function() {
-                  if (!document.body) return;
-                  var priorityOrder = [
-                    "electrician",
-                    "plumber",
-                    "ac & fridge",
-                    "mobile puncture",
-                    "auto & taxi",
-                    "appliances",
-                    "water purifier",
-                    "cctv",
-                    "solar & inverter",
-                    "carpenter",
-                    "mason",
-                    "painter",
-                    "welder",
-                    "cleaning",
-                    "tile work"
-                  ];
-
-                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, section, grid, ul"));
-                  for (var i = 0; i < containers.length; i++) {
-                    var c = containers[i];
-                    if (c.dataset.sgCatSorted === "1") continue;
-                    var kids = Array.prototype.slice.call(c.children);
-                    if (kids.length < 8) continue;
-
-                    var matchedCount = 0;
-                    kids.forEach(function(k) {
-                      var t = (k.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-                      if (t && priorityOrder.indexOf(t) !== -1) matchedCount++;
-                    });
-
-                    if (matchedCount >= 6) {
-                      kids.sort(function(a, b) {
-                        var ta = (a.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-                        var tb = (b.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-                        var ia = priorityOrder.indexOf(ta);
-                        var ib = priorityOrder.indexOf(tb);
-                        if (ia === -1 && ib === -1) return 0;
-                        if (ia === -1) return 1;
-                        if (ib === -1) return -1;
-                        return ia - ib;
-                      });
-                      kids.forEach(function(k) { c.appendChild(k); });
-                      c.dataset.sgCatSorted = "1";
-                      break;
-                    }
-                  }
                 });
               }
 
@@ -1058,60 +1023,80 @@ jobs:
                   var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
                   var liveTab = null;
                   var oldTab = null;
-                  var panelHeader = null;
+                  var liveHeader = null;
+                  var oldHeader = null;
 
                   all.forEach(function(el) {
                     var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
                     if (!txt || txt.length > 100) return;
                     if (/^live requests$/i.test(txt)) liveTab = el;
                     if (/^old work histories$/i.test(txt)) oldTab = el;
-                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
-                      if (!panelHeader && el.children.length >= 1) panelHeader = el;
+                    if (/live active requests\s*\(/i.test(txt) && !liveHeader && el.children.length >= 1) {
+                      liveHeader = el;
+                    }
+                    if (/old work histories\s*\(/i.test(txt) && !oldHeader && el.children.length >= 1) {
+                      oldHeader = el;
                     }
                   });
 
-                  if (panelHeader && panelHeader.dataset.sgToggleReady !== "1") {
-                    panelHeader.dataset.sgToggleReady = "1";
-                    panelHeader.style.cursor = "pointer";
-                    panelHeader.addEventListener("click", function() {
-                      var body = panelHeader.nextElementSibling;
+                  var targetHeader = liveHeader || oldHeader;
+                  if (targetHeader && targetHeader.dataset.sgToggleReady !== "1") {
+                    targetHeader.dataset.sgToggleReady = "1";
+                    targetHeader.style.cursor = "pointer";
+                    targetHeader.addEventListener("click", function(ev) {
+                      ev.preventDefault();
+                      ev.stopPropagation();
+                      var body = targetHeader.nextElementSibling;
                       if (!body) return;
                       var isHidden = body.style.display === "none";
                       body.style.display = isHidden ? "" : "none";
-                      panelHeader.innerHTML = panelHeader.innerHTML
-                        .replace(/▼\s*OPEN|▲\s*CLOSE/i, isHidden ? "▲ CLOSE" : "▼ OPEN");
+                      var walker = document.createTreeWalker(targetHeader, NodeFilter.SHOW_TEXT, null, false);
+                      var n;
+                      while ((n = walker.nextNode())) {
+                        var v = n.nodeValue || "";
+                        if (/▼\s*OPEN|▲\s*CLOSE|▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
+                          n.nodeValue = v.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, isHidden ? "▲ CLOSE" : "▼ OPEN");
+                          break;
+                        }
+                      }
                     }, true);
+                  }
+
+                  function setTabHeaderTitle(mode) {
+                    if (!targetHeader) return;
+                    var walker = document.createTreeWalker(targetHeader, NodeFilter.SHOW_TEXT, null, false);
+                    var n;
+                    while ((n = walker.nextNode())) {
+                      var v = n.nodeValue || "";
+                      if (mode === "live" && /old work histories/i.test(v)) {
+                        n.nodeValue = v.replace(/old work histories/gi, "LIVE ACTIVE REQUESTS");
+                      } else if (mode === "old" && /live active requests/i.test(v)) {
+                        n.nodeValue = v.replace(/live active requests/gi, "OLD WORK HISTORIES");
+                      }
+                    }
                   }
 
                   if (liveTab && liveTab.dataset.sgLiveBound !== "1") {
                     liveTab.dataset.sgLiveBound = "1";
                     liveTab.addEventListener("click", function() {
-                      setTimeout(function() {
-                        if (panelHeader) {
-                          panelHeader.innerHTML = panelHeader.innerHTML.replace(/OLD WORK HISTORIES/i, "LIVE ACTIVE REQUESTS");
-                        }
-                      }, 40);
+                      setTimeout(function() { setTabHeaderTitle("live"); }, 30);
                     }, true);
                   }
 
                   if (oldTab && oldTab.dataset.sgOldBound !== "1") {
                     oldTab.dataset.sgOldBound = "1";
                     oldTab.addEventListener("click", function() {
-                      setTimeout(function() {
-                        if (panelHeader) {
-                          panelHeader.innerHTML = panelHeader.innerHTML.replace(/LIVE ACTIVE REQUESTS/i, "OLD WORK HISTORIES");
-                        }
-                      }, 40);
+                      setTimeout(function() { setTabHeaderTitle("old"); }, 30);
                     }, true);
                   }
                 });
               }
 
               window.sgReapplyFixes = function() {
+                updateWelcomePopupBullets();
                 syncClimberEverywhere();
                 ensureTrackSubtext();
                 shortenWorkerAuthLabel();
-                reorderCategoriesForBusyLife();
                 bindWorkerRegistrationPhoneValidation();
                 fixWorkerToggleSection();
               };
@@ -1130,6 +1115,7 @@ jobs:
                 if (document.body && !document.body.dataset.sgObserverAttached) {
                   document.body.dataset.sgObserverAttached = "1";
                   var obs = new MutationObserver(function() {
+                    updateWelcomePopupBullets();
                     syncClimberEverywhere();
                     ensureTrackSubtext();
                   });
