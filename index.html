@@ -2712,19 +2712,18 @@
         typeof destPt[1] === "number" && !Number.isNaN(destPt[1]);
       const destParam = hasDestCoords
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
-        : encodeURIComponent(String(destAddressText || "Kerala, India").trim() || "Kerala, India");
+        : String(destAddressText || "Kerala, India").trim() || "Kerala, India";
 
       const hasOriginCoords = Array.isArray(originPt) && originPt.length === 2 &&
         typeof originPt[0] === "number" && !Number.isNaN(originPt[0]) &&
         typeof originPt[1] === "number" && !Number.isNaN(originPt[1]);
 
-      if (hasOriginCoords && hasDestCoords) {
-        return `https://maps.google.com/?saddr=${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}&daddr=${destParam}&directionsmode=driving`;
+      let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destParam)}&travelmode=driving`;
+      if (hasOriginCoords) {
+        const originParam = `${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}`;
+        url += `&origin=${encodeURIComponent(originParam)}`;
       }
-      if (hasDestCoords) {
-        return `https://maps.google.com/?daddr=${destParam}&directionsmode=driving`;
-      }
-      return `https://maps.google.com/maps?q=${destParam}`;
+      return url;
     }
 
     window.openGoogleMapsNavigation = function(e, reqId, mode) {
@@ -2750,28 +2749,18 @@
         }
       }
 
-      const fallbackUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
+      const navUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
 
-      // In Android WebView / wrapper, open intent:// or geo: / https:// cleanly so external Maps or browser opens without "Page not available"
       try {
         if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
-          window.AndroidBridge.openExternalUrl(fallbackUrl);
+          window.AndroidBridge.openExternalUrl(navUrl);
           return;
         }
       } catch (err) {}
 
-      const ua = navigator.userAgent || "";
-      const isAndroid = /Android/i.test(ua);
-      if (isAndroid && Array.isArray(destPt) && destPt.length === 2) {
-        const dStr = `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`;
-        const intentUrl = `intent://maps.google.com/maps?daddr=${encodeURIComponent(dStr)}&directionsmode=driving#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`;
-        window.location.href = intentUrl;
-        return;
-      }
-
-      const win = window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      const win = window.open(navUrl, "_blank", "noopener,noreferrer");
       if (!win) {
-        window.location.href = fallbackUrl;
+        window.location.href = navUrl;
       }
     };
 
@@ -3818,10 +3807,9 @@
         if (res.ok) {
           const data = await res.json();
           const addr = data.address || {};
-          // Build exact specific locality/area string (e.g. "Kadamkode, Palakkad" or exact local place)
           const specificParts = [
-            addr.neighbourhood, addr.suburb, addr.hamlet, addr.village,
-            addr.residential, addr.quarter, addr.town, addr.locality
+            addr.neighbourhood, addr.quarter, addr.suburb, addr.hamlet,
+            addr.village, addr.residential, addr.town, addr.locality, addr.road
           ].filter(v => v && !isCoordinateString(v));
 
           const uniqueSpecific = [];
@@ -3832,7 +3820,7 @@
           });
 
           const districtOrCity = [
-            addr.city, addr.county, addr.state_district
+            addr.city, addr.state_district, addr.county
           ].find(v => v && !isCoordinateString(v));
 
           if (uniqueSpecific.length > 0) {
@@ -3845,6 +3833,11 @@
 
           if (districtOrCity) {
             return String(districtOrCity).trim();
+          }
+
+          if (data.display_name) {
+            const firstSegs = String(data.display_name).split(",").map(s => s.trim()).filter(Boolean).slice(0, 2);
+            if (firstSegs.length > 0) return firstSegs.join(", ");
           }
 
           const displayHit = matchKnownArea(data.display_name || "");
@@ -3903,7 +3896,7 @@
         () => {
           if (gpsBtn) gpsBtn.textContent = "📡 GPS";
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
       );
     };
 
