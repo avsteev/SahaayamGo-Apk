@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 44
+              versionCode 46
               versionName "1.0.1"
             }
             signingConfigs {
@@ -796,16 +796,16 @@ jobs:
                     try {
                       if (el && el.parentNode) el.parentNode.removeChild(el);
                     } catch (e) {}
-                  }, 400);
+                  }, 350);
                 } catch (e) {}
               }
               document.addEventListener("DOMContentLoaded", function() {
-                setTimeout(hideSahaayamSplash, 1100);
+                setTimeout(hideSahaayamSplash, 1050);
               });
               window.addEventListener("load", function() {
-                setTimeout(hideSahaayamSplash, 1100);
+                setTimeout(hideSahaayamSplash, 1050);
               });
-              setTimeout(hideSahaayamSplash, 1600);
+              setTimeout(hideSahaayamSplash, 1550);
 
               function safeRun(fn) {
                 try { fn(); } catch (e) {}
@@ -823,26 +823,35 @@ jobs:
                   if (b) b.classList.remove("sg-show");
                 });
               };
-              window.addEventListener("load", function() {
+              function bindExitModalEvents() {
                 safeRun(function() {
                   var stayBtn = document.getElementById("sgStayBtn");
                   var exitBtn = document.getElementById("sgExitBtn");
                   var backdrop = document.getElementById("sahaayamCloseModalBackdrop");
-                  if (stayBtn) stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
-                  if (exitBtn) exitBtn.addEventListener("click", function() {
-                    if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
-                      window.AndroidApp.closeAppNow();
-                    } else {
-                      window.close();
-                    }
-                  });
-                  if (backdrop) {
+                  if (stayBtn && stayBtn.dataset.sgBound !== "1") {
+                    stayBtn.dataset.sgBound = "1";
+                    stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
+                  }
+                  if (exitBtn && exitBtn.dataset.sgBound !== "1") {
+                    exitBtn.dataset.sgBound = "1";
+                    exitBtn.addEventListener("click", function() {
+                      if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
+                        window.AndroidApp.closeAppNow();
+                      } else {
+                        window.close();
+                      }
+                    });
+                  }
+                  if (backdrop && backdrop.dataset.sgBound !== "1") {
+                    backdrop.dataset.sgBound = "1";
                     backdrop.addEventListener("click", function(e) {
                       if (e.target === backdrop) window.closeSahaayamCloseModal();
                     });
                   }
                 });
-              });
+              }
+              document.addEventListener("DOMContentLoaded", bindExitModalEvents);
+              window.addEventListener("load", bindExitModalEvents);
 
               safeRun(function enforceWelcomePopupExactCopy() {
                 var foodPattern = /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*|ഫുഡ്\s*ഡെലിവറി\s*|food\s*delivery\s*app\s*like\s*|food\s*delivery\s*/gi;
@@ -912,13 +921,13 @@ jobs:
                       if (card.dataset.sgPunctureDemoSynced === "1") return;
                       var txt = (card.textContent || "").replace(/\s+/g, " ").trim();
                       if (!txt || txt.length > 260) return;
-                      if (/climber/i.test(txt)) {
+                      if (/mobile puncture|climber/i.test(txt)) {
                         var sample = punctureWorkers[idx % punctureWorkers.length];
                         idx++;
                         Array.prototype.slice.call(card.querySelectorAll("h1, h2, h3, h4, p, span, strong, b")).forEach(function(le) {
                           if (le.children.length > 0) return;
                           var lt = (le.textContent || "").trim();
-                          if (/climber\s*(service|work|worker|pro|expert)/i.test(lt)) {
+                          if (/(mobile puncture|climber)\s*(service|work|worker|pro|expert)/i.test(lt)) {
                             le.textContent = sample.name;
                           }
                         });
