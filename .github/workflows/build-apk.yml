@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 37
+              versionCode 40
               versionName "1.0.1"
             }
             signingConfigs {
@@ -1007,9 +1007,39 @@ jobs:
                 });
               })();
 
-              (function enforceTenDigitPhoneValidation() {
-                function isPhoneInput(el) {
+              (function enforceTenDigitPhoneValidationInRegistrationOnly() {
+                function isInsideLoginBox(el) {
+                  if (!el) return false;
+                  var cur = el;
+                  for (var i = 0; i < 6 && cur; i++) {
+                    var txt = (cur.textContent || "").toLowerCase();
+                    var hasLoginBtn = !!cur.querySelector("button");
+                    if (/login using registered phone number or worker id/i.test(txt) && txt.length < 320 && hasLoginBtn) {
+                      return true;
+                    }
+                    cur = cur.parentElement;
+                  }
+                  return false;
+                }
+
+                function isInsideRegisterSection(el) {
+                  if (!el) return false;
+                  var cur = el;
+                  for (var i = 0; i < 10 && cur; i++) {
+                    var txt = (cur.textContent || "");
+                    if (/register as a worker/i.test(txt)) {
+                      return true;
+                    }
+                    cur = cur.parentElement;
+                  }
+                  return false;
+                }
+
+                function isRegistrationPhoneInput(el) {
                   if (!el || el.tagName !== "INPUT") return false;
+                  if (isInsideLoginBox(el)) return false;
+                  if (!isInsideRegisterSection(el)) return false;
+
                   var t = (el.type || "").toLowerCase();
                   if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
                   var meta = [
@@ -1052,7 +1082,7 @@ jobs:
                 function validateScope(root) {
                   var container = root || document;
                   var inputs = Array.prototype.slice.call(container.querySelectorAll("input"));
-                  var phoneInputs = inputs.filter(isPhoneInput);
+                  var phoneInputs = inputs.filter(isRegistrationPhoneInput);
                   var invalidFound = false;
 
                   phoneInputs.forEach(function(inp) {
@@ -1069,7 +1099,7 @@ jobs:
                 }
 
                 document.addEventListener("input", function(e) {
-                  if (isPhoneInput(e.target)) {
+                  if (isRegistrationPhoneInput(e.target)) {
                     var d = getDigits(e.target.value);
                     if (d.length === 10) {
                       clearError(e.target);
@@ -1078,6 +1108,7 @@ jobs:
                 }, true);
 
                 document.addEventListener("submit", function(e) {
+                  if (isInsideLoginBox(e.target)) return;
                   if (!validateScope(e.target)) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
@@ -1087,8 +1118,9 @@ jobs:
                 document.addEventListener("click", function(e) {
                   var btn = e.target.closest("button, input[type='submit'], a");
                   if (!btn) return;
+                  if (isInsideLoginBox(btn)) return;
                   var label = (btn.textContent || btn.value || "").toLowerCase();
-                  if (/register|submit|sign\s*up|create\s*account|save/.test(label)) {
+                  if (/register|sign\s*up|create\s*account/.test(label)) {
                     var form = btn.closest("form") || btn.closest("[role='dialog']") || document;
                     if (!validateScope(form)) {
                       e.preventDefault();
