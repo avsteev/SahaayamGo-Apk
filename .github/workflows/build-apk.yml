@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 61
+              versionCode 63
               versionName "1.0.1"
             }
             signingConfigs {
@@ -623,7 +623,7 @@ jobs:
                     "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
                     "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
                     "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
-                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 120); setTimeout(window.sgReapplyFixes, 450); setTimeout(window.sgReapplyFixes, 900); }" +
+                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 80); setTimeout(window.sgReapplyFixes, 300); setTimeout(window.sgReapplyFixes, 800); }" +
                     "})();";
                 webView.evaluateJavascript(js, null);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -1126,28 +1126,19 @@ jobs:
                 sgIsSortingDashboard = true;
                 safeRun(function() {
                   if (!document.body) return;
-                  var priorityOrder = [
-                    "plumber",
-                    "electrician",
-                    "mobile puncture",
-                    "cleaner",
-                    "welder",
-                    "ac",
-                    "fridge",
-                    "washing machine",
-                    "carpenter",
-                    "painter",
-                    "painting",
-                    "cleaning",
-                    "driver",
-                    "delivery",
-                    "pest control"
+                  var priorityMatchers = [
+                    /\belectrician\b/i,
+                    /\bplumber\b/i,
+                    /\bac\b.*\bfridge\b|\bfridge\b.*\bac\b|\bac\s*&\s*fridge\b|\bac\s*and\s*fridge\b|\b(ac|fridge)\b/i,
+                    /\bwater\s*purifier\b/i,
+                    /\bcctv\b/i,
+                    /\bauto\s*taxi\b|\bauto\b|\btaxi\b/i
                   ];
 
                   function getPriority(text) {
                     var low = (text || "").toLowerCase().replace(/\s+/g, " ").trim();
-                    for (var i = 0; i < priorityOrder.length; i++) {
-                      if (low.indexOf(priorityOrder[i]) !== -1) {
+                    for (var i = 0; i < priorityMatchers.length; i++) {
+                      if (priorityMatchers[i].test(low)) {
                         return i;
                       }
                     }
@@ -1159,7 +1150,7 @@ jobs:
                     var cont = containers[i];
                     if (cont.id === "sahaayamSplash" || cont.id === "sahaayamCloseModalBackdrop" || (cont.closest && cont.closest("#sahaayamCloseModalBackdrop"))) continue;
                     var contCls = (typeof cont.className === "string" ? cont.className : "").toLowerCase();
-                    if (/banner|hero|slider|carousel|header|footer|nav|modal|popup|wrapper|page|main|app/.test(contCls)) continue;
+                    if (/banner|hero|slider|carousel|header|footer|nav|modal|popup/.test(contCls)) continue;
 
                     var directChildren = Array.prototype.slice.call(cont.children || []);
                     if (directChildren.length < 4 || directChildren.length > 40) continue;
@@ -1195,7 +1186,7 @@ jobs:
                     }
                   }
                 });
-                setTimeout(function() { sgIsSortingDashboard = false; }, 60);
+                setTimeout(function() { sgIsSortingDashboard = false; }, 50);
               }
 
               function syncClimberEverywhere() {
@@ -1248,11 +1239,23 @@ jobs:
                   if (!document.body) return;
                   var els = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
                   els.forEach(function(el) {
-                    if (el.children.length > 1) return;
-                    var raw = (el.textContent || "").trim();
-                    if (!raw || raw.length > 55) return;
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.children.length > 2) return;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!raw || raw.length > 60) return;
                     if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
-                      el.textContent = "Worker Auth";
+                      if (el.children.length === 0) {
+                        el.textContent = "Worker Auth";
+                      } else {
+                        var leaf = Array.prototype.slice.call(el.querySelectorAll("span, div, p")).reverse().find(function(ch) {
+                          return ch.children.length === 0 && (ch.textContent || "").trim().length > 0;
+                        });
+                        if (leaf) {
+                          leaf.textContent = "Worker Auth";
+                        } else {
+                          el.textContent = "Worker Auth";
+                        }
+                      }
                     }
                   });
                 });
@@ -1434,9 +1437,9 @@ jobs:
               };
 
               window.addEventListener("sahaayamgo:refreshDashboard", function() {
-                setTimeout(window.sgReapplyFixes, 80);
-                setTimeout(window.sgReapplyFixes, 300);
-                setTimeout(window.sgReapplyFixes, 750);
+                setTimeout(window.sgReapplyFixes, 60);
+                setTimeout(window.sgReapplyFixes, 250);
+                setTimeout(window.sgReapplyFixes, 700);
               });
 
               document.addEventListener("DOMContentLoaded", function() {
@@ -1457,6 +1460,7 @@ jobs:
                     updateWelcomePopupBullets();
                     syncClimberEverywhere();
                     ensureTrackSubtext();
+                    shortenWorkerAuthLabel();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
                   });
