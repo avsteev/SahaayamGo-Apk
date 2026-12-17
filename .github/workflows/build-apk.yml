@@ -1,11 +1,9 @@
-name: Build SahaayamGo Bundle
+name: Build SahaayamGo Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [ main ]
 
 jobs:
   build:
@@ -13,31 +11,1631 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Prepare bundle from index_2.html
+      - name: Check index.html and logo.png
         run: |
-          if [ ! -f "index_2.html" ] && [ ! -f "index.html" ]; then
-            echo "index_2.html or index.html not found"
-            exit 1
+          test -f index.html
+          ls -la
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Create SahaayamGo Android WebView project
+        run: |
+          mkdir -p app/src/main/java/in/sahaayamgo/app app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
+          cat << 'EOF' > settings.gradle
+          include ':app'
+          EOF
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+          cat << 'EOF' > build.gradle
+          buildscript {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.5.2'
+            }
+          }
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            configurations.all {
+              resolutionStrategy {
+                force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+              }
+            }
+          }
+          EOF
+          cat << 'EOF' > app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace "in.sahaayamgo.app"
+            compileSdk 34
+            defaultConfig {
+              applicationId "in.sahaayamgo.app"
+              minSdk 23
+              targetSdk 34
+              versionCode 70
+              versionName "1.0.1"
+            }
+            signingConfigs {
+              customSign {
+                def ksFile = file("../sahaayamgo-release.jks")
+                if (ksFile.exists()) {
+                  storeFile ksFile
+                  storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+                  keyAlias System.getenv("KEY_ALIAS") ?: ""
+                  keyPassword System.getenv("KEY_PASSWORD") ?: ""
+                }
+              }
+            }
+            buildTypes {
+              release {
+                minifyEnabled false
+                if (file("../sahaayamgo-release.jks").exists()) {
+                  signingConfig signingConfigs.customSign
+                }
+              }
+              debug {
+                minifyEnabled false
+                if (file("../sahaayamgo-release.jks").exists()) {
+                  signingConfig signingConfigs.customSign
+                }
+              }
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+          }
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.7.0'
+            implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+            implementation 'androidx.webkit:webkit:1.11.0'
+            implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+          }
+          EOF
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.CAMERA" />
+            <uses-feature android:name="android.hardware.camera" android:required="false" />
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+            <application
+              android:label="SahaayamGo"
+              android:icon="@mipmap/ic_launcher"
+              android:roundIcon="@mipmap/ic_launcher_round"
+              android:usesCleartextTraffic="true"
+              android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+              <activity
+                android:name=".MainActivity"
+                android:label="SahaayamGo"
+                android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+              <provider
+                android:name="androidx.core.content.FileProvider"
+                android:authorities="${applicationId}.fileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                  android:name="android.support.FILE_PROVIDER_PATHS"
+                  android:resource="@xml/file_paths" />
+              </provider>
+            </application>
+          </manifest>
+          EOF
+          cat << 'EOF' > app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <external-files-path name="my_images" path="Pictures/" />
+            <cache-path name="camera_cache" path="Pictures/" />
+          </paths>
+          EOF
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <in.sahaayamgo.app.TrackerAwareSwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/swipe_refresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <WebView
+              android:id="@+id/webview"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent" />
+          </in.sahaayamgo.app.TrackerAwareSwipeRefreshLayout>
+          EOF
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">SahaayamGo</string>
+          </resources>
+          EOF
+          cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/TrackerAwareSwipeRefreshLayout.java
+          package in.sahaayamgo.app;
+          import android.content.Context;
+          import android.util.AttributeSet;
+          import android.view.MotionEvent;
+          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+          public class TrackerAwareSwipeRefreshLayout extends SwipeRefreshLayout {
+            private volatile boolean trackerOpen = false;
+            public TrackerAwareSwipeRefreshLayout(Context context) {
+              super(context);
+            }
+            public TrackerAwareSwipeRefreshLayout(Context context, AttributeSet attrs) {
+              super(context, attrs);
+            }
+            public void setTrackerOpen(boolean open) {
+              this.trackerOpen = open;
+              if (open && isRefreshing()) {
+                setRefreshing(false);
+              }
+            }
+            @Override
+            public boolean onInterceptTouchEvent(MotionEvent ev) {
+              if (trackerOpen) {
+                return false;
+              }
+              return super.onInterceptTouchEvent(ev);
+            }
+            @Override
+            public boolean onTouchEvent(MotionEvent ev) {
+              if (trackerOpen) {
+                return false;
+              }
+              return super.onTouchEvent(ev);
+            }
+          }
+          EOF
+          cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/MainActivity.java
+          package in.sahaayamgo.app;
+          import android.Manifest;
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.ClipData;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
+          import android.provider.MediaStore;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.webkit.GeolocationPermissions;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import androidx.core.content.FileProvider;
+          import java.io.File;
+          import java.io.IOException;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Date;
+          import java.util.List;
+          import java.util.Locale;
+          public class MainActivity extends AppCompatActivity {
+            private static final int FILE_CHOOSER_RESULT_CODE = 202;
+            private static final int PERMISSION_REQUEST_CODE = 101;
+            private WebView webView;
+            private TrackerAwareSwipeRefreshLayout swipeRefreshLayout;
+            private ValueCallback<Uri[]> filePathCallback;
+            private File cameraPhotoFile;
+            private AlertDialog nativeExitDialog;
+            private final Handler sirenHandler = new Handler(Looper.getMainLooper());
+            private boolean isContinuousSirenRunning = false;
+            private final Runnable continuousVibrateRunnable = new Runnable() {
+              @Override
+              public void run() {
+                if (!isContinuousSirenRunning) return;
+                triggerPatternVibration(new long[]{0, 650, 200, 650, 200});
+                sirenHandler.postDelayed(this, 1650);
+              }
+            };
+            public class TrackerBridge {
+              @JavascriptInterface
+              public void setTrackerOpen(boolean open) {
+                runOnUiThread(() -> {
+                  if (swipeRefreshLayout != null) {
+                    swipeRefreshLayout.setTrackerOpen(open);
+                  }
+                });
+              }
+            }
+            public class AppBridge {
+              @JavascriptInterface
+              public void closeAppNow() {
+                runOnUiThread(() -> {
+                  finishAffinity();
+                });
+              }
+            }
+            public class VibrateBridge {
+              @JavascriptInterface
+              public void vibrate(long milliseconds) {
+                triggerVibration(milliseconds > 0 ? milliseconds : 800);
+              }
+              @JavascriptInterface
+              public void sirenVibrate() {
+                long[] pattern = {0, 500, 250, 500, 250, 700};
+                triggerPatternVibration(pattern);
+              }
+              @JavascriptInterface
+              public void startContinuousSiren() {
+                runOnUiThread(() -> {
+                  isContinuousSirenRunning = true;
+                  sirenHandler.removeCallbacks(continuousVibrateRunnable);
+                  sirenHandler.post(continuousVibrateRunnable);
+                });
+              }
+              @JavascriptInterface
+              public void stopContinuousSiren() {
+                runOnUiThread(() -> {
+                  isContinuousSirenRunning = false;
+                  sirenHandler.removeCallbacks(continuousVibrateRunnable);
+                  cancelVibration();
+                });
+              }
+            }
+            private int dp(int value) {
+              return Math.round(TypedValue.applyDimension(
+                  TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()
+              ));
+            }
+            private void showNativeExitModal() {
+              runOnUiThread(() -> {
+                if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
+                  return;
+                }
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER_HORIZONTAL);
+                card.setPadding(dp(22), dp(24), dp(22), dp(20));
+                GradientDrawable cardBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.WHITE, Color.parseColor("#F0FDF4")}
+                );
+                cardBg.setCornerRadius(dp(24));
+                cardBg.setStroke(dp(1), Color.parseColor("#A7F3D0"));
+                card.setBackground(cardBg);
+                TextView badge = new TextView(this);
+                badge.setText("SAHAAYAMGO");
+                badge.setTextColor(Color.WHITE);
+                badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                badge.setTypeface(badge.getTypeface(), android.graphics.Typeface.BOLD);
+                badge.setPadding(dp(16), dp(6), dp(16), dp(6));
+                GradientDrawable badgeBg = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#064E3B"), Color.parseColor("#059669")}
+                );
+                badgeBg.setCornerRadius(dp(999));
+                badge.setBackground(badgeBg);
+                LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                badgeLp.bottomMargin = dp(12);
+                card.addView(badge, badgeLp);
+                TextView title = new TextView(this);
+                title.setText("Are you sure to exit?");
+                title.setTextColor(Color.parseColor("#064E3B"));
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+                title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+                title.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                titleLp.bottomMargin = dp(8);
+                card.addView(title, titleLp);
+                TextView sub = new TextView(this);
+                sub.setText("Closing the app will take you back to your home screen.");
+                sub.setTextColor(Color.parseColor("#374151"));
+                sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                sub.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                subLp.bottomMargin = dp(20);
+                card.addView(sub, subLp);
+                LinearLayout actions = new LinearLayout(this);
+                actions.setOrientation(LinearLayout.HORIZONTAL);
+                actions.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ));
+                Button stayBtn = new Button(this);
+                stayBtn.setText("No");
+                stayBtn.setAllCaps(false);
+                stayBtn.setTextColor(Color.parseColor("#064E3B"));
+                stayBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                stayBtn.setTypeface(stayBtn.getTypeface(), android.graphics.Typeface.BOLD);
+                GradientDrawable stayBg = new GradientDrawable();
+                stayBg.setColor(Color.parseColor("#D1FAE5"));
+                stayBg.setCornerRadius(dp(14));
+                stayBtn.setBackground(stayBg);
+                LinearLayout.LayoutParams stayLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+                stayLp.rightMargin = dp(5);
+                stayBtn.setOnClickListener(v -> {
+                  if (nativeExitDialog != null) nativeExitDialog.dismiss();
+                });
+                Button exitBtn = new Button(this);
+                exitBtn.setText("Yes, Close");
+                exitBtn.setAllCaps(false);
+                exitBtn.setTextColor(Color.WHITE);
+                exitBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                exitBtn.setTypeface(exitBtn.getTypeface(), android.graphics.Typeface.BOLD);
+                GradientDrawable exitBg = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#059669"), Color.parseColor("#047857")}
+                );
+                exitBg.setCornerRadius(dp(14));
+                exitBtn.setBackground(exitBg);
+                LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+                exitLp.leftMargin = dp(5);
+                exitBtn.setOnClickListener(v -> {
+                  if (nativeExitDialog != null) nativeExitDialog.dismiss();
+                  finishAffinity();
+                });
+                actions.addView(stayBtn, stayLp);
+                actions.addView(exitBtn, exitLp);
+                card.addView(actions);
+                nativeExitDialog = new AlertDialog.Builder(this)
+                    .setView(card)
+                    .setCancelable(true)
+                    .create();
+                if (nativeExitDialog.getWindow() != null) {
+                  nativeExitDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                }
+                nativeExitDialog.show();
+              });
+            }
+            private void handleBackNavigation() {
+              if (webView != null) {
+                webView.evaluateJavascript(
+                    "(function(){ if (typeof window.openSahaayamCloseModal === 'function') { window.openSahaayamCloseModal(); return 'handled'; } return 'missing'; })();",
+                    result -> {
+                      if (result == null || !result.contains("handled")) {
+                        showNativeExitModal();
+                      }
+                    }
+                );
+              } else {
+                showNativeExitModal();
+              }
+            }
+            private void cancelVibration() {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null && vm.getDefaultVibrator() != null) {
+                    vm.getDefaultVibrator().cancel();
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null) {
+                    v.cancel();
+                  }
+                }
+              } catch (Exception ignored) {
+              }
+            }
+            private void triggerVibration(long ms) {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null) {
+                    Vibrator v = vm.getDefaultVibrator();
+                    if (v != null && v.hasVibrator()) {
+                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                    }
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                      v.vibrate(ms);
+                    }
+                  }
+                }
+              } catch (Exception ignored) {
+              }
+            }
+            private void triggerPatternVibration(long[] pattern) {
+              try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  if (vm != null) {
+                    Vibrator v = vm.getDefaultVibrator();
+                    if (v != null && v.hasVibrator()) {
+                      v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                    }
+                  }
+                } else {
+                  Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                  if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                    } else {
+                      v.vibrate(pattern, -1);
+                    }
+                  }
+                }
+              } catch (Exception ignored) {
+              }
+            }
+            @Override
+            public void onBackPressed() {
+              handleBackNavigation();
+            }
+            @Override
+            protected void onDestroy() {
+              super.onDestroy();
+              if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
+                nativeExitDialog.dismiss();
+              }
+              isContinuousSirenRunning = false;
+              sirenHandler.removeCallbacks(continuousVibrateRunnable);
+              cancelVibration();
+            }
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+              super.onCreate(savedInstanceState);
+              setTitle("SahaayamGo");
+              setContentView(R.layout.activity_main);
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  handleBackNavigation();
+                }
+              });
+              swipeRefreshLayout = findViewById(R.id.swipe_refresh);
+              webView = findViewById(R.id.webview);
+              List<String> neededPermissions = new ArrayList<>();
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+              }
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+              }
+              if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.CAMERA);
+              }
+              if (!neededPermissions.isEmpty()) {
+                ActivityCompat.requestPermissions(this, neededPermissions.toArray(new String[0]), PERMISSION_REQUEST_CODE);
+              }
+              WebSettings settings = webView.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              settings.setDatabaseEnabled(true);
+              settings.setGeolocationEnabled(true);
+              settings.setAllowFileAccess(true);
+              settings.setAllowContentAccess(true);
+              settings.setMediaPlaybackRequiresUserGesture(false);
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+              }
+              webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
+              webView.addJavascriptInterface(new TrackerBridge(), "AndroidTracker");
+              webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
+              swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
+              swipeRefreshLayout.setOnRefreshListener(() -> {
+                String js = "(function() {" +
+                    "  var modal = document.getElementById('customerTrackModal');" +
+                    "  if (modal && !modal.classList.contains('hidden')) { return; }" +
+                    "  document.querySelectorAll('input[type=\"file\"]').forEach(function(el){ el.value = ''; });" +
+                    "  document.querySelectorAll('form').forEach(function(f){ try { f.reset(); } catch(e){} });" +
+                    "  if (typeof window.resetWorkerForm === 'function') { try { window.resetWorkerForm(); } catch(e){} }" +
+                    "  if (typeof window.clearSelfie === 'function') { try { window.clearSelfie(); } catch(e){} }" +
+                    "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
+                    "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
+                    "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
+                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 80); setTimeout(window.sgReapplyFixes, 300); setTimeout(window.sgReapplyFixes, 800); }" +
+                    "})();";
+                webView.evaluateJavascript(js, null);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                  if (swipeRefreshLayout != null && swipeRefreshLayout.isRefreshing()) {
+                    swipeRefreshLayout.setRefreshing(false);
+                  }
+                }, 800);
+              });
+              webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                  super.onPageFinished(view, url);
+                  String shim = "(function() {" +
+                      "  if (window.AndroidVibrator && navigator) {" +
+                      "    navigator.vibrate = function(pat) {" +
+                      "      if (Array.isArray(pat)) { window.AndroidVibrator.sirenVibrate(); }" +
+                      "      else { window.AndroidVibrator.vibrate(Number(pat) || 800); }" +
+                      "      return true;" +
+                      "    };" +
+                      "  }" +
+                      "  function syncTrackerState() {" +
+                      "    if (!window.AndroidTracker) return;" +
+                      "    var m = document.getElementById('customerTrackModal');" +
+                      "    var isOpen = !!(m && !m.classList.contains('hidden'));" +
+                      "    window.AndroidTracker.setTrackerOpen(isOpen);" +
+                      "  }" +
+                      "  syncTrackerState();" +
+                      "  setInterval(syncTrackerState, 250);" +
+                      "  var modal = document.getElementById('customerTrackModal');" +
+                      "  if (modal) {" +
+                      "    var obs = new MutationObserver(syncTrackerState);" +
+                      "    obs.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });" +
+                      "  }" +
+                      "  if (typeof window.sgReapplyFixes === 'function') { window.sgReapplyFixes(); }" +
+                      "})();";
+                  view.evaluateJavascript(shim, null);
+                }
+              });
+              webView.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                  callback.invoke(origin, true, false);
+                }
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                  runOnUiThread(() -> request.grant(request.getResources()));
+                }
+                @Override
+                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                  if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                  }
+                  filePathCallback = callback;
+                  Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                  cameraPhotoFile = null;
+                  try {
+                    cameraPhotoFile = createImageFile();
+                  } catch (IOException ex) {
+                    ex.printStackTrace();
+                    cameraPhotoFile = null;
+                  }
+                  if (cameraPhotoFile != null) {
+                    Uri photoURI = FileProvider.getUriForFile(
+                        MainActivity.this,
+                        getApplicationContext().getPackageName() + ".fileprovider",
+                        cameraPhotoFile
+                    );
+                    takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
+                    takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.LOLLIPOP) {
+                      takePictureIntent.setClipData(ClipData.newRawUri("", photoURI));
+                    }
+                    List<ResolveInfo> resInfoList = getPackageManager().queryIntentActivities(takePictureIntent, PackageManager.MATCH_DEFAULT_ONLY);
+                    for (ResolveInfo resolveInfo : resInfoList) {
+                      String packageName = resolveInfo.activityInfo.packageName;
+                      grantUriPermission(packageName, photoURI, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
+                  } else {
+                    takePictureIntent = null;
+                  }
+                  Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                  contentSelectionIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                  contentSelectionIntent.setType("image/*");
+                  Intent[] intentArray = (takePictureIntent != null) ? new Intent[]{takePictureIntent} : new Intent[0];
+                  Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
+                  chooserIntent.putExtra(Intent.EXTRA_INTENT, contentSelectionIntent);
+                  chooserIntent.putExtra(Intent.EXTRA_TITLE, "Take Selfie or Choose Image");
+                  chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray);
+                  startActivityForResult(chooserIntent, FILE_CHOOSER_RESULT_CODE);
+                  return true;
+                }
+              });
+              webView.loadUrl("file:///android_asset/index.html");
+            }
+            private File createImageFile() throws IOException {
+              String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+              String imageFileName = "SELFIE_" + timeStamp + "_";
+              File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+              if (storageDir != null && !storageDir.exists()) {
+                storageDir.mkdirs();
+              }
+              return File.createTempFile(imageFileName, ".jpg", storageDir);
+            }
+            @Override
+            protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+              if (requestCode == FILE_CHOOSER_RESULT_CODE) {
+                if (filePathCallback == null) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  return;
+                }
+                Uri[] results = null;
+                if (resultCode == Activity.RESULT_OK) {
+                  if (data != null && data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                  } else if (data != null && data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    results = new Uri[]{data.getClipData().getItemAt(0).getUri()};
+                  } else if (cameraPhotoFile != null && cameraPhotoFile.exists() && cameraPhotoFile.length() > 0) {
+                    results = new Uri[]{Uri.fromFile(cameraPhotoFile)};
+                  }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+              } else {
+                super.onActivityResult(requestCode, resultCode, data);
+              }
+            }
+          }
+          EOF
+          cp index.html app/src/main/assets/index.html
+          if [ -f logo.png ]; then
+            cp logo.png app/src/main/assets/logo.png
           fi
-
-          rm -rf bundle_out
-          mkdir -p bundle_out
-
-          if [ -f "index_2.html" ]; then
-            cp index_2.html bundle_out/index.html
-            cp index_2.html bundle_out/index_2.html
-          else
-            cp index.html bundle_out/index.html
+          pip install --break-system-packages pillow >/dev/null 2>&1 || pip install pillow
+          python3 - << 'PYEOF'
+          import os, glob, re
+          from PIL import Image
+          asset_html_path = "app/src/main/assets/index.html"
+          if os.path.exists(asset_html_path):
+              with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
+                  html = f.read()
+              html = re.sub(r'\bClimber\b', 'Mobile Puncture', html, flags=re.IGNORECASE)
+              html = re.sub(
+                  r'Live\s*GPS\s*Movement\s*:[\s\S]*?ലൈവ്\s*മാപ്പിൽ\s*കാണാം\.?',
+                  'Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.',
+                  html,
+                  flags=re.IGNORECASE
+              )
+              html = re.sub(
+                  r'Live\s*vs\s*Old\s*Histories\s*:[\s\S]*?ക്രമീകരിച്ചിട്ടുണ്ട്\.?',
+                  'Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.',
+                  html,
+                  flags=re.IGNORECASE
+              )
+              splash_block = """
+          <style id="sahaayam-splash-style">
+            #sahaayamSplash {
+              position: fixed;
+              inset: 0;
+              z-index: 99999;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background: linear-gradient(160deg, #064e3b 0%, #059669 55%, #10b981 100%);
+              transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+            }
+            #sahaayamSplash.splash-hide {
+              opacity: 0;
+              transform: scale(1.06);
+              visibility: hidden;
+              pointer-events: none;
+            }
+            .sahaayam-logo-zoom {
+              width: 132px;
+              height: 132px;
+              border-radius: 32px;
+              object-fit: cover;
+              background: #ffffff;
+              padding: 6px;
+              box-shadow: 0 22px 48px rgba(0, 0, 0, 0.30);
+              animation: sahaayamLogoPop 0.9s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+            }
+            @keyframes sahaayamLogoPop {
+              0% { opacity: 0; transform: scale(0.35); }
+              65% { opacity: 1; transform: scale(1.12); }
+              100% { opacity: 1; transform: scale(1); }
+            }
+            #customerTrackSheet,
+            #customerTrackModal [data-pull-handle],
+            #customerTrackModal .pull-handle,
+            #customerTrackModal .drag-handle {
+              touch-action: none;
+            }
+            #sahaayamCloseModalBackdrop {
+              position: fixed;
+              inset: 0;
+              z-index: 100000;
+              display: none;
+              align-items: center;
+              justify-content: center;
+              padding: 20px;
+              background: rgba(6, 78, 59, 0.55);
+              backdrop-filter: blur(6px);
+            }
+            #sahaayamCloseModalBackdrop.sg-show {
+              display: flex;
+            }
+            #sahaayamCloseCard {
+              width: 100%;
+              max-width: 345px;
+              background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+              border-radius: 24px;
+              padding: 24px 22px 20px;
+              box-shadow: 0 26px 64px rgba(6, 78, 59, 0.34);
+              border: 1px solid #a7f3d0;
+              text-align: center;
+              animation: sahaayamLogoPop 0.28s ease forwards;
+            }
+            #sahaayamCloseBadge {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              background: linear-gradient(135deg, #064e3b, #059669);
+              color: #ffffff;
+              font-size: 11.5px;
+              font-weight: 800;
+              letter-spacing: 0.6px;
+              padding: 6px 16px;
+              border-radius: 9999px;
+              margin-bottom: 12px;
+            }
+            #sahaayamCloseTitle {
+              font-size: 18px;
+              font-weight: 800;
+              color: #064e3b;
+              margin: 0 0 8px;
+              letter-spacing: -0.2px;
+            }
+            #sahaayamCloseSub {
+              font-size: 13px;
+              color: #374151;
+              margin: 0 0 20px;
+              line-height: 1.5;
+            }
+            .sg-close-actions {
+              display: flex;
+              gap: 10px;
+            }
+            .sg-btn-stay,
+            .sg-btn-exit {
+              flex: 1;
+              border: none;
+              border-radius: 14px;
+              padding: 12px 14px;
+              font-size: 13.5px;
+              font-weight: 700;
+              cursor: pointer;
+            }
+            .sg-btn-stay {
+              background: #d1fae5;
+              color: #064e3b;
+            }
+            .sg-btn-exit {
+              background: linear-gradient(135deg, #059669 0%, #047857 100%);
+              color: #ffffff;
+              box-shadow: 0 10px 20px rgba(5, 150, 105, 0.32);
+            }
+            .sg-red-mark {
+              border-color: #dc2626 !important;
+              outline: 2px solid rgba(220, 38, 38, 0.5) !important;
+              box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25) !important;
+            }
+            .sg-field-err-msg {
+              color: #dc2626 !important;
+              font-size: 11.5px !important;
+              font-weight: 800 !important;
+              margin-bottom: 4px !important;
+              margin-top: 2px !important;
+              display: block !important;
+              width: 100% !important;
+            }
+            .sg-req-star {
+              color: #dc2626 !important;
+              font-weight: 900 !important;
+              margin-left: 3px !important;
+            }
+          </style>
+          <div id="sahaayamSplash" aria-hidden="true">
+            <img src="logo.png" alt="SahaayamGo Logo" class="sahaayam-logo-zoom" onerror="this.style.display='none'" />
+          </div>
+          <div id="sahaayamCloseModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sahaayamCloseTitle">
+            <div id="sahaayamCloseCard">
+              <div id="sahaayamCloseBadge">SAHAAYAMGO</div>
+              <h3 id="sahaayamCloseTitle">Are you sure to exit?</h3>
+              <p id="sahaayamCloseSub">Closing the app will take you back to your home screen.</p>
+              <div class="sg-close-actions">
+                <button type="button" id="sgStayBtn" class="sg-btn-stay">No</button>
+                <button type="button" id="sgExitBtn" class="sg-btn-exit">Yes, Close</button>
+              </div>
+            </div>
+          </div>
+          <script id="sahaayam-splash-script">
+            (function() {
+              var splashDismissed = false;
+              function hideSahaayamSplash() {
+                if (splashDismissed) return;
+                splashDismissed = true;
+                try {
+                  var el = document.getElementById("sahaayamSplash");
+                  if (!el) return;
+                  el.classList.add("splash-hide");
+                  setTimeout(function() {
+                    try {
+                      if (el && el.parentNode) el.parentNode.removeChild(el);
+                    } catch (e) {}
+                  }, 420);
+                } catch (e) {}
+              }
+              setTimeout(hideSahaayamSplash, 1300);
+              function safeRun(fn) {
+                try { fn(); } catch (e) {}
+              }
+              window.openSahaayamCloseModal = function() {
+                safeRun(function() {
+                  bindExitModal();
+                  var b = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (b) {
+                    b.style.display = "flex";
+                    b.classList.add("sg-show");
+                  }
+                });
+              };
+              window.closeSahaayamCloseModal = function() {
+                safeRun(function() {
+                  var b = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (b) {
+                    b.style.display = "none";
+                    b.classList.remove("sg-show");
+                  }
+                });
+              };
+              function bindExitModal() {
+                safeRun(function() {
+                  var stayBtn = document.getElementById("sgStayBtn");
+                  var exitBtn = document.getElementById("sgExitBtn");
+                  var backdrop = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (stayBtn && stayBtn.dataset.sgBound !== "1") {
+                    stayBtn.dataset.sgBound = "1";
+                    stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
+                  }
+                  if (exitBtn && exitBtn.dataset.sgBound !== "1") {
+                    exitBtn.dataset.sgBound = "1";
+                    exitBtn.addEventListener("click", function() {
+                      if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
+                        window.AndroidApp.closeAppNow();
+                      } else {
+                        window.close();
+                      }
+                    });
+                  }
+                  if (backdrop && backdrop.dataset.sgBound !== "1") {
+                    backdrop.dataset.sgBound = "1";
+                    backdrop.addEventListener("click", function(e) {
+                      if (e.target === backdrop) window.closeSahaayamCloseModal();
+                    });
+                  }
+                });
+              }
+              function updateWelcomePopupBullets() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                  var node;
+                  while ((node = walker.nextNode())) {
+                    var parentEl = node.parentElement;
+                    if (parentEl && (parentEl.id === "sahaayamSplash" || parentEl.id === "sahaayamCloseModalBackdrop" || (parentEl.closest && parentEl.closest("#sahaayamCloseModalBackdrop")))) continue;
+                    var val = node.nodeValue || "";
+                    if (/live\s*gps\s*movement\s*:/i.test(val) || /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ/i.test(val)) {
+                      var lineContainer = parentEl && parentEl.closest ? parentEl.closest("li, p, div") : parentEl;
+                      if (lineContainer && !/free\s*request\s*:/i.test(lineContainer.textContent || "") && (lineContainer.textContent || "").length < 220) {
+                        var hasDot = /^•/.test((lineContainer.textContent || "").trim());
+                        lineContainer.innerHTML = (hasDot ? "• " : "") + "<strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                      } else {
+                        node.nodeValue = "Live GPS Tracking: ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                      }
+                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(val) || /കഴിഞ്ഞുപോയ\s*ഹിസ്റ്ററികൾ/i.test(val)) {
+                      var lineContainer2 = parentEl && parentEl.closest ? parentEl.closest("li, p, div") : parentEl;
+                      if (lineContainer2 && !/free\s*request\s*:/i.test(lineContainer2.textContent || "") && (lineContainer2.textContent || "").length < 220) {
+                        var hasDot2 = /^•/.test((lineContainer2.textContent || "").trim());
+                        lineContainer2.innerHTML = (hasDot2 ? "• " : "") + "<strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
+                      } else {
+                        node.nodeValue = "Live & Past Jobs: നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
+                      }
+                    }
+                  }
+                });
+              }
+              var CLEANER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21l2-7h10l2 7"/><path d="M12 14V7"/><path d="M9 7h6l-1-4h-4l-1 4z"/><path d="M8 11h8"/></svg>';
+              var WELDER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h6a5 5 0 0 1 5 5v8a3 3 0 0 1-3 3h-3l-2-4H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13 8h4"/><path d="M18 17l2 2"/><path d="M20 14l1.5-1.5"/><path d="M17 20l-1.5 1.5"/></svg>';
+              function replaceIconInsideCard(card, svgHtml) {
+                if (!card) return;
+                if (card.querySelector(".sg-custom-service-icon")) return;
+                var iconHost = card.querySelector("svg, img, i, [class*='icon'], [class*='avatar'], [class*='emoji']");
+                if (iconHost && iconHost.tagName !== "SELECT" && iconHost.tagName !== "OPTION") {
+                  if (iconHost.tagName === "SVG" || iconHost.tagName === "IMG" || iconHost.tagName === "I") {
+                    var wrap = document.createElement("span");
+                    wrap.className = "sg-custom-service-icon";
+                    wrap.style.display = "inline-flex";
+                    wrap.style.alignItems = "center";
+                    wrap.style.justifyContent = "center";
+                    wrap.style.color = "#059669";
+                    wrap.innerHTML = svgHtml;
+                    iconHost.replaceWith(wrap);
+                    return;
+                  }
+                  if ((iconHost.textContent || "").trim().length <= 4) {
+                    iconHost.innerHTML = svgHtml;
+                    iconHost.style.color = "#059669";
+                    return;
+                  }
+                }
+                var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false);
+                var n;
+                while ((n = walker.nextNode())) {
+                  var t = (n.nodeValue || "").trim();
+                  if (t && t.length <= 3 && !/[a-zA-Z0-9\u0D00-\u0D7F]/.test(t)) {
+                    var span = document.createElement("span");
+                    span.className = "sg-custom-service-icon";
+                    span.style.display = "inline-flex";
+                    span.style.alignItems = "center";
+                    span.style.justifyContent = "center";
+                    span.style.color = "#059669";
+                    span.innerHTML = svgHtml;
+                    if (n.parentNode) {
+                      n.parentNode.replaceChild(span, n);
+                      break;
+                    }
+                  }
+                }
+              }
+              function updateCleanerAndWelderIcons() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var items = Array.prototype.slice.call(document.querySelectorAll("button, a, div, li, span"));
+                  items.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.tagName === "SELECT" || el.tagName === "OPTION") return;
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt || txt.length > 50) return;
+                    if (/^cleaner$/i.test(txt)) {
+                      var card = (el.closest && el.closest("button, a, [role='button'], .card, [class*='card'], [class*='item'], [class*='service'], [class*='category']")) || el.parentElement || el;
+                      if (card && (card.textContent || "").trim().length < 90) {
+                        replaceIconInsideCard(card, CLEANER_SVG);
+                      }
+                    } else if (/^welder$/i.test(txt)) {
+                      var cardW = (el.closest && el.closest("button, a, [role='button'], .card, [class*='card'], [class*='item'], [class*='service'], [class*='category']")) || el.parentElement || el;
+                      if (cardW && (cardW.textContent || "").trim().length < 90) {
+                        replaceIconInsideCard(cardW, WELDER_SVG);
+                      }
+                    }
+                  });
+                });
+              }
+              function isBannerOrNonCategoryElement(el) {
+                if (!el) return true;
+                var txt = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                var cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+                var id = (el.id || "").toLowerCase();
+                if (/banner|hero|slider|carousel|promo|offer|welcome|header|footer|nav|track\s*my\s*work|worker\s*auth/.test(cls + " " + id)) {
+                  return true;
+                }
+                if (el.querySelector("img[src*='banner'], video, iframe, canvas, input, form, table")) {
+                  return true;
+                }
+                if (txt.length > 55) {
+                  return true;
+                }
+                return false;
+              }
+              var sgIsSortingDashboard = false;
+              function rearrangeDashboardForBusyLife() {
+                if (sgIsSortingDashboard) return;
+                sgIsSortingDashboard = true;
+                safeRun(function() {
+                  if (!document.body) return;
+                  var priorityMatchers = [
+                    /\belectrician\b/i,
+                    /\bplumber\b/i,
+                    /\bac\b.*\bfridge\b|\bfridge\b.*\bac\b|\bac\s*&\s*fridge\b|\bac\s*and\s*fridge\b|\b(ac|fridge)\b/i,
+                    /\bwater\s*purifier\b/i,
+                    /\bcctv\b/i,
+                    /\bauto\s*taxi\b|\bauto\b|\btaxi\b/i
+                  ];
+                  function getPriority(text) {
+                    var low = (text || "").toLowerCase().replace(/\s+/g, " ").trim();
+                    for (var i = 0; i < priorityMatchers.length; i++) {
+                      if (priorityMatchers[i].test(low)) {
+                        return i;
+                      }
+                    }
+                    return 999;
+                  }
+                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, ul"));
+                  for (var i = 0; i < containers.length; i++) {
+                    var cont = containers[i];
+                    if (cont.id === "sahaayamSplash" || cont.id === "sahaayamCloseModalBackdrop" || (cont.closest && cont.closest("#sahaayamCloseModalBackdrop"))) continue;
+                    var contCls = (typeof cont.className === "string" ? cont.className : "").toLowerCase();
+                    if (/banner|hero|slider|carousel|header|footer|nav|modal|popup/.test(contCls)) continue;
+                    var directChildren = Array.prototype.slice.call(cont.children || []);
+                    if (directChildren.length < 4 || directChildren.length > 40) continue;
+                    var allChildrenAreCategories = directChildren.every(function(ch) {
+                      return !isBannerOrNonCategoryElement(ch);
+                    });
+                    if (!allChildrenAreCategories) continue;
+                    var scored = directChildren.map(function(ch, idx) {
+                      var cText = (ch.textContent || "").replace(/\s+/g, " ").trim();
+                      return { el: ch, prio: getPriority(cText), orig: idx };
+                    });
+                    var matchedCount = scored.filter(function(s) { return s.prio < 999; }).length;
+                    if (matchedCount >= 2) {
+                      scored.sort(function(a, b) {
+                        if (a.prio !== b.prio) return a.prio - b.prio;
+                        return a.orig - b.orig;
+                      });
+                      var needsReorder = false;
+                      for (var k = 0; k < scored.length; k++) {
+                        if (scored[k].el !== directChildren[k]) {
+                          needsReorder = true;
+                          break;
+                        }
+                      }
+                      if (needsReorder) {
+                        for (var m = 0; m < scored.length; m++) {
+                          cont.appendChild(scored[m].el);
+                        }
+                      }
+                    }
+                  }
+                });
+                setTimeout(function() { sgIsSortingDashboard = false; }, 50);
+              }
+              function syncClimberEverywhere() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                  var node;
+                  while ((node = walker.nextNode())) {
+                    var val = node.nodeValue || "";
+                    if (/\bclimber\b/i.test(val)) {
+                      node.nodeValue = val.replace(/\bclimber\b/gi, "Mobile Puncture");
+                    }
+                  }
+                  Array.prototype.slice.call(document.querySelectorAll("option")).forEach(function(opt) {
+                    if (/\bclimber\b/i.test(opt.value || "")) {
+                      opt.value = opt.value.replace(/\bclimber\b/gi, "Mobile Puncture");
+                    }
+                    if (/\bclimber\b/i.test(opt.textContent || "")) {
+                      opt.textContent = opt.textContent.replace(/\bclimber\b/gi, "Mobile Puncture");
+                    }
+                  });
+                });
+              }
+              function ensureTrackSubtext() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var nodes = Array.prototype.slice.call(document.querySelectorAll("div, p, span"));
+                  for (var i = 0; i < nodes.length; i++) {
+                    var el = nodes[i];
+                    if (el.children.length > 0) continue;
+                    var t = (el.textContent || "").trim();
+                    if (/track\s*my\s*work\s*request/i.test(t)) {
+                      var parent = el.parentElement;
+                      if (parent) {
+                        var sub = Array.prototype.slice.call(parent.querySelectorAll("p, span, div")).find(function(c) {
+                          return c !== el && c.children.length === 0 && (c.textContent || "").trim().length > 0;
+                        });
+                        if (sub && sub.textContent !== "Live GPS movement & old work histories") {
+                          sub.textContent = "Live GPS movement & old work histories";
+                        }
+                      }
+                    }
+                  }
+                });
+              }
+              function shortenWorkerAuthLabel() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var els = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
+                  els.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.children.length > 2) return;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!raw || raw.length > 60) return;
+                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                      if (el.children.length === 0) {
+                        el.textContent = "Worker Auth";
+                      } else {
+                        var leaf = Array.prototype.slice.call(el.querySelectorAll("span, div, p")).reverse().find(function(ch) {
+                          return ch.children.length === 0 && (ch.textContent || "").trim().length > 0;
+                        });
+                        if (leaf) {
+                          leaf.textContent = "Worker Auth";
+                        } else {
+                          el.textContent = "Worker Auth";
+                        }
+                      }
+                    }
+                  });
+                });
+              }
+              function hideWorkerRegistrationErrorPopups() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var all = Array.prototype.slice.call(document.querySelectorAll("div, section, dialog, [role='dialog']"));
+                  all.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop") return;
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt) return;
+                    if (/worker\s*registration/i.test(txt) && /(full\s*name\s*required|required|please\s*enter|invalid|mobile\s*number)/i.test(txt) && txt.length < 320) {
+                      var box = (el.closest && el.closest("[role='dialog'], .modal, .popup, .backdrop, .overlay, .fixed")) || el;
+                      if (box && box.id !== "sahaayamCloseModalBackdrop" && box !== document.body && box !== document.documentElement) {
+                        box.style.setProperty("display", "none", "important");
+                        box.style.setProperty("visibility", "hidden", "important");
+                      }
+                    }
+                  });
+                });
+              }
+              function isLoginContext(el) {
+                if (!el) return false;
+                var cur = el;
+                for (var i = 0; i < 6 && cur; i++) {
+                  var txt = (cur.textContent || "").toLowerCase();
+                  if (/login using registered phone number or worker id/i.test(txt) && txt.length < 350) {
+                    return true;
+                  }
+                  cur = cur.parentElement;
+                }
+                return false;
+              }
+              function getFieldMeta(el) {
+                var lblText = "";
+                if (el && el.parentElement) {
+                  lblText = (el.parentElement.textContent || "").toLowerCase();
+                }
+                return [
+                  el && el.id ? el.id : "",
+                  el && el.name ? el.name : "",
+                  el && el.placeholder ? el.placeholder : "",
+                  el && el.getAttribute ? (el.getAttribute("aria-label") || "") : "",
+                  lblText
+                ].join(" ").toLowerCase();
+              }
+              function isImportantRequiredField(el) {
+                if (!el || isLoginContext(el)) return false;
+                var meta = getFieldMeta(el);
+                return Boolean(
+                  el.required ||
+                  /full\s*name|\bname\b|phone|mobile|mob|contact|whatsapp|tel|area|location|district|place|city|taluk|panchayat|category|service|work\s*type|trade|experience|\bexp\b|labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)
+                );
+              }
+              function applyImportantStarMarkings() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var labels = Array.prototype.slice.call(document.querySelectorAll("label, span, div, p"));
+                  labels.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.querySelector && el.querySelector("input, select, textarea")) return;
+                    if (el.querySelector && el.querySelector(".sg-req-star")) return;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!raw || raw.length > 80) return;
+                    if (/labour\s*charge|labor\s*charge/i.test(raw)) {
+                      var cleanedCharge = raw.replace(/\s*\(?\s*optional\s*\)?\s*\*?/ig, "").trim();
+                      el.textContent = cleanedCharge;
+                      var starC = document.createElement("span");
+                      starC.className = "sg-req-star";
+                      starC.textContent = "*";
+                      el.appendChild(starC);
+                      return;
+                    }
+                    if (/experience/i.test(raw) && !/years\s*of\s*experience/i.test(raw)) {
+                      var cleanedExp = raw.replace(/\s*\(?\s*optional\s*\)?\s*\*?/ig, "").trim();
+                      el.textContent = cleanedExp;
+                      var starE = document.createElement("span");
+                      starE.className = "sg-req-star";
+                      starE.textContent = "*";
+                      el.appendChild(starE);
+                      return;
+                    }
+                    if (/\*/.test(raw)) return;
+                    if (/^(full\s*name|name|mobile\s*number|phone\s*number|mobile|phone|area|service\s*area|service\s*area\s*\/\s*district\s*or\s*town|location|category|work\s*category|service|years\s*of\s*experience|charge|amount)$/i.test(raw)) {
+                      var star = document.createElement("span");
+                      star.className = "sg-req-star";
+                      star.textContent = "*";
+                      el.appendChild(star);
+                    }
+                  });
+                });
+              }
+              function isWorkerRegisterPhoneInput(el) {
+                if (!el || el.tagName !== "INPUT") return false;
+                if (isLoginContext(el)) return false;
+                var t = (el.type || "").toLowerCase();
+                if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
+                return /phone|mobile|mob|contact|whatsapp|tel/.test(getFieldMeta(el));
+              }
+              function getFieldErrorMessage(el, isPhone, isInvalidPhone) {
+                if (isPhone) {
+                  return isInvalidPhone ? "Please enter valid 10-digit mobile number" : "";
+                }
+                var meta = getFieldMeta(el);
+                if (/full\s*name|\bname\b/.test(meta)) {
+                  return "Please fill your full name";
+                }
+                if (/experience|\bexp\b/.test(meta)) {
+                  return "Please enter experience";
+                }
+                if (/labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)) {
+                  return "Please enter labour charge";
+                }
+                if (/area|location|district|place|city|taluk|panchayat/.test(meta)) {
+                  return "Please select area";
+                }
+                if (/category|service|work\s*type|trade/.test(meta)) {
+                  return "Please select category";
+                }
+                return "Please fill this mandatory field";
+              }
+              function applyRedMarkWithMessage(el, msg) {
+                if (!el || !el.parentNode) return;
+                var prev = el.previousElementSibling;
+                var existingMsg = (prev && prev.classList && prev.classList.contains("sg-field-err-msg")) ? prev : null;
+                if (msg) {
+                  el.classList.add("sg-red-mark");
+                  el.style.setProperty("border-color", "#dc2626", "important");
+                  if (!existingMsg) {
+                    var span = document.createElement("span");
+                    span.className = "sg-field-err-msg";
+                    span.textContent = msg;
+                    el.parentNode.insertBefore(span, el);
+                  } else {
+                    existingMsg.textContent = msg;
+                  }
+                } else {
+                  el.classList.remove("sg-red-mark");
+                  el.style.removeProperty("border-color");
+                  if (existingMsg) {
+                    existingMsg.remove();
+                  }
+                }
+              }
+              function findRegisterScope(fromEl) {
+                if (!fromEl) return document.body;
+                var form = fromEl.closest ? fromEl.closest("form") : null;
+                if (form) return form;
+                var cur = fromEl;
+                for (var i = 0; i < 8 && cur; i++) {
+                  var inputs = cur.querySelectorAll ? cur.querySelectorAll("input, select, textarea") : [];
+                  if (inputs.length >= 2) return cur;
+                  cur = cur.parentElement;
+                }
+                return document.body;
+              }
+              function validateAndHighlightScope(scopeEl) {
+                if (!scopeEl) return false;
+                var hasInvalid = false;
+                var fields = Array.prototype.slice.call(scopeEl.querySelectorAll("input, select, textarea")).filter(function(f) {
+                  if (isLoginContext(f)) return false;
+                  var t = (f.type || "").toLowerCase();
+                  if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
+                  var style = window.getComputedStyle ? window.getComputedStyle(f) : null;
+                  if (style && (style.display === "none" || style.visibility === "hidden")) return false;
+                  return true;
+                });
+                fields.forEach(function(fld) {
+                  var isPhone = isWorkerRegisterPhoneInput(fld);
+                  if (isPhone) {
+                    var digits = String(fld.value || "").replace(/\D/g, "");
+                    if (digits.length > 10) {
+                      digits = digits.slice(0, 10);
+                      fld.value = digits;
+                    }
+                    if (digits.length !== 10) {
+                      hasInvalid = true;
+                      applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, true, true));
+                    } else {
+                      applyRedMarkWithMessage(fld, "");
+                    }
+                    return;
+                  }
+                  var isRequired = isImportantRequiredField(fld);
+                  if (!isRequired) return;
+                  var val = String(fld.value || "").trim();
+                  var isEmpty = !val || (fld.tagName === "SELECT" && (fld.selectedIndex <= 0 || /select|choose|--/i.test(val)));
+                  if (isEmpty) {
+                    hasInvalid = true;
+                    applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, false, false));
+                  } else {
+                    applyRedMarkWithMessage(fld, "");
+                  }
+                });
+                return hasInvalid;
+              }
+              function bindWorkerRegistrationPhoneValidation() {
+                if (document.body && document.body.dataset.sgPhoneValBound === "1") return;
+                if (document.body) document.body.dataset.sgPhoneValBound = "1";
+                document.addEventListener("input", function(e) {
+                  if (!e.target || isLoginContext(e.target)) return;
+                  if (isWorkerRegisterPhoneInput(e.target)) {
+                    var digits = String(e.target.value || "").replace(/\D/g, "");
+                    if (digits.length > 10) {
+                      digits = digits.slice(0, 10);
+                      e.target.value = digits;
+                    }
+                    if (digits.length === 0) {
+                      applyRedMarkWithMessage(e.target, "");
+                    } else if (digits.length !== 10) {
+                      applyRedMarkWithMessage(e.target, getFieldErrorMessage(e.target, true, true));
+                    } else {
+                      applyRedMarkWithMessage(e.target, "");
+                    }
+                  } else if (e.target.tagName && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) {
+                    var val = String(e.target.value || "").trim();
+                    if (val.length > 0) {
+                      applyRedMarkWithMessage(e.target, "");
+                    }
+                  }
+                }, true);
+                document.addEventListener("change", function(e) {
+                  if (!e.target || isLoginContext(e.target)) return;
+                  if (e.target.tagName === "SELECT") {
+                    var val = String(e.target.value || "").trim();
+                    if (val && e.target.selectedIndex > 0 && !/select|choose|--/i.test(val)) {
+                      applyRedMarkWithMessage(e.target, "");
+                    }
+                  }
+                }, true);
+                document.addEventListener("click", function(e) {
+                  var btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], input[type='submit']") : null;
+                  if (!btn || isLoginContext(btn)) return;
+                  var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
+                  if (/\b(register|generate\s*id|id\s*card|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
+                    var scope = findRegisterScope(btn);
+                    var invalid = validateAndHighlightScope(scope);
+                    if (invalid) {
+                      e.preventDefault();
+                      e.stopImmediatePropagation();
+                      hideWorkerRegistrationErrorPopups();
+                      setTimeout(hideWorkerRegistrationErrorPopups, 30);
+                      setTimeout(hideWorkerRegistrationErrorPopups, 120);
+                    }
+                  }
+                }, true);
+              }
+              function findSectionContentBlock(hdr) {
+                if (!hdr) return null;
+                var cur = hdr.nextElementSibling;
+                while (cur) {
+                  var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+                  if (/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(t) && cur.children.length <= 3 && t.length < 55) {
+                    break;
+                  }
+                  if (cur.children.length > 0 || t.length > 0) {
+                    return cur;
+                  }
+                  cur = cur.nextElementSibling;
+                }
+                return null;
+              }
+              function setArrowText(hdr, open) {
+                if (!hdr) return;
+                var walker = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
+                var n;
+                while ((n = walker.nextNode())) {
+                  var val = n.nodeValue || "";
+                  if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(val)) {
+                    n.nodeValue = val.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, open ? "▲ CLOSE" : "▼ OPEN");
+                  }
+                }
+              }
+              var sgLiveSectionOpen = true;
+              var sgOldSectionOpen = true;
+              function syncWorkerHistorySections() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var els = Array.prototype.slice.call(document.querySelectorAll("div, button, section, header"));
+                  var liveHdr = null;
+                  var oldHdr = null;
+                  for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) continue;
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt || txt.length > 90) continue;
+                    if (!liveHdr && /^live\s*active\s*requests/i.test(txt) && el.children.length >= 1) {
+                      liveHdr = el;
+                    }
+                    if (!oldHdr && /^old\s*work\s*histories/i.test(txt) && el.children.length >= 1) {
+                      oldHdr = el;
+                    }
+                  }
+                  if (liveHdr) {
+                    liveHdr.style.setProperty("display", "", "important");
+                    liveHdr.style.cursor = "pointer";
+                    var liveBody = findSectionContentBlock(liveHdr);
+                    if (liveBody) {
+                      liveBody.style.setProperty("display", sgLiveSectionOpen ? "" : "none", "important");
+                    }
+                    setArrowText(liveHdr, sgLiveSectionOpen);
+                    if (liveHdr.dataset.sgWholeAreaBound !== "1") {
+                      liveHdr.dataset.sgWholeAreaBound = "1";
+                      liveHdr.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopImmediatePropagation();
+                        sgLiveSectionOpen = !sgLiveSectionOpen;
+                        syncWorkerHistorySections();
+                      }, true);
+                    }
+                  }
+                  if (oldHdr) {
+                    oldHdr.style.setProperty("display", "", "important");
+                    oldHdr.style.cursor = "pointer";
+                    var oldBody = findSectionContentBlock(oldHdr);
+                    if (oldBody) {
+                      oldBody.style.setProperty("display", sgOldSectionOpen ? "" : "none", "important");
+                    }
+                    setArrowText(oldHdr, sgOldSectionOpen);
+                    if (oldHdr.dataset.sgWholeAreaBound !== "1") {
+                      oldHdr.dataset.sgWholeAreaBound = "1";
+                      oldHdr.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopImmediatePropagation();
+                        sgOldSectionOpen = !sgOldSectionOpen;
+                        syncWorkerHistorySections();
+                      }, true);
+                    }
+                  }
+                });
+              }
+              window.sgReapplyFixes = function() {
+                updateWelcomePopupBullets();
+                syncClimberEverywhere();
+                ensureTrackSubtext();
+                shortenWorkerAuthLabel();
+                applyImportantStarMarkings();
+                bindWorkerRegistrationPhoneValidation();
+                hideWorkerRegistrationErrorPopups();
+                syncWorkerHistorySections();
+                rearrangeDashboardForBusyLife();
+                updateCleanerAndWelderIcons();
+              };
+              window.addEventListener("sahaayamgo:refreshDashboard", function() {
+                setTimeout(window.sgReapplyFixes, 60);
+                setTimeout(window.sgReapplyFixes, 250);
+                setTimeout(window.sgReapplyFixes, 700);
+              });
+              document.addEventListener("DOMContentLoaded", function() {
+                bindExitModal();
+                window.sgReapplyFixes();
+              });
+              window.addEventListener("load", function() {
+                bindExitModal();
+                window.sgReapplyFixes();
+                setInterval(function() {
+                  syncWorkerHistorySections();
+                  applyImportantStarMarkings();
+                }, 350);
+                setTimeout(window.sgReapplyFixes, 350);
+                setTimeout(window.sgReapplyFixes, 900);
+                if (document.body && !document.body.dataset.sgObserverAttached) {
+                  document.body.dataset.sgObserverAttached = "1";
+                  var obs = new MutationObserver(function() {
+                    if (sgIsSortingDashboard) return;
+                    updateWelcomePopupBullets();
+                    syncClimberEverywhere();
+                    ensureTrackSubtext();
+                    shortenWorkerAuthLabel();
+                    applyImportantStarMarkings();
+                    hideWorkerRegistrationErrorPopups();
+                    syncWorkerHistorySections();
+                    rearrangeDashboardForBusyLife();
+                    updateCleanerAndWelderIcons();
+                  });
+                  obs.observe(document.body, { childList: true, subtree: true });
+                }
+              });
+            })();
+          </script>
+          """
+              if "id=\"sahaayamSplash\"" not in html:
+                  lower_html = html.lower()
+                  idx = lower_html.find("<body")
+                  if idx != -1:
+                      gt_idx = html.find(">", idx)
+                      if gt_idx != -1:
+                          html = html[:gt_idx + 1] + splash_block + html[gt_idx + 1:]
+                  else:
+                      html = splash_block + html
+              with open(asset_html_path, "w", encoding="utf-8") as f:
+                  f.write(html)
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          candidates = ["logo.png", "icon.png", "logo.jpg", "logo.jpeg", "icon.jpg", "icon.jpeg", "logo.webp", "icon.webp"]
+          src_img = None
+          for c in candidates:
+              if os.path.exists(c):
+                  src_img = c
+                  break
+          if src_img is None:
+              for ext in ["*.png", "*.jpg", "*.jpeg", "*.webp"]:
+                  files = [f for f in glob.glob(ext) if f.lower() != "index.html"]
+                  if files:
+                      src_img = files[0]
+                      break
+          print("Using logo image:", src_img)
+          def make_cover_square(img, target_px, zoom=1.08):
+              img = img.convert("RGBA")
+              w, h = img.size
+              base_side = min(w, h)
+              crop_side = max(1, int(base_side / zoom))
+              left = max(0, (w - crop_side) // 2)
+              top = max(0, (h - crop_side) // 2)
+              right = min(w, left + crop_side)
+              bottom = min(h, top + crop_side)
+              cropped = img.crop((left, top, right, bottom))
+              return cropped.resize((target_px, target_px), Image.Resampling.LANCZOS)
+          for folder, px in sizes.items():
+              out_dir = os.path.join("app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              if src_img:
+                  im = Image.open(src_img)
+                  cover_img = make_cover_square(im, px, zoom=1.08)
+                  cover_img.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+                  cover_img.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+              else:
+                  fallback = Image.new("RGBA", (px, px), (24, 119, 242, 255))
+                  fallback.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+                  fallback.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+          PYEOF
+      - name: Decode Signing Keystore if Configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > sahaayamgo-release.jks
           fi
-
-          if [ -f "logo.png" ]; then
-            cp logo.png bundle_out/logo.png
-          fi
-
-      - name: Upload bundle artifact
+      - name: Setup Android SDK & Build APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          gradle wrapper --gradle-version 8.7
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: sahaayamgo-bundle
-          path: bundle_out/
+          name: sahaayamgo-apk
+          path: sahaayamgo.apk
