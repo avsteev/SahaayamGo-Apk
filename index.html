@@ -78,7 +78,13 @@
       align-items: center;
       justify-content: center;
     }
+        @keyframes splashLogoZoomIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     .splash-logo-inner {
+      animation: splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       width: 102px;
       height: 102px;
       border-radius: 24px;
@@ -1987,7 +1993,7 @@
   <div id="customerSpace" class="container">
     <div class="hero-banner">
       <div class="hero-top-row">
-        <span class="hero-pill">14 DISTRICTS • 16 CATEGORIES</span>
+        <span class="hero-pill">14 DISTRICTS • 15 CATEGORIES</span>
         <span class="hero-pill gold-pill">100% FREE</span>
       </div>
       <h2>ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo</h2>
@@ -2262,17 +2268,20 @@
       <div class="charge-box" style="margin-top:0;margin-bottom:10px;">
         <strong>Note:</strong> Send your work request and track live GPS movement &amp; old work histories via "Track My Work Request &amp; Worker". Spare parts or materials replaced are charged separately.
       </div>
-      <div class="form-group">
+      <div class="form-group" id="fgCustName">
         <label>Your Name<span class="req-star">*</span></label>
-        <input type="text" id="custName" placeholder="Enter your name" />
+        <input type="text" id="custName" placeholder="Enter your name" oninput="clearFieldError('custName', 'errCustName')" />
+        <div id="errCustName" class="inline-field-error hidden"></div>
       </div>
-      <div class="form-group">
+      <div class="form-group" id="fgCustPhone">
         <label>Your Phone Number<span class="req-star">*</span></label>
-        <input type="text" id="custPhone" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10-digit mobile number" oninput="this.value = String(this.value || '').replace(/\D/g, '').slice(0, 10)" />
+        <input type="text" id="custPhone" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10-digit mobile number" oninput="handleCustPhoneInput()" />
+        <div id="errCustPhone" class="inline-field-error hidden"></div>
       </div>
-      <div class="form-group">
+      <div class="form-group" id="fgCustLoc">
         <label>Your Location<span class="req-star">*</span></label>
-        <input type="text" id="custLocation" placeholder="District, town, or exact location" />
+        <input type="text" id="custLocation" placeholder="District, town, or exact location" oninput="clearFieldError('custLocation', 'errCustLoc')" />
+        <div id="errCustLoc" class="inline-field-error hidden"></div>
       </div>
       <div class="form-group">
         <label>Work Details</label>
@@ -2315,7 +2324,7 @@
     </button>
     <button class="nav-btn" id="navReg" onclick="switchMainSpace('register')">
       <span class="nav-icon">🛠️</span>
-      <span class="nav-en" id="navRegEn">Register / Login</span>
+      <span class="nav-en" id="navRegEn">Register Worker</span>
     </button>
   </div>
 
@@ -2841,8 +2850,7 @@
       "Cleaning & Pest": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M16 5L22 11L12.5 20.5L6.5 14.5L16 5Z" fill="#EC4899" stroke="#BE185D" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 14.5L4.5 22.5L12.5 20.5" fill="#F472B6" stroke="#BE185D" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
       "Tiling & Flooring": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="5" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="5" y="15" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/></svg>`,
       "Home Appliance": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="20" rx="3.5" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="14" cy="14.5" r="4.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="10" cy="8" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="8" r="1.2" fill="#FFFFFF"/></svg>`,
-      "Coconut Climber": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 11V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/><path d="M14 10C10.5 6.5 6.5 7 4.5 10C8 9.5 11.5 10 14 10Z" fill="#16A34A"/><path d="M14 10C17.5 6.5 21.5 7 23.5 10C20 9.5 16.5 10 14 10Z" fill="#22C55E"/><circle cx="12.5" cy="12" r="1.8" fill="#92400E"/><circle cx="15.5" cy="12" r="1.8" fill="#92400E"/></svg>`,
-      "Respiratory": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 5V14" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/><path d="M14 14L8.5 17.5C7.2 18.3 6.5 19.7 6.5 21.3V22.5C6.5 23.6 7.4 24.5 8.5 24.5H10.5C11.6 24.5 12.5 23.6 12.5 22.5V16.5" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 14L19.5 17.5C20.8 18.3 21.5 19.7 21.5 21.3V22.5C21.5 23.6 20.6 24.5 19.5 24.5H17.5C16.4 24.5 15.5 23.6 15.5 22.5V16.5" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.4" stroke-linejoin="round"/></svg>`
+      "Mobile Puncture": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9.5" fill="#1E293B" stroke="#0F172A" stroke-width="1.4"/><circle cx="14" cy="14" r="4.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="#0F172A"/><path d="M18.5 6.5L22.5 10.5" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/></svg>`
     };
 
     const categories = [
@@ -2860,8 +2868,7 @@
       { id: "Cleaning & Pest", name: "Cleaning", rate: "₹400 - ₹1200", bg: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)" },
       { id: "Tiling & Flooring", name: "Tile Work", rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%)" },
       { id: "Home Appliance", name: "Appliances", rate: "₹300 - ₹800", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)" },
-      { id: "Coconut Climber", name: "Climber", rate: "₹45 - ₹65 / tree", bg: "linear-gradient(135deg, #dcfce7 0%, #86efac 100%)" },
-      { id: "Respiratory", name: "Respiratory", rate: "₹350 - ₹850", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)" }
+      { id: "Mobile Puncture", name: "Mobile Puncture", rate: "₹250 - ₹650", bg: "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)" }
     ].map(c => ({ ...c, icon: MODERN_CATEGORY_SVGS[c.id] }));
 
     const ALL_CUSTOM_MENUS = ["topAreaDropdown", "listAreaMenu", "adminStatusMenu", "regCatMenu", "regAreaMenu"];
@@ -3183,6 +3190,8 @@
       renderInlineSearch();
 
       setListAreaSelection("ALL");
+      workers = normalizeCategoriesList(workers);
+      try { localStorage.setItem(KEY_WORKERS, JSON.stringify(workers)); } catch (e) {}
       updateCategories();
 
       if (!document.getElementById("listView").classList.contains("hidden")) {
@@ -3385,6 +3394,12 @@
 
     window.addEventListener("load", () => {
       resetWorkerFormAndSelfie();
+      const logoInnerEl = document.querySelector("#splash .splash-logo-inner");
+      if (logoInnerEl) {
+        logoInnerEl.style.animation = "none";
+        void logoInnerEl.offsetWidth;
+        logoInnerEl.style.animation = "splashLogoZoomIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards";
+      }
       const startTs = Date.now();
       const fillEl = document.getElementById("splashProgressFill");
       const countEl = document.getElementById("splashCountdownTxt");
@@ -3435,8 +3450,7 @@
         "Cleaning & Pest": "Home/office deep cleaning, tank cleaning & pest control service",
         "Tiling & Flooring": "Floor & wall tile laying, granite polishing & bathroom tile work",
         "Home Appliance": "Mixer grinder, washing machine, microwave & geyser repair",
-        "Coconut Climber": "Safe coconut harvesting, tree top cleaning & old leaf removal",
-        "Respiratory": "Nebulizer setup, oxygen concentrator & respiratory care support"
+        "Mobile Puncture": "24x7 mobile tyre puncture repair, tube replacement & wheel air service for bike & car"
       };
 
       const chargeByCat = {
@@ -3515,14 +3529,31 @@
 
     const defaultWorkers = create500DemoWorkersAllDistrictsAndCategories();
 
+    function normalizeCategoriesList(list) {
+      return (list || [])
+        .filter(w => String(w.cat || "").toLowerCase() !== "respiratory")
+        .map(w => {
+          if (String(w.cat || "").toLowerCase() === "coconut climber") {
+            return {
+              ...w,
+              cat: "Mobile Puncture",
+              charge: w.charge && !w.charge.includes("/ tree") ? w.charge : "₹250 - ₹650",
+              skills: w.skills && !w.skills.toLowerCase().includes("coconut") ? w.skills : "24x7 mobile tyre puncture repair, tube replacement & wheel air service for bike & car"
+            };
+          }
+          return w;
+        });
+    }
+
     let workers = JSON.parse(localStorage.getItem(KEY_WORKERS) || "null") || [...defaultWorkers];
-    workers = workers.map(w => ({
+    workers = normalizeCategoriesList(workers).map(w => ({
       ...w,
       isOnline: w.isOnline === undefined ? true : w.isOnline,
       ratingSum: w.ratingSum || 0,
       ratingCount: w.ratingCount || 0,
       lastReview: w.lastReview || ""
     }));
+    try { localStorage.setItem(KEY_WORKERS, JSON.stringify(workers)); } catch (e) {}
 
     let requests = JSON.parse(localStorage.getItem(KEY_REQUESTS) || "[]");
     let activeWorkerId = localStorage.getItem(KEY_ACTIVE_WORKER) || "";
@@ -4213,7 +4244,7 @@
       `).join("");
 
       const activeW = workers.find(w => w.id === activeWorkerId);
-      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Register / Login";
+      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Register Worker";
     }
 
     window.switchMainSpace = function(space) {
@@ -4472,29 +4503,69 @@
       const modalLoc = document.getElementById("custLocation");
       if (modalLoc) modalLoc.value = defaultArea;
 
+      clearRequestFormErrors();
       document.getElementById("requestModal").classList.remove("hidden");
     };
 
     window.closeRequestModal = function() {
+      clearRequestFormErrors();
       document.getElementById("requestModal").classList.add("hidden");
     };
 
+    window.handleCustPhoneInput = function() {
+      const phoneEl = document.getElementById("custPhone");
+      if (!phoneEl) return;
+      const digitsOnly = String(phoneEl.value || "").replace(/\D/g, "").slice(0, 10);
+      phoneEl.value = digitsOnly;
+      if (digitsOnly.length === 0) {
+        clearFieldError("custPhone", "errCustPhone");
+      } else if (digitsOnly.length < 10) {
+        setFieldError("custPhone", "errCustPhone", "Please enter a valid 10-digit mobile number");
+      } else {
+        clearFieldError("custPhone", "errCustPhone");
+      }
+    };
+
+    function clearRequestFormErrors() {
+      clearFieldError("custName", "errCustName");
+      clearFieldError("custPhone", "errCustPhone");
+      clearFieldError("custLocation", "errCustLoc");
+    }
+
     document.getElementById("confirmReqBtn").addEventListener("click", () => {
       if (!targetWorkerForReq) return;
+      clearRequestFormErrors();
+
       const custName = document.getElementById("custName").value.trim();
       const custPhone = document.getElementById("custPhone").value.trim().replace(/\D/g, "");
       const typedLoc = document.getElementById("custLocation").value.trim();
       const topSelVal = document.getElementById("topAreaSelect").value;
-      const custLocation = typedLoc || currentCustomerLocation || topSelVal || targetWorkerForReq.area;
+      const custLocation = typedLoc || currentCustomerLocation || topSelVal || "";
       const note = document.getElementById("custWorkNote").value.trim() || "Work needed";
 
-      if (!custName || custPhone.length < 10 || !custLocation) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORK REQUEST",
-          title: "Missing Required Details",
-          message: "Please fill Name (*), Location (*), and a valid 10-digit Phone Number (*)."
-        });
+      let hasError = false;
+      let firstInvalidEl = null;
+
+      if (!custName) {
+        setFieldError("custName", "errCustName", "Please fill your name");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("custName");
+      }
+      if (custPhone.length !== 10) {
+        setFieldError("custPhone", "errCustPhone", "Please enter a valid 10-digit mobile number");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("custPhone");
+      }
+      if (!custLocation) {
+        setFieldError("custLocation", "errCustLoc", "Please enter your location");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("custLocation");
+      }
+
+      if (hasError) {
+        if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === "function") {
+          firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
 
