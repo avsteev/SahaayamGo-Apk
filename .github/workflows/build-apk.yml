@@ -563,7 +563,7 @@ jobs:
                 String js = "(function() {" +
                     "  var modal = document.getElementById('customerTrackModal');" +
                     "  if (modal && !modal.classList.contains('hidden')) { return; }" +
-                    "  document.querySelectorAll('input[type="file"]').forEach(function(el){ el.value = ''; });" +
+                    "  document.querySelectorAll('input[type=\"file\"]').forEach(function(el){ el.value = ''; });" +
                     "  document.querySelectorAll('form').forEach(function(f){ try { f.reset(); } catch(e){} });" +
                     "  if (typeof window.resetWorkerForm === 'function') { try { window.resetWorkerForm(); } catch(e){} }" +
                     "  if (typeof window.clearSelfie === 'function') { try { window.clearSelfie(); } catch(e){} }" +
