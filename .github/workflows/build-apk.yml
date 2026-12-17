@@ -1,4 +1,4 @@
-name: Build SahaayamGo Web & Android APK
+name: Build & Deploy SahaayamGo Web App
 
 on:
   workflow_dispatch:
@@ -7,90 +7,78 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
-  prepare-and-verify:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify SahaayamGo index_4.html and assets
+      - name: Verify SahaayamGo HTML and logo assets
         run: |
-          echo "Checking project files..."
-          ls -la
-          test -f index_4.html || test -f index.html
-          test -f logo.png && echo "logo.png found" || echo "Warning: logo.png not found in root"
-
-      - name: Generate synced app manifest from index_4.html config
-        run: |
-          mkdir -p dist/www
-          if [ -f index_4.html ]; then
-            cp index_4.html dist/www/index.html
-            cp index_4.html dist/www/index_4.html
-          else
-            cp index.html dist/www/index.html
+          if [ ! -f "index_4.html" ] && [ ! -f "index.html" ]; then
+            echo "Error: Neither index_4.html nor index.html found in repository root."
+            exit 1
           fi
-          [ -f logo.png ] && cp logo.png dist/www/logo.png || true
+          if [ ! -f "logo.png" ]; then
+            echo "Warning: logo.png not found in repository root. Make sure logo.png is uploaded for ./logo.png?v=2."
+          fi
 
-          cat << 'EOF' > dist/sahaayamgo-runtime-manifest.json
+      - name: Prepare web bundle in public/
+        run: |
+          rm -rf public
+          mkdir -p public
+          if [ -f "index_4.html" ]; then
+            cp index_4.html public/index.html
+            cp index_4.html public/index_4.html
+          else
+            cp index.html public/index.html
+          fi
+          if [ -f "logo.png" ]; then
+            cp logo.png public/logo.png
+          fi
+          cat << 'EOF' > public/manifest.json
           {
-            "appName": "SahaayamGo",
+            "name": "SahaayamGo",
+            "short_name": "SahaayamGo",
             "version": "1.0.1",
-            "author": "STEEVIN",
-            "splashDurationMs": 6000,
-            "splashTickMs": 150,
-            "adminSecretCode": "SGADMIN",
-            "storageKeys": {
-              "workers": "sahaayamgo_workers_kerala_v1_0_1_worker_v1",
-              "requests": "sahaayamgo_requests_kerala_v1_0_1_worker_v1",
-              "activeWorker": "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
-            },
-            "tracking": {
-              "pullDownCloseThresholdPx": 90,
-              "liveMovementIntervalMs": 1200,
-              "assumedSpeedKmh": 28,
-              "defaultCoords": [10.7867, 76.6548]
-            },
-            "categoriesCount": 15,
-            "districtsCount": 14,
-            "demoWorkersCount": 500
+            "start_url": "./index.html",
+            "display": "standalone",
+            "background_color": "#064e3b",
+            "theme_color": "#064e3b",
+            "icons": [
+              {
+                "src": "./logo.png",
+                "sizes": "512x512",
+                "type": "image/png"
+              }
+            ]
           }
           EOF
-          cat dist/sahaayamgo-runtime-manifest.json
 
-      - name: Setup JDK 17 and Android SDK
-        uses: actions/setup-java@v4
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          distribution: temurin
-          java-version: "17"
+          path: ./public
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
 
-      - name: Build Android APK if Gradle project exists
-        run: |
-          if [ -f "gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          elif [ -f "android/gradlew" ]; then
-            cd android
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            echo "No Android Gradle wrapper found yet. Web bundle prepared in dist/www."
-          fi
-
-      - name: Upload web bundle artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sahaayamgo-web-bundle
-          path: dist/
-
-      - name: Upload debug APK if built
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sahaayamgo-debug-apk
-          path: "**/*.apk"
-          if-no-files-found: ignore
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
