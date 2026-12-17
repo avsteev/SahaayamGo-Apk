@@ -1987,7 +1987,7 @@
   <div id="customerSpace" class="container">
     <div class="hero-banner">
       <div class="hero-top-row">
-        <span class="hero-pill">14 DISTRICTS • 15 CATEGORIES</span>
+        <span class="hero-pill">14 DISTRICTS • 16 CATEGORIES</span>
         <span class="hero-pill gold-pill">100% FREE</span>
       </div>
       <h2>ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo</h2>
@@ -2214,12 +2214,12 @@
 
         <div class="form-group" id="fgCharge">
           <label>Labour Charge on ID Card<span class="req-star">*</span></label>
-          <input type="text" id="regCharge" placeholder="e.g. ₹250 - ₹600 (Materials/spare extra)" oninput="clearFieldError('regCharge', 'errRegCharge')" />
+          <input type="text" id="regCharge" inputmode="numeric" pattern="[0-9]*" placeholder="Enter numbers only (e.g. 500)" oninput="handleNumericOnlyInput('regCharge', 'errRegCharge', 'Please enter numbers only (letters not allowed)')" />
           <div id="errRegCharge" class="inline-field-error hidden"></div>
         </div>
         <div class="form-group" id="fgExp">
           <label>Experience<span class="req-star">*</span></label>
-          <input type="text" id="regExp" placeholder="e.g. 7 years experience" oninput="clearFieldError('regExp', 'errRegExp')" />
+          <input type="text" id="regExp" inputmode="numeric" pattern="[0-9]*" placeholder="Enter years in numbers only (e.g. 7)" oninput="handleNumericOnlyInput('regExp', 'errRegExp', 'Please enter numbers only (letters not allowed)')" />
           <div id="errRegExp" class="inline-field-error hidden"></div>
         </div>
         <div class="form-group" id="fgSkills">
@@ -2239,7 +2239,7 @@
         </div>
         <div class="form-group" id="fgPhone">
           <label>Phone Number<span class="req-star">*</span></label>
-          <input type="tel" id="regPhone" maxlength="10" placeholder="10-digit mobile number" oninput="handleRegPhoneInput()" />
+          <input type="text" id="regPhone" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10-digit mobile number" oninput="handleRegPhoneInput()" />
           <div id="errRegPhone" class="inline-field-error hidden"></div>
         </div>
         <button class="submit-btn" id="regSubmitBtn">✨ Register Free &amp; Generate ID Card</button>
@@ -2268,7 +2268,7 @@
       </div>
       <div class="form-group">
         <label>Your Phone Number<span class="req-star">*</span></label>
-        <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+        <input type="text" id="custPhone" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10-digit mobile number" oninput="this.value = String(this.value || '').replace(/\D/g, '').slice(0, 10)" />
       </div>
       <div class="form-group">
         <label>Your Location<span class="req-star">*</span></label>
@@ -2297,7 +2297,7 @@
         <div class="form-group" style="margin-bottom:0;">
           <label>Enter Your Phone Number</label>
           <div class="login-row">
-            <input type="tel" id="trackPhoneInput" class="login-input" placeholder="10-digit mobile number" oninput="renderCustomerTrackedOrders()" />
+            <input type="text" id="trackPhoneInput" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="login-input" placeholder="10-digit mobile number" oninput="this.value = String(this.value || '').replace(/\D/g, '').slice(0, 10); renderCustomerTrackedOrders()" />
             <button type="button" class="login-btn" onclick="renderCustomerTrackedOrders()">Track</button>
           </div>
         </div>
@@ -2385,6 +2385,19 @@
       if (errEl) {
         errEl.textContent = "";
         errEl.classList.add("hidden");
+      }
+    };
+
+    window.handleNumericOnlyInput = function(inputId, errId, errMsg) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const before = String(el.value || "");
+      const cleaned = before.replace(/\D/g, "");
+      el.value = cleaned;
+      if (before !== cleaned) {
+        setFieldError(inputId, errId, errMsg || "Please enter numbers only (letters not allowed)");
+      } else if (cleaned.length > 0) {
+        clearFieldError(inputId, errId);
       }
     };
 
@@ -2828,7 +2841,8 @@
       "Cleaning & Pest": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M16 5L22 11L12.5 20.5L6.5 14.5L16 5Z" fill="#EC4899" stroke="#BE185D" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 14.5L4.5 22.5L12.5 20.5" fill="#F472B6" stroke="#BE185D" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
       "Tiling & Flooring": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="5" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="5" y="15" width="8" height="8" rx="1.5" fill="#A5B4FC" stroke="#4338CA" stroke-width="1.2"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="#6366F1" stroke="#4338CA" stroke-width="1.2"/></svg>`,
       "Home Appliance": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="20" rx="3.5" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="14" cy="14.5" r="4.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/><circle cx="10" cy="8" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="8" r="1.2" fill="#FFFFFF"/></svg>`,
-      "Coconut Climber": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 11V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/><path d="M14 10C10.5 6.5 6.5 7 4.5 10C8 9.5 11.5 10 14 10Z" fill="#16A34A"/><path d="M14 10C17.5 6.5 21.5 7 23.5 10C20 9.5 16.5 10 14 10Z" fill="#22C55E"/><circle cx="12.5" cy="12" r="1.8" fill="#92400E"/><circle cx="15.5" cy="12" r="1.8" fill="#92400E"/></svg>`
+      "Coconut Climber": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 11V24" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/><path d="M14 10C10.5 6.5 6.5 7 4.5 10C8 9.5 11.5 10 14 10Z" fill="#16A34A"/><path d="M14 10C17.5 6.5 21.5 7 23.5 10C20 9.5 16.5 10 14 10Z" fill="#22C55E"/><circle cx="12.5" cy="12" r="1.8" fill="#92400E"/><circle cx="15.5" cy="12" r="1.8" fill="#92400E"/></svg>`,
+      "Respiratory": `<svg width="21" height="21" viewBox="0 0 28 28" fill="none"><path d="M14 5V14" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/><path d="M14 14L8.5 17.5C7.2 18.3 6.5 19.7 6.5 21.3V22.5C6.5 23.6 7.4 24.5 8.5 24.5H10.5C11.6 24.5 12.5 23.6 12.5 22.5V16.5" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 14L19.5 17.5C20.8 18.3 21.5 19.7 21.5 21.3V22.5C21.5 23.6 20.6 24.5 19.5 24.5H17.5C16.4 24.5 15.5 23.6 15.5 22.5V16.5" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.4" stroke-linejoin="round"/></svg>`
     };
 
     const categories = [
@@ -2846,7 +2860,8 @@
       { id: "Cleaning & Pest", name: "Cleaning", rate: "₹400 - ₹1200", bg: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)" },
       { id: "Tiling & Flooring", name: "Tile Work", rate: "₹650 - ₹1100", bg: "linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%)" },
       { id: "Home Appliance", name: "Appliances", rate: "₹300 - ₹800", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)" },
-      { id: "Coconut Climber", name: "Climber", rate: "₹45 - ₹65 / tree", bg: "linear-gradient(135deg, #dcfce7 0%, #86efac 100%)" }
+      { id: "Coconut Climber", name: "Climber", rate: "₹45 - ₹65 / tree", bg: "linear-gradient(135deg, #dcfce7 0%, #86efac 100%)" },
+      { id: "Respiratory", name: "Respiratory", rate: "₹350 - ₹850", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)" }
     ].map(c => ({ ...c, icon: MODERN_CATEGORY_SVGS[c.id] }));
 
     const ALL_CUSTOM_MENUS = ["topAreaDropdown", "listAreaMenu", "adminStatusMenu", "regCatMenu", "regAreaMenu"];
@@ -2908,7 +2923,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\\'");
+            const esc = item.value.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectListAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -2981,7 +2996,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
-            const esc = c.id.replace(/'/g, "\\'");
+            const esc = c.id.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
@@ -3020,7 +3035,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = item.value && cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\\'");
+            const esc = item.value.replace(/'/g, "\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3071,7 +3086,7 @@
 
       listEl.innerHTML = filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
-        const escapedVal = item.value.replace(/'/g, "\\'");
+        const escapedVal = item.value.replace(/'/g, "\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
             <span>${item.label}</span>
@@ -3217,7 +3232,7 @@
     }
 
     function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return s.replace(/[.*+?^${}()|[\]\]/g, "\$&");
     }
 
     function matchKnownArea(text) {
@@ -3232,12 +3247,12 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/\bpala\b/.test(raw) && !/\bpalakkad\b/.test(raw)) return area;
+          if (/pala/.test(raw) && !/palakkad/.test(raw)) return area;
           continue;
         }
         const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
-        const reArea = new RegExp(`\\b${escapeRegex(lowArea)}\\b`, "i");
-        const reClean = clean.length >= 4 ? new RegExp(`\\b${escapeRegex(clean)}\\b`, "i") : null;
+        const reArea = new RegExp(`\b${escapeRegex(lowArea)}\b`, "i");
+        const reClean = clean.length >= 4 ? new RegExp(`\b${escapeRegex(clean)}\b`, "i") : null;
         if (reArea.test(raw) || (reClean && reClean.test(raw))) {
           return area;
         }
@@ -3420,7 +3435,8 @@
         "Cleaning & Pest": "Home/office deep cleaning, tank cleaning & pest control service",
         "Tiling & Flooring": "Floor & wall tile laying, granite polishing & bathroom tile work",
         "Home Appliance": "Mixer grinder, washing machine, microwave & geyser repair",
-        "Coconut Climber": "Safe coconut harvesting, tree top cleaning & old leaf removal"
+        "Coconut Climber": "Safe coconut harvesting, tree top cleaning & old leaf removal",
+        "Respiratory": "Nebulizer setup, oxygen concentrator & respiratory care support"
       };
 
       const chargeByCat = {
@@ -3428,7 +3444,8 @@
         "Auto & Taxi": "Meter / Trip based", "AC Mechanic": "₹350 - ₹900", "CCTV": "₹400 - ₹1000",
         "Solar & Inverter": "₹450 - ₹1100", "Carpenter": "₹450 - ₹950", "Mason": "₹650 - ₹1100",
         "Painter": "₹550 - ₹950", "Welder": "₹500 - ₹950", "Cleaning & Pest": "₹400 - ₹1200",
-        "Tiling & Flooring": "₹650 - ₹1100", "Home Appliance": "₹300 - ₹800", "Coconut Climber": "₹45 - ₹65 / tree"
+        "Tiling & Flooring": "₹650 - ₹1100", "Home Appliance": "₹300 - ₹800", "Coconut Climber": "₹45 - ₹65 / tree",
+        "Respiratory": "₹350 - ₹850"
       };
 
       const list = [];
@@ -3552,7 +3569,10 @@
     function buildCompactWorkerSelfIdHtml(w) {
       const cardNo = w.cardNo || "SG-201";
       const catMeta = getCategoryMeta(w.cat);
-      const labourCharge = w.charge || catMeta.rate;
+      const rawCharge = String(w.charge || "").replace(/\D/g, "");
+      const labourCharge = rawCharge ? `₹${rawCharge}` : catMeta.rate;
+      const rawExp = String(w.exp || "").replace(/\D/g, "");
+      const expText = rawExp ? `${rawExp} Yrs` : (w.exp || "");
       const isOnline = w.isOnline !== false;
       const statusText = isOnline ? "🟢 Online" : "⚪ Offline";
 
@@ -3567,7 +3587,7 @@
               <div class="id-photo-box">${getPhotoHtml(w)}</div>
               <div class="id-main-info">
                 <div class="id-name">${w.name}</div>
-                <div class="id-role">${catMeta.name}</div>
+                <div class="id-role">${catMeta.name}${expText ? ` • ${expText}` : ""}</div>
                 ${getWorkerRatingBadge(w)}
               </div>
             </div>
@@ -4536,7 +4556,7 @@
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "DISMISSED";
       persist();
-      if (!requests.some(x => String(r.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
+      if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
 
@@ -4562,7 +4582,7 @@
         `;
       }
 
-      const safeCust = String(r.custName || "").replace(/'/g, "\\'");
+      const safeCust = String(r.custName || "").replace(/'/g, "\'");
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
@@ -4642,7 +4662,7 @@
       `;
 
       document.getElementById("workerRequestsList").innerHTML =
-        workerHistoryTab === "OLD" ? (oldBlock + liveBlock) : (liveBlock + oldBlock);
+        workerHistoryTab === "OLD" ? oldBlock : liveBlock;
     }
 
     document.getElementById("regSubmitBtn").addEventListener("click", () => {
@@ -4651,8 +4671,10 @@
       const name = document.getElementById("regName").value.trim();
       const cat = document.getElementById("regCat").value.trim();
       const area = (document.getElementById("regArea").value.trim() || document.getElementById("regAreaSelect").value.trim());
-      const charge = document.getElementById("regCharge").value.trim();
-      const exp = document.getElementById("regExp").value.trim();
+      const chargeDigits = document.getElementById("regCharge").value.trim().replace(/\D/g, "");
+      const charge = chargeDigits ? `₹${chargeDigits}` : "";
+      const expDigits = document.getElementById("regExp").value.trim().replace(/\D/g, "");
+      const exp = expDigits ? `${expDigits} yrs experience` : "";
       const skills = document.getElementById("regSkills").value.trim() || `${cat} & general service`;
       const rawPhone = document.getElementById("regPhone").value.trim().replace(/\D/g, "");
 
