@@ -3232,7 +3232,7 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/ pala /.test(raw) && !/ palakkad /.test(raw)) return area;
+          if (/pala/.test(raw) && !/palakkad/.test(raw)) return area;
           continue;
         }
         const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
