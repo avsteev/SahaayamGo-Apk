@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 46
+              versionCode 48
               versionName "1.0.1"
             }
             signingConfigs {
@@ -714,14 +714,14 @@ jobs:
             #sahaayamCloseBadge {
               display: inline-flex;
               align-items: center;
-              gap: 6px;
+              justify-content: center;
               background: linear-gradient(135deg, #064e3b, #059669);
               color: #ffffff;
-              font-size: 11px;
-              font-weight: 700;
-              letter-spacing: 0.5px;
-              padding: 5px 12px;
-              border-radius: 999px;
+              font-size: 11.5px;
+              font-weight: 800;
+              letter-spacing: 0.6px;
+              padding: 6px 16px;
+              border-radius: 9999px;
               margin-bottom: 12px;
             }
             #sahaayamCloseTitle {
@@ -774,11 +774,11 @@ jobs:
           <div id="sahaayamCloseModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sahaayamCloseTitle">
             <div id="sahaayamCloseCard">
               <div id="sahaayamCloseBadge">SAHAAYAMGO</div>
-              <h3 id="sahaayamCloseTitle">Are you sure you want to close?</h3>
-              <p id="sahaayamCloseSub">Exit SahaayamGo and return to your home screen.</p>
+              <h3 id="sahaayamCloseTitle">Are you sure to exit?</h3>
+              <p id="sahaayamCloseSub">Closing the app will take you back to your home screen.</p>
               <div class="sg-close-actions">
-                <button type="button" id="sgStayBtn" class="sg-btn-stay">Stay</button>
-                <button type="button" id="sgExitBtn" class="sg-btn-exit">Close App</button>
+                <button type="button" id="sgStayBtn" class="sg-btn-stay">No</button>
+                <button type="button" id="sgExitBtn" class="sg-btn-exit">Yes, Close</button>
               </div>
             </div>
           </div>
@@ -855,8 +855,9 @@ jobs:
 
               safeRun(function enforceWelcomePopupExactCopy() {
                 var foodPattern = /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*|ഫുഡ്\s*ഡെലിവറി\s*|food\s*delivery\s*app\s*like\s*|food\s*delivery\s*/gi;
-                var gpsTarget = "Live GPS Movement: റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം.";
-                var histTarget = "Live vs Old Histories: നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം.";
+                var gpsTarget = "Live GPS Movement: വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.";
+                var histTarget = "Live vs Old Histories: നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ \"Old Work Histories\" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്.";
+                var extraIntroTarget = "വിശ്വസ്തരായ ലോക്കൽ വർക്കർമാരെ വേഗത്തിലും സുരക്ഷിതമായും കണ്ടെത്താം — എളുപ്പത്തിൽ ബുക്ക് ചെയ്യാം, തത്സമയം ട്രാക്ക് ചെയ്യാം.";
 
                 function syncPopupText() {
                   safeRun(function() {
@@ -869,11 +870,14 @@ jobs:
                         node.nodeValue = v.replace(foodPattern, "").replace(/\s{2,}/g, " ");
                         v = node.nodeValue;
                       }
-                      if (/live\s*gps\s*movement\s*:/i.test(v) && /ട്രാക്ക്\s*ചെയ്യാം/i.test(v)) {
+                      if (/live\s*gps\s*movement\s*:/i.test(v) && (v.indexOf("ട്രാക്ക്") !== -1 || v.indexOf("മൂവ്") !== -1)) {
                         node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsTarget);
                       }
-                      if (/live\s*vs\s*old\s*histories\s*:/i.test(v) && /ഹിസ്റ്ററിയിലും/i.test(v)) {
+                      if (/live\s*vs\s*old\s*histories\s*:/i.test(v) && (v.indexOf("ഹിസ്റ്ററിയിലും") !== -1 || v.indexOf("റിക്വസ്റ്റുകൾ") !== -1)) {
                         node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, histTarget);
+                      }
+                      if (v.indexOf("വർക്കേഴ്സുമായി എളുപ്പത്തിൽ ബന്ധപ്പെടാവുന്ന") !== -1 && v.indexOf("ട്രാക്ക് ചെയ്യാം") === -1) {
+                        node.nodeValue = extraIntroTarget;
                       }
                     }
                   });
@@ -952,7 +956,7 @@ jobs:
                       if (el.children.length > 1) return;
                       var raw = (el.textContent || "").trim();
                       if (!raw || raw.length > 55) return;
-                      if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                      if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login|worker\s*auth)$/i.test(raw)) {
                         if (raw !== "Worker Auth") {
                           el.textContent = "Worker Auth";
                         }
