@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 55
+              versionCode 56
               versionName "1.0.1"
             }
             signingConfigs {
@@ -996,12 +996,29 @@ jobs:
                   var items = Array.prototype.slice.call(document.querySelectorAll("li, p, div, span"));
                   for (var i = 0; i < items.length; i++) {
                     var el = items[i];
-                    if (el.children.length > 1) continue;
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) continue;
                     var rawText = (el.textContent || "").trim();
-                    if (/live\s*gps\s*movement\s*:/i.test(rawText) && rawText.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
+                    if (!rawText || rawText.length > 220) continue;
+
+                    var hasGps = /live\s*gps\s*movement\s*:/i.test(rawText);
+                    var hasHist = /live\s*vs\s*old\s*histories\s*:/i.test(rawText);
+                    if (!hasGps && !hasHist) continue;
+
+                    var nestedMatches = Array.prototype.slice.call(el.querySelectorAll("li, p, div, span")).filter(function(ch) {
+                      var ct = (ch.textContent || "").trim();
+                      return /live\s*gps\s*movement\s*:|live\s*vs\s*old\s*histories\s*:/i.test(ct) && ct.length < rawText.length;
+                    });
+                    if (nestedMatches.length > 0) continue;
+
+                    var isInsidePopup = !!(el.closest && el.closest('[role="dialog"], .modal, [class*="modal"], [class*="popup"], [class*="welcome"], [id*="modal"], [id*="popup"], [id*="welcome"]'));
+                    if (!isInsidePopup && !/free\s*request\s*:/i.test(rawText) && !/close\s*and\s*continue/i.test((el.parentElement && el.parentElement.textContent) || "")) {
+                      continue;
+                    }
+
+                    if (hasGps && rawText.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
                       var hasBullet = /^•/.test(rawText);
                       el.innerHTML = (hasBullet ? "• " : "") + "<strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
-                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(rawText) && rawText.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
+                    } else if (hasHist && rawText.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
                       var hasBullet2 = /^•/.test(rawText);
                       el.innerHTML = (hasBullet2 ? "• " : "") + "<strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
                     }
