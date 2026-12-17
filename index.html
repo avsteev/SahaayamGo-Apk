@@ -2706,6 +2706,75 @@
       return [lat, lng];
     }
 
+    function buildGoogleMapsNavUrl(originPt, destPt, destAddressText) {
+      const hasDestCoords = Array.isArray(destPt) && destPt.length === 2 &&
+        typeof destPt[0] === "number" && !Number.isNaN(destPt[0]) &&
+        typeof destPt[1] === "number" && !Number.isNaN(destPt[1]);
+      const destParam = hasDestCoords
+        ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
+        : encodeURIComponent(String(destAddressText || "Kerala, India").trim() || "Kerala, India");
+
+      const hasOriginCoords = Array.isArray(originPt) && originPt.length === 2 &&
+        typeof originPt[0] === "number" && !Number.isNaN(originPt[0]) &&
+        typeof originPt[1] === "number" && !Number.isNaN(originPt[1]);
+
+      if (hasOriginCoords && hasDestCoords) {
+        return `https://maps.google.com/?saddr=${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}&daddr=${destParam}&directionsmode=driving`;
+      }
+      if (hasDestCoords) {
+        return `https://maps.google.com/?daddr=${destParam}&directionsmode=driving`;
+      }
+      return `https://maps.google.com/maps?q=${destParam}`;
+    }
+
+    window.openGoogleMapsNavigation = function(e, reqId, mode) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const r = requests.find(x => x.id === reqId);
+      let destPt = customerTargetLatLng;
+      let originPt = activeBikeLatLng || workerStartLatLng;
+      let destText = (r && r.location) ? r.location : "Palakkad, Kerala";
+
+      if (r) {
+        if (!destPt && Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2) {
+          destPt = [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])];
+        }
+        if (!originPt) {
+          if (Array.isArray(r.workerLiveLatLng) && r.workerLiveLatLng.length === 2) {
+            originPt = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
+          } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
+            originPt = [Number(r.workerCoords.lat), Number(r.workerCoords.lon)];
+          }
+        }
+      }
+
+      const fallbackUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
+
+      // In Android WebView / wrapper, open intent:// or geo: / https:// cleanly so external Maps or browser opens without "Page not available"
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
+          window.AndroidBridge.openExternalUrl(fallbackUrl);
+          return;
+        }
+      } catch (err) {}
+
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      if (isAndroid && Array.isArray(destPt) && destPt.length === 2) {
+        const dStr = `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`;
+        const intentUrl = `intent://maps.google.com/maps?daddr=${encodeURIComponent(dStr)}&directionsmode=driving#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`;
+        window.location.href = intentUrl;
+        return;
+      }
+
+      const win = window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = fallbackUrl;
+      }
+    };
+
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
       if (!r || !workerStartLatLng || !customerTargetLatLng) return;
@@ -2742,13 +2811,13 @@
 
       const workerObjMeta = workers.find(w => w.id === r.workerId);
       const acceptedPlaceLabel = r.workerLiveLocation || (workerObjMeta ? workerObjMeta.area : "Worker GPS");
-      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(curWorkerPt[0] + "," + curWorkerPt[1])}&destination=${encodeURIComponent(customerTargetLatLng[0] + "," + customerTargetLatLng[1])}&travelmode=driving`;
+      const gmapsUrl = buildGoogleMapsNavUrl(curWorkerPt, customerTargetLatLng, r.location);
       if (metaEl) {
         metaEl.innerHTML = `
           📍 <strong>Accepted From GPS:</strong> ${acceptedPlaceLabel}${r.acceptedAt ? ` (${r.acceptedAt})` : ""}<br/>
           🏠 <strong>Destination:</strong> ${r.location}<br/>
           🛵 <strong>Live GPS:</strong> ${curWorkerPt[0].toFixed(5)}, ${curWorkerPt[1].toFixed(5)} • <strong>ETA:</strong> ~${etaMins} min<br/>
-          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="gmaps-link-btn">🧭 Navigate via Google Maps</a>
+          <a href="${gmapsUrl}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'customer')" class="gmaps-link-btn">🧭 Navigate via Google Maps</a>
         `;
       }
     }
@@ -3485,7 +3554,8 @@
       const lbl = document.getElementById("topAreaTriggerLabel");
       if (hiddenInp) hiddenInp.value = val || "";
       if (lbl) {
-        lbl.textContent = val ? `📍 ${val}` : "📍 All Kerala";
+        const shortLabel = val ? String(val).split(",")[0].trim() : "";
+        lbl.textContent = shortLabel ? `📍 ${shortLabel}` : "📍 All Kerala";
       }
     }
 
@@ -3705,26 +3775,27 @@
     }
 
     function applyAreaToApp(areaOrLoc, source = "auto") {
-      if (!areaOrLoc || isCoordinateString(areaOrLoc)) return;
+      const cleanLoc = String(areaOrLoc || "").trim();
+      if (!cleanLoc) return;
       if (source === "auto" && userManuallySelectedArea) return;
 
-      const matched = matchKnownArea(areaOrLoc) || areaOrLoc;
-      currentCustomerLocation = matched;
+      currentCustomerLocation = cleanLoc;
 
       const topSel = document.getElementById("topAreaSelect");
       const modalLoc = document.getElementById("custLocation");
       const listSel = document.getElementById("areaSelect");
+      const filterArea = matchKnownArea(cleanLoc) || cleanLoc.split(",")[0].trim();
 
-      if (topSel && matched) {
-        ensureOptionInSelect(topSel, matched);
-        if (source !== "top") setTopComboValue(matched);
+      if (topSel && cleanLoc) {
+        ensureOptionInSelect(topSel, cleanLoc);
+        if (source !== "top") setTopComboValue(cleanLoc);
       }
-      if (modalLoc && matched) {
-        modalLoc.value = matched;
+      if (modalLoc && cleanLoc) {
+        modalLoc.value = cleanLoc;
       }
-      if (listSel && matched && source !== "list") {
-        ensureOptionInSelect(listSel, matched);
-        setListAreaSelection(matched);
+      if (listSel && filterArea && source !== "list") {
+        ensureOptionInSelect(listSel, filterArea);
+        setListAreaSelection(filterArea);
         if (!document.getElementById("listView").classList.contains("hidden")) {
           renderCategoryWorkers();
         }
@@ -3732,66 +3803,80 @@
     }
 
     async function reverseGeocodeCoords(lat, lon) {
+      const latNum = Number(lat);
+      const lonNum = Number(lon);
+      if (Number.isNaN(latNum) || Number.isNaN(lonNum)) return "";
+
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
+        const timer = setTimeout(() => controller.abort(), 5500);
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1`,
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latNum)}&lon=${encodeURIComponent(lonNum)}&zoom=18&addressdetails=1`,
           { headers: { "Accept": "application/json" }, signal: controller.signal }
         );
         clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           const addr = data.address || {};
-          // Prioritize specific local place/village/suburb/neighbourhood BEFORE district/city
-          const localSpecific = [
+          // Build exact specific locality/area string (e.g. "Kadamkode, Palakkad" or exact local place)
+          const specificParts = [
             addr.neighbourhood, addr.suburb, addr.hamlet, addr.village,
             addr.residential, addr.quarter, addr.town, addr.locality
           ].filter(v => v && !isCoordinateString(v));
 
-          for (const cand of localSpecific) {
-            const hit = matchKnownArea(cand);
-            if (hit) return hit;
-          }
-          if (localSpecific.length > 0) {
-            return localSpecific[0];
-          }
+          const uniqueSpecific = [];
+          specificParts.forEach(p => {
+            if (!uniqueSpecific.some(x => x.toLowerCase() === String(p).toLowerCase())) {
+              uniqueSpecific.push(String(p).trim());
+            }
+          });
 
-          const broaderFallback = [
+          const districtOrCity = [
             addr.city, addr.county, addr.state_district
-          ].filter(v => v && !isCoordinateString(v));
+          ].find(v => v && !isCoordinateString(v));
 
-          for (const cand of broaderFallback) {
-            const hit = matchKnownArea(cand);
-            if (hit) return hit;
+          if (uniqueSpecific.length > 0) {
+            const primaryPlace = uniqueSpecific[0];
+            if (districtOrCity && !primaryPlace.toLowerCase().includes(String(districtOrCity).toLowerCase())) {
+              return `${primaryPlace}, ${String(districtOrCity).trim()}`;
+            }
+            return primaryPlace;
+          }
+
+          if (districtOrCity) {
+            return String(districtOrCity).trim();
           }
 
           const displayHit = matchKnownArea(data.display_name || "");
           if (displayHit) return displayHit;
-          if (broaderFallback.length > 0) return broaderFallback[0];
         }
       } catch (e) {}
 
       try {
         const controller2 = new AbortController();
-        const timer2 = setTimeout(() => controller2.abort(), 5000);
+        const timer2 = setTimeout(() => controller2.abort(), 5500);
         const res2 = await fetch(
-          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`,
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(latNum)}&longitude=${encodeURIComponent(lonNum)}&localityLanguage=en`,
           { signal: controller2.signal }
         );
         clearTimeout(timer2);
         if (res2.ok) {
           const d2 = await res2.json();
-          const cands2 = [d2.locality, d2.city, d2.principalSubdivision].filter(v => v && !isCoordinateString(v));
-          for (const c of cands2) {
-            const hit = matchKnownArea(c);
-            if (hit) return hit;
+          const locPart = d2.locality && !isCoordinateString(d2.locality) ? String(d2.locality).trim() : "";
+          const cityPart = d2.city && !isCoordinateString(d2.city) ? String(d2.city).trim() : "";
+          if (locPart && cityPart && locPart.toLowerCase() !== cityPart.toLowerCase()) {
+            return `${locPart}, ${cityPart}`;
           }
-          if (cands2.length > 0) return cands2[0];
+          if (locPart) return locPart;
+          if (cityPart) return cityPart;
+          if (d2.principalSubdivision && !isCoordinateString(d2.principalSubdivision)) {
+            return String(d2.principalSubdivision).trim();
+          }
         }
       } catch (e) {}
 
-      return "";
+      // Exact coordinate fallback if reverse-geocode API is unreachable
+      return `${latNum.toFixed(5)}, ${lonNum.toFixed(5)}`;
     }
 
     window.fetchLiveCurrentLocation = function(isAutoOnLaunch = false) {
@@ -3812,9 +3897,8 @@
           const placeName = await reverseGeocodeCoords(lat, lon);
           if (gpsBtn) gpsBtn.textContent = "📡 GPS";
 
-          if (placeName && !isCoordinateString(placeName)) {
-            applyAreaToApp(placeName, isAutoOnLaunch ? "auto" : "gps");
-          }
+          const resolvedLoc = placeName || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          applyAreaToApp(resolvedLoc, isAutoOnLaunch ? "auto" : "gps");
         },
         () => {
           if (gpsBtn) gpsBtn.textContent = "📡 GPS";
@@ -5182,9 +5266,7 @@
         const distBadgeStr = distToCustKm !== null
           ? (distToCustKm < 1 ? `${Math.max(50, Math.round(distToCustKm * 1000))} m` : `${distToCustKm.toFixed(1)} km`)
           : "GPS Ready";
-        const navHref = startPt
-          ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(startPt[0] + "," + startPt[1])}&destination=${encodeURIComponent(custPt[0] + "," + custPt[1])}&travelmode=driving`
-          : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(custPt[0] + "," + custPt[1])}&travelmode=driving`;
+        const navHref = buildGoogleMapsNavUrl(startPt, custPt, r.location);
 
         return `
           <div class="req-card">
@@ -5200,7 +5282,7 @@
             </div>
             <span class="status-pill status-accepted">✔ Work Request Accepted</span>
             <div style="margin-top:7px;">
-              <a href="${navHref}" target="_blank" rel="noopener noreferrer" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer (${distBadgeStr})</a>
+              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer (${distBadgeStr})</a>
             </div>
             <div class="req-actions-3">
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
