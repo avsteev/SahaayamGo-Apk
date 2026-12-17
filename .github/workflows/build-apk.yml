@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 29
+              versionCode 31
               versionName "1.0.1"
             }
             signingConfigs {
@@ -654,6 +654,13 @@ jobs:
                   flags=re.IGNORECASE
               )
 
+              html = re.sub(
+                  r'(<[^>]*>\s*)Climber(\s*</[^>]*>)',
+                  r'\1Mobile Puncture\2',
+                  html,
+                  flags=re.IGNORECASE
+              )
+
               splash_block = """
           <style id="sahaayam-splash-style">
             #sahaayamSplash {
@@ -847,6 +854,109 @@ jobs:
                 });
               })();
 
+              (function refineCategoriesAndIconsAndOrder() {
+                var priorityOrder = [
+                  "electrician",
+                  "plumber",
+                  "ac & fridge",
+                  "mobile puncture",
+                  "auto & taxi",
+                  "water purifier",
+                  "cctv",
+                  "solar & inverter",
+                  "appliances",
+                  "cleaning",
+                  "carpenter",
+                  "mason",
+                  "painter",
+                  "welder",
+                  "tile work"
+                ];
+
+                var svgMap = {
+                  welder: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10a5 5 0 0 1 5 5v8a2 2 0 0 1-2 2h-3l-2 3H9l-1-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>',
+                  cleaning: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 3-4 4"/><path d="M11 7 3 15l6 6 8-8-6-6z"/><path d="M6 18l-2 3"/><path d="M12 18l2 3"/></svg>',
+                  puncture: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/></svg>'
+                };
+
+                function replaceCardIcon(cardEl, svgHtml) {
+                  if (!cardEl || cardEl.dataset.sgIconFixed === "1") return;
+                  var iconSlot = cardEl.querySelector("svg, img, i, span.emoji");
+                  if (iconSlot && iconSlot.parentElement) {
+                    var wrap = document.createElement("span");
+                    wrap.className = "sg-custom-cat-icon";
+                    wrap.style.display = "inline-flex";
+                    wrap.style.alignItems = "center";
+                    wrap.style.justifyContent = "center";
+                    wrap.innerHTML = svgHtml;
+                    iconSlot.parentElement.replaceChild(wrap, iconSlot);
+                    cardEl.dataset.sgIconFixed = "1";
+                  }
+                }
+
+                function updateCategoriesAndSort() {
+                  var cards = Array.prototype.slice.call(document.querySelectorAll("button, a, div"));
+                  var matchedCards = [];
+                  var seenEls = new Set();
+
+                  cards.forEach(function(el) {
+                    if (el.children.length === 0 || el.children.length > 6) return;
+                    var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!text || text.length > 40) return;
+
+                    var norm = text.toLowerCase();
+                    if (/^climber$/i.test(text)) {
+                      Array.prototype.slice.call(el.querySelectorAll("*")).forEach(function(child) {
+                        if (child.children.length === 0 && /^climber$/i.test((child.textContent || "").trim())) {
+                          child.textContent = "Mobile Puncture";
+                        }
+                      });
+                      if (el.children.length <= 2) {
+                        el.innerHTML = el.innerHTML.replace(/Climber/gi, "Mobile Puncture");
+                      }
+                      norm = "mobile puncture";
+                      replaceCardIcon(el, svgMap.puncture);
+                    } else if (norm === "mobile puncture") {
+                      replaceCardIcon(el, svgMap.puncture);
+                    } else if (norm === "welder") {
+                      replaceCardIcon(el, svgMap.welder);
+                    } else if (norm === "cleaning") {
+                      replaceCardIcon(el, svgMap.cleaning);
+                    }
+
+                    var rank = priorityOrder.indexOf(norm);
+                    if (rank !== -1 && el.parentElement && !seenEls.has(el)) {
+                      var hasNestedCat = Array.prototype.some.call(el.children, function(c) {
+                        var ct = (c.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                        return priorityOrder.indexOf(ct) !== -1;
+                      });
+                      if (!hasNestedCat) {
+                        seenEls.add(el);
+                        matchedCards.push({ el: el, rank: rank });
+                      }
+                    }
+                  });
+
+                  if (matchedCards.length >= 4) {
+                    var parent = matchedCards[0].el.parentElement;
+                    var allSameParent = matchedCards.every(function(item) { return item.el.parentElement === parent; });
+                    if (allSameParent && parent && parent.dataset.sgSorted !== "1") {
+                      matchedCards.sort(function(a, b) { return a.rank - b.rank; });
+                      matchedCards.forEach(function(item) {
+                        parent.appendChild(item.el);
+                      });
+                      parent.dataset.sgSorted = "1";
+                    }
+                  }
+                }
+
+                window.addEventListener("load", function() {
+                  updateCategoriesAndSort();
+                  setTimeout(updateCategoriesAndSort, 300);
+                  setTimeout(updateCategoriesAndSort, 900);
+                });
+              })();
+
               (function refineWorkerAuthLabels() {
                 function updateLabels() {
                   var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
@@ -899,20 +1009,27 @@ jobs:
                   return null;
                 }
 
-                function setIndicator(headerBar, isOpen) {
+                function setHeaderTitleAndIndicator(headerBar, modeKey, isOpen) {
                   if (!headerBar) return;
-                  var targetText = isOpen ? "▲ CLOSE" : "▼ OPEN";
+                  var targetArrow = isOpen ? "▲ CLOSE" : "▼ OPEN";
                   var walker = document.createTreeWalker(headerBar, NodeFilter.SHOW_TEXT, null, false);
                   var node;
-                  var replaced = false;
+                  var arrowReplaced = false;
                   while ((node = walker.nextNode())) {
                     var v = node.nodeValue || "";
+                    if (/live active requests/i.test(v) && modeKey === "old") {
+                      node.nodeValue = v.replace(/live active requests/i, "OLD WORK HISTORIES");
+                      v = node.nodeValue;
+                    } else if (/old work histories/i.test(v) && modeKey === "live") {
+                      node.nodeValue = v.replace(/old work histories/i, "LIVE ACTIVE REQUESTS");
+                      v = node.nodeValue;
+                    }
                     if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
                       node.nodeValue = v
-                        .replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, function(match) {
-                          if (!replaced) {
-                            replaced = true;
-                            return targetText;
+                        .replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, function() {
+                          if (!arrowReplaced) {
+                            arrowReplaced = true;
+                            return targetArrow;
                           }
                           return "";
                         })
@@ -926,8 +1043,7 @@ jobs:
                   var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
                   var liveTab = null;
                   var oldTab = null;
-                  var liveHeader = null;
-                  var oldHeader = null;
+                  var activeBar = null;
 
                   all.forEach(function(el) {
                     var t = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -939,24 +1055,18 @@ jobs:
                     if (/^old work histories$/i.test(t) || t === "Old Work Histories") {
                       if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
                     }
-                    if (/live active requests/i.test(t)) {
-                      var h1 = getHeaderBar(el);
-                      if (h1 && (!liveHeader || (h1.textContent || "").length <= (liveHeader.textContent || "").length)) {
-                        liveHeader = h1;
-                      }
-                    }
-                    if (/old work histories\s*\(/i.test(t)) {
-                      var h2 = getHeaderBar(el);
-                      if (h2 && h2 !== oldTab && (!oldHeader || (h2.textContent || "").length <= (oldHeader.textContent || "").length)) {
-                        oldHeader = h2;
+                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
+                      var h = getHeaderBar(el);
+                      if (h && (!activeBar || (h.textContent || "").length <= (activeBar.textContent || "").length)) {
+                        activeBar = h;
                       }
                     }
                   });
 
-                  return { liveTab: liveTab, oldTab: oldTab, liveHeader: liveHeader, oldHeader: oldHeader };
+                  return { liveTab: liveTab, oldTab: oldTab, activeBar: activeBar };
                 }
 
-                function attachHeaderClick(headerBar, modeKey) {
+                function attachHeaderClick(headerBar) {
                   if (!headerBar || headerBar.dataset.sgHeaderBound === "1") return;
                   headerBar.dataset.sgHeaderBound = "1";
                   headerBar.style.cursor = "pointer";
@@ -964,7 +1074,7 @@ jobs:
                   function handleToggle(ev) {
                     ev.preventDefault();
                     ev.stopPropagation();
-                    openStateMap[modeKey] = !openStateMap[modeKey];
+                    openStateMap[activeMode] = !openStateMap[activeMode];
                     applyUI();
                   }
 
@@ -981,29 +1091,26 @@ jobs:
                   try {
                     var ui = locateUI();
 
-                    if (ui.liveHeader) {
-                      attachHeaderClick(ui.liveHeader, "live");
-                      var lBody = getSectionBody(ui.liveHeader);
-                      var showLiveBlock = (activeMode === "live");
-                      var lOpen = !!openStateMap.live;
-                      ui.liveHeader.style.setProperty("display", showLiveBlock ? "" : "none", "important");
-                      setIndicator(ui.liveHeader, lOpen);
-                      if (lBody) {
-                        lBody.classList.toggle("sg-collapsed", !lOpen);
-                        lBody.style.setProperty("display", (showLiveBlock && lOpen) ? "" : "none", "important");
-                      }
-                    }
+                    if (ui.activeBar) {
+                      attachHeaderClick(ui.activeBar);
+                      var isOpen = !!openStateMap[activeMode];
+                      setHeaderTitleAndIndicator(ui.activeBar, activeMode, isOpen);
 
-                    if (ui.oldHeader) {
-                      attachHeaderClick(ui.oldHeader, "old");
-                      var oBody = getSectionBody(ui.oldHeader);
-                      var showOldBlock = (activeMode === "old");
-                      var oOpen = !!openStateMap.old;
-                      ui.oldHeader.style.setProperty("display", showOldBlock ? "" : "none", "important");
-                      setIndicator(ui.oldHeader, oOpen);
-                      if (oBody) {
-                        oBody.classList.toggle("sg-collapsed", !oOpen);
-                        oBody.style.setProperty("display", (showOldBlock && oOpen) ? "" : "none", "important");
+                      var bodyCard = getSectionBody(ui.activeBar);
+                      if (bodyCard) {
+                        bodyCard.classList.toggle("sg-collapsed", !isOpen);
+                        bodyCard.style.setProperty("display", isOpen ? "" : "none", "important");
+                        if (activeMode === "old") {
+                          var emptyMsg = bodyCard.textContent || "";
+                          if (/no live requests right now/i.test(emptyMsg)) {
+                            bodyCard.innerHTML = bodyCard.innerHTML.replace(/No live requests right now\.?/i, "No history found.");
+                          }
+                        } else {
+                          var oldEmpty = bodyCard.textContent || "";
+                          if (/no history found/i.test(oldEmpty)) {
+                            bodyCard.innerHTML = bodyCard.innerHTML.replace(/No history found\.?/i, "No live requests right now.");
+                          }
+                        }
                       }
                     }
 
