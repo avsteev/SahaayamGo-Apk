@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 48
+              versionCode 49
               versionName "1.0.1"
             }
             signingConfigs {
@@ -478,6 +478,7 @@ jobs:
                     "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
                     "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
                     "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
+                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 120); setTimeout(window.sgReapplyFixes, 450); }" +
                     "})();";
                 webView.evaluateJavascript(js, null);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -516,6 +517,7 @@ jobs:
                       "    var obs = new MutationObserver(syncTrackerState);" +
                       "    obs.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });" +
                       "  }" +
+                      "  if (typeof window.sgReapplyFixes === 'function') { window.sgReapplyFixes(); }" +
                       "})();";
                   view.evaluateJavascript(shim, null);
                 }
@@ -639,8 +641,6 @@ jobs:
               with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
                   html = f.read()
 
-              html = re.sub(r'ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*', '', html)
-              html = re.sub(r'ഫുഡ്\s*ഡെലിവറി\s*', '', html)
               html = re.sub(r'\bClimber\b', 'Mobile Puncture', html, flags=re.IGNORECASE)
 
               splash_block = """
@@ -760,11 +760,11 @@ jobs:
               color: #ffffff;
               box-shadow: 0 10px 20px rgba(5, 150, 105, 0.32);
             }
-            .sg-phone-error-msg {
+            .sg-reg-phone-err {
               color: #dc2626 !important;
               font-size: 12px !important;
               font-weight: 700 !important;
-              margin-top: 6px !important;
+              margin-top: 5px !important;
               display: block !important;
             }
           </style>
@@ -823,7 +823,7 @@ jobs:
                   if (b) b.classList.remove("sg-show");
                 });
               };
-              function bindExitModalEvents() {
+              function bindExitModal() {
                 safeRun(function() {
                   var stayBtn = document.getElementById("sgStayBtn");
                   var exitBtn = document.getElementById("sgExitBtn");
@@ -850,464 +850,248 @@ jobs:
                   }
                 });
               }
-              document.addEventListener("DOMContentLoaded", bindExitModalEvents);
-              window.addEventListener("load", bindExitModalEvents);
 
-              safeRun(function enforceWelcomePopupExactCopy() {
-                var foodPattern = /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*|ഫുഡ്\s*ഡെലിവറി\s*|food\s*delivery\s*app\s*like\s*|food\s*delivery\s*/gi;
-                var gpsTarget = "Live GPS Movement: വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.";
-                var histTarget = "Live vs Old Histories: നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ \"Old Work Histories\" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്.";
-                var extraIntroTarget = "വിശ്വസ്തരായ ലോക്കൽ വർക്കർമാരെ വേഗത്തിലും സുരക്ഷിതമായും കണ്ടെത്താം — എളുപ്പത്തിൽ ബുക്ക് ചെയ്യാം, തത്സമയം ട്രാക്ക് ചെയ്യാം.";
-
-                function syncPopupText() {
-                  safeRun(function() {
-                    if (!document.body) return;
-                    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-                    var node;
-                    while ((node = walker.nextNode())) {
-                      var v = node.nodeValue || "";
-                      if (foodPattern.test(v)) {
-                        node.nodeValue = v.replace(foodPattern, "").replace(/\s{2,}/g, " ");
-                        v = node.nodeValue;
-                      }
-                      if (/live\s*gps\s*movement\s*:/i.test(v) && (v.indexOf("ട്രാക്ക്") !== -1 || v.indexOf("മൂവ്") !== -1)) {
-                        node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsTarget);
-                      }
-                      if (/live\s*vs\s*old\s*histories\s*:/i.test(v) && (v.indexOf("ഹിസ്റ്ററിയിലും") !== -1 || v.indexOf("റിക്വസ്റ്റുകൾ") !== -1)) {
-                        node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, histTarget);
-                      }
-                      if (v.indexOf("വർക്കേഴ്സുമായി എളുപ്പത്തിൽ ബന്ധപ്പെടാവുന്ന") !== -1 && v.indexOf("ട്രാക്ക് ചെയ്യാം") === -1) {
-                        node.nodeValue = extraIntroTarget;
-                      }
-                    }
-                  });
-                }
-
-                window.addEventListener("load", function() {
-                  syncPopupText();
-                  setTimeout(syncPopupText, 300);
-                  setTimeout(syncPopupText, 900);
-                });
-              });
-
-              safeRun(function replaceClimberDemoDataWithMobilePuncture() {
-                var punctureWorkers = [
-                  { name: "Arun Puncture Works", area: "Palakkad", charge: "₹150 - ₹400", work: "Bike & car tubeless puncture, tube replacement" },
-                  { name: "Suresh Tyre & Puncture", area: "Thrissur", charge: "₹200 - ₹500", work: "24x7 roadside puncture & air filling" },
-                  { name: "Biju Mobile Puncture", area: "Kochi", charge: "₹150 - ₹450", work: "On-spot tyre puncture repair & wheel check" }
-                ];
-
-                function migrateDemoData() {
-                  safeRun(function() {
-                    if (!document.body) return;
-                    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-                    var n;
-                    while ((n = walker.nextNode())) {
-                      var v = n.nodeValue || "";
-                      if (/\bclimber\b/i.test(v)) {
-                        n.nodeValue = v.replace(/\bclimber\b/gi, "Mobile Puncture");
-                      }
-                    }
-
-                    Array.prototype.slice.call(document.querySelectorAll("option")).forEach(function(opt) {
-                      if (/\bclimber\b/i.test(opt.value || "")) {
-                        opt.value = opt.value.replace(/\bclimber\b/gi, "Mobile Puncture");
-                      }
-                      if (/\bclimber\b/i.test(opt.textContent || "")) {
-                        opt.textContent = opt.textContent.replace(/\bclimber\b/gi, "Mobile Puncture");
-                      }
-                    });
-
-                    var cards = Array.prototype.slice.call(document.querySelectorAll("div, article, li, tr"));
-                    var idx = 0;
-                    cards.forEach(function(card) {
-                      if (card.children.length === 0 || card.children.length > 10) return;
-                      if (card.dataset.sgPunctureDemoSynced === "1") return;
-                      var txt = (card.textContent || "").replace(/\s+/g, " ").trim();
-                      if (!txt || txt.length > 260) return;
-                      if (/mobile puncture|climber/i.test(txt)) {
-                        var sample = punctureWorkers[idx % punctureWorkers.length];
-                        idx++;
-                        Array.prototype.slice.call(card.querySelectorAll("h1, h2, h3, h4, p, span, strong, b")).forEach(function(le) {
-                          if (le.children.length > 0) return;
-                          var lt = (le.textContent || "").trim();
-                          if (/(mobile puncture|climber)\s*(service|work|worker|pro|expert)/i.test(lt)) {
-                            le.textContent = sample.name;
-                          }
-                        });
-                        card.dataset.sgPunctureDemoSynced = "1";
-                      }
-                    });
-                  });
-                }
-
-                window.addEventListener("load", function() {
-                  migrateDemoData();
-                  setTimeout(migrateDemoData, 350);
-                  setTimeout(migrateDemoData, 950);
-                });
-              });
-
-              safeRun(function refineWorkerAuthLabels() {
-                function updateLabels() {
-                  safeRun(function() {
-                    var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
-                    nodes.forEach(function(el) {
-                      if (el.children.length > 1) return;
-                      var raw = (el.textContent || "").trim();
-                      if (!raw || raw.length > 55) return;
-                      if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login|worker\s*auth)$/i.test(raw)) {
-                        if (raw !== "Worker Auth") {
-                          el.textContent = "Worker Auth";
-                        }
-                      }
-                    });
-                  });
-                }
-                window.addEventListener("load", function() {
-                  updateLabels();
-                  setTimeout(updateLabels, 500);
-                });
-              });
-
-              safeRun(function enhanceWorkerSections() {
-                var activeMode = "live";
-                var openStateMap = { live: true, old: true };
-                var isSyncing = false;
-
-                function getHeaderBar(el) {
-                  if (!el) return null;
-                  var cur = el;
-                  for (var i = 0; i < 4 && cur; i++) {
-                    var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
-                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
-                      if (t.length < 100 && cur.children.length >= 1) return cur;
-                    }
-                    cur = cur.parentElement;
-                  }
-                  return el;
-                }
-
-                function getSectionBody(headerBar) {
-                  if (!headerBar) return null;
-                  var sib = headerBar.nextElementSibling;
-                  while (sib) {
-                    var txt = (sib.textContent || "").replace(/\s+/g, " ").trim();
-                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
-                      return null;
-                    }
-                    if (txt.length > 0) return sib;
-                    sib = sib.nextElementSibling;
-                  }
-                  return null;
-                }
-
-                function setHeaderTitleAndIndicator(headerBar, modeKey, isOpen) {
-                  if (!headerBar) return;
-                  var targetArrow = isOpen ? "▲ CLOSE" : "▼ OPEN";
-                  var walker = document.createTreeWalker(headerBar, NodeFilter.SHOW_TEXT, null, false);
+              function syncClimberEverywhere() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
                   var node;
-                  var arrowReplaced = false;
                   while ((node = walker.nextNode())) {
-                    var v = node.nodeValue || "";
-                    if (/live active requests/i.test(v) && modeKey === "old") {
-                      node.nodeValue = v.replace(/live active requests/i, "OLD WORK HISTORIES");
-                      v = node.nodeValue;
-                    } else if (/old work histories/i.test(v) && modeKey === "live") {
-                      node.nodeValue = v.replace(/old work histories/i, "LIVE ACTIVE REQUESTS");
-                      v = node.nodeValue;
-                    }
-                    if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
-                      node.nodeValue = v
-                        .replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, function() {
-                          if (!arrowReplaced) {
-                            arrowReplaced = true;
-                            return targetArrow;
-                          }
-                          return "";
-                        })
-                        .replace(/\s{2,}/g, " ")
-                        .trim();
+                    var val = node.nodeValue || "";
+                    if (/\bclimber\b/i.test(val)) {
+                      node.nodeValue = val.replace(/\bclimber\b/gi, "Mobile Puncture");
                     }
                   }
-                }
-
-                function locateUI() {
-                  var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
-                  var liveTab = null;
-                  var oldTab = null;
-                  var activeBar = null;
-
-                  all.forEach(function(el) {
-                    var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!t || t.length > 120) return;
-
-                    if (/^live requests$/i.test(t) || t === "Live Requests") {
-                      if (!liveTab || el.children.length <= liveTab.children.length) liveTab = el;
+                  Array.prototype.slice.call(document.querySelectorAll("option")).forEach(function(opt) {
+                    if (/\bclimber\b/i.test(opt.value || "")) {
+                      opt.value = opt.value.replace(/\bclimber\b/gi, "Mobile Puncture");
                     }
-                    if (/^old work histories$/i.test(t) || t === "Old Work Histories") {
-                      if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
-                    }
-                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
-                      var h = getHeaderBar(el);
-                      if (h && (!activeBar || (h.textContent || "").length <= (activeBar.textContent || "").length)) {
-                        activeBar = h;
-                      }
+                    if (/\bclimber\b/i.test(opt.textContent || "")) {
+                      opt.textContent = opt.textContent.replace(/\bclimber\b/gi, "Mobile Puncture");
                     }
                   });
-
-                  return { liveTab: liveTab, oldTab: oldTab, activeBar: activeBar };
-                }
-
-                function attachHeaderClick(headerBar) {
-                  if (!headerBar || headerBar.dataset.sgHeaderBound === "1") return;
-                  headerBar.dataset.sgHeaderBound = "1";
-                  headerBar.style.cursor = "pointer";
-
-                  function handleToggle(ev) {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    openStateMap[activeMode] = !openStateMap[activeMode];
-                    applyUI();
-                  }
-
-                  headerBar.addEventListener("click", handleToggle, true);
-                  Array.prototype.slice.call(headerBar.querySelectorAll("*")).forEach(function(child) {
-                    child.style.cursor = "pointer";
-                    child.addEventListener("click", handleToggle, true);
-                  });
-                }
-
-                function applyUI() {
-                  if (isSyncing) return;
-                  isSyncing = true;
-                  try {
-                    var ui = locateUI();
-
-                    if (ui.activeBar) {
-                      attachHeaderClick(ui.activeBar);
-                      var isOpen = !!openStateMap[activeMode];
-                      setHeaderTitleAndIndicator(ui.activeBar, activeMode, isOpen);
-
-                      var bodyCard = getSectionBody(ui.activeBar);
-                      if (bodyCard) {
-                        bodyCard.classList.toggle("sg-collapsed", !isOpen);
-                        bodyCard.style.setProperty("display", isOpen ? "" : "none", "important");
-                      }
-                    }
-
-                    if (ui.liveTab && ui.liveTab.dataset.sgTabBound !== "1") {
-                      ui.liveTab.dataset.sgTabBound = "1";
-                      ui.liveTab.addEventListener("click", function() {
-                        activeMode = "live";
-                        openStateMap.live = true;
-                        setTimeout(applyUI, 0);
-                        setTimeout(applyUI, 60);
-                      }, true);
-                    }
-
-                    if (ui.oldTab && ui.oldTab.dataset.sgTabBound !== "1") {
-                      ui.oldTab.dataset.sgTabBound = "1";
-                      ui.oldTab.addEventListener("click", function() {
-                        activeMode = "old";
-                        openStateMap.old = true;
-                        setTimeout(applyUI, 0);
-                        setTimeout(applyUI, 60);
-                      }, true);
-                    }
-                  } finally {
-                    isSyncing = false;
-                  }
-                }
-
-                window.addEventListener("load", function() {
-                  applyUI();
-                  setTimeout(applyUI, 350);
                 });
-              });
+              }
 
-              safeRun(function enforceTenDigitPhoneValidationInRegistrationOnly() {
-                function isInsideLoginBox(el) {
-                  if (!el) return false;
-                  var cur = el;
-                  for (var i = 0; i < 6 && cur; i++) {
-                    var txt = (cur.textContent || "").toLowerCase();
-                    var hasLoginBtn = !!cur.querySelector("button");
-                    if (/login using registered phone number or worker id/i.test(txt) && txt.length < 320 && hasLoginBtn) {
-                      return true;
+              function reorderCategoriesForBusyLife() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var priorityOrder = [
+                    "electrician",
+                    "plumber",
+                    "ac & fridge",
+                    "mobile puncture",
+                    "auto & taxi",
+                    "appliances",
+                    "water purifier",
+                    "cctv",
+                    "solar & inverter",
+                    "carpenter",
+                    "mason",
+                    "painter",
+                    "welder",
+                    "cleaning",
+                    "tile work"
+                  ];
+
+                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, section, grid, ul"));
+                  for (var i = 0; i < containers.length; i++) {
+                    var c = containers[i];
+                    if (c.dataset.sgCatSorted === "1") continue;
+                    var kids = Array.prototype.slice.call(c.children);
+                    if (kids.length < 8) continue;
+
+                    var matchedCount = 0;
+                    kids.forEach(function(k) {
+                      var t = (k.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                      if (t && priorityOrder.indexOf(t) !== -1) matchedCount++;
+                    });
+
+                    if (matchedCount >= 6) {
+                      kids.sort(function(a, b) {
+                        var ta = (a.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                        var tb = (b.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+                        var ia = priorityOrder.indexOf(ta);
+                        var ib = priorityOrder.indexOf(tb);
+                        if (ia === -1 && ib === -1) return 0;
+                        if (ia === -1) return 1;
+                        if (ib === -1) return -1;
+                        return ia - ib;
+                      });
+                      kids.forEach(function(k) { c.appendChild(k); });
+                      c.dataset.sgCatSorted = "1";
+                      break;
                     }
-                    cur = cur.parentElement;
                   }
-                  return false;
-                }
+                });
+              }
 
-                function isInsideRegisterSection(el) {
-                  if (!el) return false;
-                  var cur = el;
-                  for (var i = 0; i < 10 && cur; i++) {
-                    var txt = (cur.textContent || "");
-                    if (/register as a worker/i.test(txt)) {
-                      return true;
-                    }
-                    cur = cur.parentElement;
+              function isLoginContext(el) {
+                if (!el) return false;
+                var cur = el;
+                for (var i = 0; i < 6 && cur; i++) {
+                  var txt = (cur.textContent || "").toLowerCase();
+                  if (/login using registered phone number or worker id/i.test(txt) && txt.length < 350) {
+                    return true;
                   }
-                  return false;
+                  cur = cur.parentElement;
                 }
+                return false;
+              }
 
-                function isRegistrationPhoneInput(el) {
-                  if (!el || el.tagName !== "INPUT") return false;
-                  if (isInsideLoginBox(el)) return false;
-                  if (!isInsideRegisterSection(el)) return false;
+              function isWorkerRegisterPhoneInput(el) {
+                if (!el || el.tagName !== "INPUT") return false;
+                if (isLoginContext(el)) return false;
+                var t = (el.type || "").toLowerCase();
+                if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
+                var meta = [
+                  el.id || "",
+                  el.name || "",
+                  el.placeholder || "",
+                  el.getAttribute("aria-label") || ""
+                ].join(" ").toLowerCase();
+                return /phone|mobile|mob|contact|whatsapp|tel/.test(meta);
+              }
 
-                  var t = (el.type || "").toLowerCase();
-                  if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
-                  var meta = [
-                    el.id || "",
-                    el.name || "",
-                    el.placeholder || "",
-                    el.getAttribute("aria-label") || "",
-                    el.autocomplete || ""
-                  ].join(" ").toLowerCase();
-                  return /phone|mobile|mob|contact|whatsapp|tel/.test(meta);
-                }
-
-                function getDigits(val) {
-                  return String(val || "").replace(/\D/g, "");
-                }
-
-                function showError(inputEl) {
-                  if (!inputEl) return;
+              function setPhoneErrorBeside(inputEl, show) {
+                if (!inputEl || !inputEl.parentNode) return;
+                var next = inputEl.nextElementSibling;
+                var existing = (next && next.classList && next.classList.contains("sg-reg-phone-err")) ? next : null;
+                if (show) {
                   inputEl.style.borderColor = "#dc2626";
-                  var errId = "sg-phone-err";
-                  var next = inputEl.nextElementSibling;
-                  var errEl = (next && next.classList && next.classList.contains(errId)) ? next : null;
-                  if (!errEl) {
-                    errEl = document.createElement("span");
-                    errEl.className = errId + " sg-phone-error-msg";
-                    errEl.textContent = "Mobile number incorrect (enter 10 digits)";
-                    inputEl.parentNode.insertBefore(errEl, inputEl.nextSibling);
+                  if (!existing) {
+                    var err = document.createElement("span");
+                    err.className = "sg-reg-phone-err";
+                    err.textContent = "Enter a valid 10-digit mobile number";
+                    inputEl.parentNode.insertBefore(err, inputEl.nextSibling);
                   }
-                }
-
-                function clearError(inputEl) {
-                  if (!inputEl) return;
+                } else {
                   inputEl.style.borderColor = "";
-                  var next = inputEl.nextElementSibling;
-                  if (next && next.classList && next.classList.contains("sg-phone-error-msg")) {
-                    next.remove();
+                  if (existing) {
+                    existing.remove();
                   }
                 }
+              }
 
-                function validateScope(root) {
-                  var container = root || document;
-                  var inputs = Array.prototype.slice.call(container.querySelectorAll("input"));
-                  var phoneInputs = inputs.filter(isRegistrationPhoneInput);
-                  var invalidFound = false;
-
-                  phoneInputs.forEach(function(inp) {
-                    var digits = getDigits(inp.value);
-                    if (digits.length !== 10) {
-                      invalidFound = true;
-                      showError(inp);
-                    } else {
-                      clearError(inp);
-                    }
-                  });
-
-                  return !invalidFound;
-                }
+              function bindWorkerRegistrationPhoneValidation() {
+                if (document.body && document.body.dataset.sgPhoneValBound === "1") return;
+                if (document.body) document.body.dataset.sgPhoneValBound = "1";
 
                 document.addEventListener("input", function(e) {
-                  if (isRegistrationPhoneInput(e.target)) {
-                    var d = getDigits(e.target.value);
-                    if (d.length === 10) {
-                      clearError(e.target);
-                    }
+                  if (!isWorkerRegisterPhoneInput(e.target)) return;
+                  var digits = String(e.target.value || "").replace(/\D/g, "");
+                  if (digits.length > 0 && digits.length !== 10) {
+                    setPhoneErrorBeside(e.target, true);
+                  } else {
+                    setPhoneErrorBeside(e.target, false);
                   }
                 }, true);
 
                 document.addEventListener("submit", function(e) {
-                  if (isInsideLoginBox(e.target)) return;
+                  if (isLoginContext(e.target)) return;
                   var form = e.target;
-                  var hasRegPhone = Array.prototype.slice.call(form.querySelectorAll("input")).some(isRegistrationPhoneInput);
-                  if (!hasRegPhone) return;
-                  if (!validateScope(form)) {
+                  if (!form || !form.querySelectorAll) return;
+                  var inputs = Array.prototype.slice.call(form.querySelectorAll("input")).filter(isWorkerRegisterPhoneInput);
+                  if (!inputs.length) return;
+
+                  var hasError = false;
+                  inputs.forEach(function(inp) {
+                    var digits = String(inp.value || "").replace(/\D/g, "");
+                    if (digits.length !== 10) {
+                      hasError = true;
+                      setPhoneErrorBeside(inp, true);
+                    } else {
+                      setPhoneErrorBeside(inp, false);
+                    }
+                  });
+
+                  if (hasError) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                   }
                 }, true);
-              });
+              }
 
-              safeRun(function updateMobilePunctureAndTwoIcons() {
-                var svgMap = {
-                  welder: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10a5 5 0 0 1 5 5v8a2 2 0 0 1-2 2h-3l-2 3H9l-1-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>',
-                  cleaning: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 3-4 4"/><path d="M11 7 3 15l6 6 8-8-6-6z"/><path d="M6 18l-2 3"/><path d="M12 18l2 3"/></svg>',
-                  puncture: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/></svg>'
-                };
+              function fixWorkerToggleSection() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
+                  var liveTab = null;
+                  var oldTab = null;
+                  var panelHeader = null;
 
-                function replaceIcon(cardEl, svgHtml) {
-                  if (!cardEl || cardEl.dataset.sgIconUpdated === "1") return;
-                  var slot = cardEl.querySelector("svg, img, i, span.emoji");
-                  if (slot && slot.parentElement) {
-                    var span = document.createElement("span");
-                    span.style.display = "inline-flex";
-                    span.style.alignItems = "center";
-                    span.style.justifyContent = "center";
-                    span.innerHTML = svgHtml;
-                    slot.parentElement.replaceChild(span, slot);
-                    cardEl.dataset.sgIconUpdated = "1";
-                  }
-                }
-
-                function applyChanges() {
-                  safeRun(function() {
-                    var all = Array.prototype.slice.call(document.querySelectorAll("button, a, div"));
-                    var punctureCard = null;
-
-                    all.forEach(function(el) {
-                      if (el.children.length === 0 || el.children.length > 6) return;
-                      var text = (el.textContent || "").replace(/\s+/g, " ").trim();
-                      if (!text || text.length > 40) return;
-
-                      if (/^climber$/i.test(text)) {
-                        Array.prototype.slice.call(el.querySelectorAll("*")).forEach(function(child) {
-                          if (child.children.length === 0 && /^climber$/i.test((child.textContent || "").trim())) {
-                            child.textContent = "Mobile Puncture";
-                          }
-                        });
-                        if (el.children.length <= 2) {
-                          el.innerHTML = el.innerHTML.replace(/Climber/gi, "Mobile Puncture");
-                        }
-                        replaceIcon(el, svgMap.puncture);
-                        punctureCard = el;
-                      } else if (/^mobile puncture$/i.test(text)) {
-                        replaceIcon(el, svgMap.puncture);
-                        punctureCard = el;
-                      } else if (/^welder$/i.test(text)) {
-                        replaceIcon(el, svgMap.welder);
-                      } else if (/^cleaning$/i.test(text)) {
-                        replaceIcon(el, svgMap.cleaning);
-                      }
-                    });
-
-                    if (punctureCard && punctureCard.parentElement && punctureCard.parentElement.dataset.sgPunctureMoved !== "1") {
-                      var parent = punctureCard.parentElement;
-                      var siblings = Array.prototype.slice.call(parent.children).filter(function(c) {
-                        return c !== punctureCard && (c.textContent || "").trim().length > 0;
-                      });
-                      if (siblings.length >= 3) {
-                        parent.insertBefore(punctureCard, siblings[3]);
-                        parent.dataset.sgPunctureMoved = "1";
-                      }
+                  all.forEach(function(el) {
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt || txt.length > 100) return;
+                    if (/^live requests$/i.test(txt)) liveTab = el;
+                    if (/^old work histories$/i.test(txt)) oldTab = el;
+                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
+                      if (!panelHeader && el.children.length >= 1) panelHeader = el;
                     }
                   });
-                }
 
-                window.addEventListener("load", function() {
-                  applyChanges();
-                  setTimeout(applyChanges, 350);
-                  setTimeout(applyChanges, 850);
+                  if (panelHeader && panelHeader.dataset.sgToggleReady !== "1") {
+                    panelHeader.dataset.sgToggleReady = "1";
+                    panelHeader.style.cursor = "pointer";
+                    panelHeader.addEventListener("click", function() {
+                      var body = panelHeader.nextElementSibling;
+                      if (!body) return;
+                      var isHidden = body.style.display === "none";
+                      body.style.display = isHidden ? "" : "none";
+                      panelHeader.innerHTML = panelHeader.innerHTML
+                        .replace(/▼\s*OPEN|▲\s*CLOSE/i, isHidden ? "▲ CLOSE" : "▼ OPEN");
+                    }, true);
+                  }
+
+                  if (liveTab && liveTab.dataset.sgLiveBound !== "1") {
+                    liveTab.dataset.sgLiveBound = "1";
+                    liveTab.addEventListener("click", function() {
+                      setTimeout(function() {
+                        if (panelHeader) {
+                          panelHeader.innerHTML = panelHeader.innerHTML.replace(/OLD WORK HISTORIES/i, "LIVE ACTIVE REQUESTS");
+                        }
+                      }, 40);
+                    }, true);
+                  }
+
+                  if (oldTab && oldTab.dataset.sgOldBound !== "1") {
+                    oldTab.dataset.sgOldBound = "1";
+                    oldTab.addEventListener("click", function() {
+                      setTimeout(function() {
+                        if (panelHeader) {
+                          panelHeader.innerHTML = panelHeader.innerHTML.replace(/LIVE ACTIVE REQUESTS/i, "OLD WORK HISTORIES");
+                        }
+                      }, 40);
+                    }, true);
+                  }
                 });
+              }
+
+              window.sgReapplyFixes = function() {
+                syncClimberEverywhere();
+                reorderCategoriesForBusyLife();
+                bindWorkerRegistrationPhoneValidation();
+                fixWorkerToggleSection();
+              };
+
+              document.addEventListener("DOMContentLoaded", function() {
+                bindExitModal();
+                window.sgReapplyFixes();
+              });
+
+              window.addEventListener("load", function() {
+                bindExitModal();
+                window.sgReapplyFixes();
+                setTimeout(window.sgReapplyFixes, 350);
+                setTimeout(window.sgReapplyFixes, 900);
+
+                if (document.body && !document.body.dataset.sgObserverAttached) {
+                  document.body.dataset.sgObserverAttached = "1";
+                  var obs = new MutationObserver(function() {
+                    syncClimberEverywhere();
+                  });
+                  obs.observe(document.body, { childList: true, subtree: true });
+                }
               });
             })();
           </script>
