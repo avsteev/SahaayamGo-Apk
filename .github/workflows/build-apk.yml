@@ -997,11 +997,13 @@ jobs:
                   for (var i = 0; i < items.length; i++) {
                     var el = items[i];
                     if (el.children.length > 1) continue;
-                    var t = (el.textContent || "").trim();
-                    if (/live\s*gps\s*movement\s*:/i.test(t) && t.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
-                      el.innerHTML = "• <strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
-                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(t) && t.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
-                      el.innerHTML = "• <strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
+                    var rawText = (el.textContent || "").trim();
+                    if (/live\s*gps\s*movement\s*:/i.test(rawText) && rawText.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
+                      var hasBullet = /^•/.test(rawText);
+                      el.innerHTML = (hasBullet ? "• " : "") + "<strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                    } else if (/live\s*vs\s*old\s*histories\s*:/i.test(rawText) && rawText.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
+                      var hasBullet2 = /^•/.test(rawText);
+                      el.innerHTML = (hasBullet2 ? "• " : "") + "<strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
                     }
                   }
                 });
