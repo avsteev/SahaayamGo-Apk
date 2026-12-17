@@ -47,11 +47,11 @@
       color: var(--text-main);
     }
 
-    /* Splash Screen: Stage 1 Logo Pop-up & Zoom -> Stage 2 Splash Section -> Dashboard */
+    /* Splash Screen: Matches video_1.mp4 pop-up & reveal flow */
     #splash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 80% 15%, #10b981 0%, #064e3b 48%, #022c22 100%);
+      background: linear-gradient(180deg, #06784f 0%, #055d3e 52%, #03452d 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
@@ -70,44 +70,13 @@
       pointer-events: none;
     }
 
-    .splash-stage {
-      position: relative;
-      width: 100%;
-      max-width: 390px;
-      min-height: 360px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Stage 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ചെയ്ത് വരുന്ന ഭാഗം */
-    .splash-logo-stage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      opacity: 1;
-      visibility: visible;
-      transform: scale(1);
-      transition: opacity 0.35s ease, transform 0.4s ease, visibility 0.35s ease;
-    }
-
-    .splash-logo-stage.stage-out {
-      opacity: 0;
-      visibility: hidden;
-      transform: scale(1.22);
-      pointer-events: none;
-    }
-
     @keyframes splashLogoPopupZoom {
       0% {
-        transform: scale(0.22);
-        opacity: 0;
+        transform: scale(0.32);
+        opacity: 0.15;
       }
-      58% {
-        transform: scale(1.16);
+      60% {
+        transform: scale(1.1);
         opacity: 1;
       }
       100% {
@@ -116,32 +85,44 @@
       }
     }
 
+    @keyframes splashContentReveal {
+      0% {
+        transform: translateY(14px);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
     .splash-ring {
-      width: 132px;
-      height: 132px;
-      border-radius: 36px;
+      width: 116px;
+      height: 116px;
+      border-radius: 28px;
       background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(167, 243, 208, 0.58);
-      box-shadow: 0 18px 42px rgba(2, 44, 34, 0.38);
+      border: 1.5px solid rgba(167, 243, 208, 0.5);
+      box-shadow: 0 16px 36px rgba(2, 44, 34, 0.36);
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-bottom: 14px;
+      transform: scale(0.32);
+      opacity: 0.15;
+      will-change: transform, opacity;
+      animation: splashLogoPopupZoom 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) 0.05s 1 forwards;
     }
 
     .splash-logo-inner {
-      transform: scale(0.22);
-      opacity: 0;
-      will-change: transform, opacity;
-      animation: splashLogoPopupZoom 1.2s cubic-bezier(0.22, 1.35, 0.36, 1) 0s 1 forwards;
-      width: 112px;
-      height: 112px;
-      border-radius: 26px;
+      width: 102px;
+      height: 102px;
+      border-radius: 22px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
-      box-shadow: 0 10px 24px rgba(2, 44, 34, 0.32);
+      padding: 3px;
+      box-shadow: 0 8px 20px rgba(2, 44, 34, 0.25);
       overflow: hidden;
     }
 
@@ -149,78 +130,59 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 22px;
+      border-radius: 19px;
       display: block;
     }
 
-    .splash-stage1-tag {
-      margin-top: 14px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #d1fae5;
-      opacity: 0.92;
-    }
-
-    /* Stage 2: ലോഗോ പോപ്പ്-അപ്പ്/സൂമിന് ശേഷം വരുന്ന സ്പ്ലാഷ് സെക്ഷൻ */
-    .splash-detail-stage {
-      position: absolute;
-      inset: 0;
+    .splash-reveal-group {
+      opacity: 0;
+      transform: translateY(14px);
+      will-change: transform, opacity;
+      animation: splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(20px) scale(0.96);
-      pointer-events: none;
-      transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
-    }
-
-    .splash-detail-stage.stage-active {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
     }
 
     .brand-stylish-en {
-      margin: 8px 0 6px;
+      margin: 2px 0 6px;
       font-size: 32px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       color: #ffffff;
+      line-height: 1.15;
     }
 
     .brand-stylish-ml {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #fde68a;
       margin-bottom: 10px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .brand-stylish-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.65px;
       color: #ecfdf5;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(110, 231, 183, 0.35);
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .splash-progress-wrap {
-      width: 210px;
-      margin-top: 16px;
+      width: 240px;
+      max-width: 82vw;
+      margin-top: 8px;
     }
 
     .splash-progress-track {
       width: 100%;
       height: 5px;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -228,15 +190,15 @@
     .splash-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #fde68a, #f59e0b);
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
       transition: width 0.2s linear;
     }
 
     .splash-countdown-txt {
-      margin-top: 6px;
-      font-size: 11px;
+      margin-top: 8px;
+      font-size: 12px;
       font-weight: 700;
-      color: #a7f3d0;
+      color: #d1fae5;
     }
 
     .splash-bottom-credit {
@@ -246,13 +208,15 @@
       right: 0;
       text-align: center;
       line-height: 1.45;
+      opacity: 0;
+      animation: splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s 1 forwards;
     }
 
     .splash-ver-heart {
       font-size: 12px;
       font-weight: 800;
       color: #ecfdf5;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
 
     .splash-by-line {
@@ -1987,28 +1951,20 @@
 
   <!-- Splash Screen -->
   <div id="splash">
-    <div class="splash-stage">
-      <!-- ഘട്ടം 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ചെയ്ത് വരുന്നു -->
-      <div id="splashLogoStage" class="splash-logo-stage">
-        <div class="splash-ring">
-          <div class="splash-logo-inner">
-            <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
-          </div>
-        </div>
-        <div class="splash-stage1-tag">SahaayamGo</div>
+    <div class="splash-ring">
+      <div class="splash-logo-inner">
+        <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
       </div>
-
-      <!-- ഘട്ടം 2: ലോഗോ പോപ്പ്-അപ്പ്/സൂമിന് ശേഷം വരുന്ന അടുത്ത സ്പ്ലാഷ് സെക്ഷൻ -->
-      <div id="splashDetailStage" class="splash-detail-stage">
-        <div class="brand-stylish-en">SahaayamGo</div>
-        <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
-        <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
-        <div class="splash-progress-wrap">
-          <div class="splash-progress-track">
-            <div id="splashProgressFill" class="splash-progress-fill"></div>
-          </div>
-          <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
+    </div>
+    <div class="splash-reveal-group">
+      <div class="brand-stylish-en">SahaayamGo</div>
+      <div class="brand-stylish-ml">‘ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo’</div>
+      <div class="brand-stylish-sub">KERALA'S NO.1 FREE SERVICE NETWORK APP</div>
+      <div class="splash-progress-wrap">
+        <div class="splash-progress-track">
+          <div id="splashProgressFill" class="splash-progress-fill"></div>
         </div>
+        <div id="splashCountdownTxt" class="splash-countdown-txt">5s</div>
       </div>
     </div>
 
@@ -3511,52 +3467,42 @@
 
     window.addEventListener("load", () => {
       resetWorkerFormAndSelfie();
+      const ringEl = document.querySelector("#splash .splash-ring");
+      const revealGroupEl = document.querySelector("#splash .splash-reveal-group");
+      const bottomCreditEl = document.querySelector("#splash .splash-bottom-credit");
 
-      const logoStageEl = document.getElementById("splashLogoStage");
-      const detailStageEl = document.getElementById("splashDetailStage");
-      const logoInnerEl = document.querySelector("#splash .splash-logo-inner");
+      if (ringEl) {
+        ringEl.style.animation = "none";
+        void ringEl.offsetWidth;
+        ringEl.style.animation = "splashLogoPopupZoom 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) 0.05s 1 forwards";
+      }
+      if (revealGroupEl) {
+        revealGroupEl.style.animation = "none";
+        void revealGroupEl.offsetWidth;
+        revealGroupEl.style.animation = "splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards";
+      }
+      if (bottomCreditEl) {
+        bottomCreditEl.style.animation = "none";
+        void bottomCreditEl.offsetWidth;
+        bottomCreditEl.style.animation = "splashContentReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s 1 forwards";
+      }
+
+      const startTs = Date.now();
       const fillEl = document.getElementById("splashProgressFill");
       const countEl = document.getElementById("splashCountdownTxt");
 
-      // ഘട്ടം 1: ആദ്യം ലോഗോ പോപ്പ്-അപ്പ് & സൂം ആനിമേഷൻ പ്ലേ ചെയ്യുന്നു
-      if (logoStageEl) logoStageEl.classList.remove("stage-out");
-      if (detailStageEl) detailStageEl.classList.remove("stage-active");
-      if (fillEl) fillEl.style.width = "0%";
-      if (countEl) countEl.textContent = Math.ceil(SPLASH_DURATION_MS / 1000) + "s";
-
-      if (logoInnerEl) {
-        logoInnerEl.style.animation = "none";
-        void logoInnerEl.offsetWidth;
-        logoInnerEl.style.animation = "splashLogoPopupZoom 1.2s cubic-bezier(0.22, 1.35, 0.36, 1) 0s 1 forwards";
-      }
-
-      // ഘട്ടം 2: ലോഗോ പോപ്പ്-അപ്പ് & സൂം കഴിഞ്ഞ ശേഷം അടുത്ത സ്പ്ലാഷ് സെക്ഷനിലേക്ക് മാറുന്നു
-      const logoStageDurationMs = 1550;
-      let splashTick = null;
+      const splashTick = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
+        const remSec = Math.max(1, Math.ceil((SPLASH_DURATION_MS - elapsed) / 1000));
+        if (fillEl) fillEl.style.width = pct + "%";
+        if (countEl) countEl.textContent = remSec + "s";
+      }, 150);
 
       setTimeout(() => {
-        if (logoStageEl) logoStageEl.classList.add("stage-out");
-        setTimeout(() => {
-          if (detailStageEl) detailStageEl.classList.add("stage-active");
-        }, 220);
-
-        const detailStartTs = Date.now();
-        const detailDurationMs = Math.max(1500, SPLASH_DURATION_MS - logoStageDurationMs);
-
-        splashTick = setInterval(() => {
-          const elapsed = Date.now() - detailStartTs;
-          const pct = Math.min(100, (elapsed / detailDurationMs) * 100);
-          const remSec = Math.max(0, Math.ceil((detailDurationMs - elapsed) / 1000));
-          if (fillEl) fillEl.style.width = pct + "%";
-          if (countEl) countEl.textContent = remSec + "s";
-        }, 120);
-      }, logoStageDurationMs);
-
-      // ഘട്ടം 3: സ്പ്ലാഷ് പൂർത്തിയായ ശേഷം മെയിൻ ആപ്പ് / ഡാഷ്‌ബോർഡിലേക്ക് ഓപ്പൺ ആകുന്നു
-      setTimeout(() => {
-        if (splashTick) clearInterval(splashTick);
+        clearInterval(splashTick);
         if (fillEl) fillEl.style.width = "100%";
-        if (countEl) countEl.textContent = "0s";
+        if (countEl) countEl.textContent = "1s";
         const sp = document.getElementById("splash");
         if (sp) sp.classList.add("hide");
         const infoPopup = document.getElementById("appInfoPopup");
