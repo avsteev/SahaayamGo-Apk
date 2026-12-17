@@ -1,132 +1,96 @@
-app:
-  name: SahaayamGo
-  tagline_ml: "ജോലി ഏതുമാകട്ടെ, ഒപ്പമുണ്ട് SahaayamGo"
-  tagline_en: "Trusted Local Workers, Just a Tap Away"
-  badge: "KERALA'S NO.1 FREE SERVICE NETWORK APP"
-  version: "1.0.1"
-  author: "STEEVIN"
-  language_support:
-    - en
-    - ml
-  free_service: true
+name: Build SahaayamGo Web & Android APK
 
-ui:
-  theme:
-    primary: "#064e3b"
-    primary_mid: "#047857"
-    accent: "#10b981"
-    gold: "#f59e0b"
-    danger: "#dc2626"
-    info: "#1d4ed8"
-    whatsapp: "#16a34a"
-    background: "#eef2f6"
-    card: "#ffffff"
-  splash:
-    duration_ms: 6000
-    logo_path: "./logo.png?v=2"
-  navigation:
-    bottom_tabs:
-      - id: customer
-        label: "Find Worker"
-        icon: "🔎"
-      - id: register
-        label: "Register / Login"
-        icon: "🛠️"
-  features:
-    live_gps_tracking: true
-    pull_down_tracker_sheet: true
-    worker_ratings_and_reviews: true
-    admin_live_tracking_panel: true
-    offline_local_storage: true
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
-storage:
-  keys:
-    workers: "sahaayamgo_workers_kerala_v1_0_1_worker_v1"
-    requests: "sahaayamgo_requests_kerala_v1_0_1_worker_v1"
-    active_worker: "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
-  admin_secret_code: "SGADMIN"
+jobs:
+  prepare-and-verify:
+    runs-on: ubuntu-latest
 
-categories:
-  - id: "Electrician"
-    name: "Electrician"
-    rate: "₹250 - ₹600"
-  - id: "Plumber"
-    name: "Plumber"
-    rate: "₹250 - ₹650"
-  - id: "Water Purifier"
-    name: "Water Purifier"
-    rate: "₹300 - ₹750"
-  - id: "Auto & Taxi"
-    name: "Auto & Taxi"
-    rate: "Meter / Trip based"
-  - id: "AC Mechanic"
-    name: "AC & Fridge"
-    rate: "₹350 - ₹900"
-  - id: "CCTV"
-    name: "CCTV"
-    rate: "₹400 - ₹1000"
-  - id: "Solar & Inverter"
-    name: "Solar & Inverter"
-    rate: "₹450 - ₹1100"
-  - id: "Carpenter"
-    name: "Carpenter"
-    rate: "₹450 - ₹950"
-  - id: "Mason"
-    name: "Mason"
-    rate: "₹650 - ₹1100"
-  - id: "Painter"
-    name: "Painter"
-    rate: "₹550 - ₹950"
-  - id: "Welder"
-    name: "Welder"
-    rate: "₹500 - ₹950"
-  - id: "Cleaning & Pest"
-    name: "Cleaning"
-    rate: "₹400 - ₹1200"
-  - id: "Tiling & Flooring"
-    name: "Tile Work"
-    rate: "₹650 - ₹1100"
-  - id: "Home Appliance"
-    name: "Appliances"
-    rate: "₹300 - ₹800"
-  - id: "Coconut Climber"
-    name: "Climber"
-    rate: "₹45 - ₹65 / tree"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-locations:
-  districts:
-    - name: "Thiruvananthapuram"
-      coords: [8.5241, 76.9366]
-    - name: "Kollam"
-      coords: [8.8932, 76.6141]
-    - name: "Pathanamthitta"
-      coords: [9.2648, 76.7870]
-    - name: "Alappuzha"
-      coords: [9.4981, 76.3388]
-    - name: "Kottayam"
-      coords: [9.5916, 76.5222]
-    - name: "Idukki"
-      coords: [9.8498, 76.9681]
-    - name: "Ernakulam / Kochi"
-      coords: [9.9312, 76.2673]
-    - name: "Thrissur"
-      coords: [10.5276, 76.2144]
-    - name: "Palakkad"
-      coords: [10.7867, 76.6548]
-    - name: "Malappuram"
-      coords: [11.0510, 76.0711]
-    - name: "Kozhikode"
-      coords: [11.2588, 75.7804]
-    - name: "Wayanad"
-      coords: [11.6854, 76.1320]
-    - name: "Kannur"
-      coords: [11.8745, 75.3704]
-    - name: "Kasaragod"
-      coords: [12.4996, 74.9869]
+      - name: Verify SahaayamGo index_4.html and assets
+        run: |
+          echo "Checking project files..."
+          ls -la
+          test -f index_4.html || test -f index.html
+          test -f logo.png && echo "logo.png found" || echo "Warning: logo.png not found in root"
 
-external_dependencies:
-  leaflet_css: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  leaflet_js: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  reverse_geocoding:
-    - "https://nominatim.openstreetmap.org/reverse"
-    - "https://api.bigdatacloud.net/data/reverse-geocode-client"
+      - name: Generate synced app manifest from index_4.html config
+        run: |
+          mkdir -p dist/www
+          if [ -f index_4.html ]; then
+            cp index_4.html dist/www/index.html
+            cp index_4.html dist/www/index_4.html
+          else
+            cp index.html dist/www/index.html
+          fi
+          [ -f logo.png ] && cp logo.png dist/www/logo.png || true
+
+          cat << 'EOF' > dist/sahaayamgo-runtime-manifest.json
+          {
+            "appName": "SahaayamGo",
+            "version": "1.0.1",
+            "author": "STEEVIN",
+            "splashDurationMs": 6000,
+            "splashTickMs": 150,
+            "adminSecretCode": "SGADMIN",
+            "storageKeys": {
+              "workers": "sahaayamgo_workers_kerala_v1_0_1_worker_v1",
+              "requests": "sahaayamgo_requests_kerala_v1_0_1_worker_v1",
+              "activeWorker": "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
+            },
+            "tracking": {
+              "pullDownCloseThresholdPx": 90,
+              "liveMovementIntervalMs": 1200,
+              "assumedSpeedKmh": 28,
+              "defaultCoords": [10.7867, 76.6548]
+            },
+            "categoriesCount": 15,
+            "districtsCount": 14,
+            "demoWorkersCount": 500
+          }
+          EOF
+          cat dist/sahaayamgo-runtime-manifest.json
+
+      - name: Setup JDK 17 and Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Android APK if Gradle project exists
+        run: |
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          elif [ -f "android/gradlew" ]; then
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            echo "No Android Gradle wrapper found yet. Web bundle prepared in dist/www."
+          fi
+
+      - name: Upload web bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahaayamgo-web-bundle
+          path: dist/
+
+      - name: Upload debug APK if built
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahaayamgo-debug-apk
+          path: "**/*.apk"
+          if-no-files-found: ignore
