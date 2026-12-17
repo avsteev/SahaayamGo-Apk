@@ -1,4 +1,4 @@
-name: Build SahaayamGo Web Bundle
+name: Build SahaayamGo Bundle
 
 on:
   workflow_dispatch:
@@ -8,30 +8,66 @@ on:
       - master
 
 jobs:
-  build:
+  build-bundle:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify HTML and logo
+      - name: Check required project files
         run: |
           if [ ! -f "index_4.html" ] && [ ! -f "index.html" ]; then
-            echo "Error: Neither index_4.html nor index.html found."
+            echo "Error: Neither index_4.html nor index.html found in repository root."
             exit 1
           fi
-          mkdir -p dist
+          [ -f "logo.png" ] && echo "logo.png found" || echo "Warning: logo.png not found"
+
+      - name: Build SahaayamGo bundle
+        run: |
+          rm -rf sahaayamgo-bundle
+          mkdir -p sahaayamgo-bundle/www
+
           if [ -f "index_4.html" ]; then
-            cp index_4.html dist/index.html
-            cp index_4.html dist/index_4.html
+            cp index_4.html sahaayamgo-bundle/www/index.html
+            cp index_4.html sahaayamgo-bundle/www/index_4.html
           else
-            cp index.html dist/index.html
+            cp index.html sahaayamgo-bundle/www/index.html
           fi
-          [ -f "logo.png" ] && cp logo.png dist/logo.png || true
+
+          if [ -f "logo.png" ]; then
+            cp logo.png sahaayamgo-bundle/www/logo.png
+          fi
+
+          cat << 'EOF' > sahaayamgo-bundle/sahaayamgo-manifest.json
+          {
+            "appName": "SahaayamGo",
+            "version": "1.0.1",
+            "author": "STEEVIN",
+            "splashDurationMs": 6000,
+            "splashTickMs": 150,
+            "adminSecretCode": "SGADMIN",
+            "storageKeys": {
+              "workers": "sahaayamgo_workers_kerala_v1_0_1_worker_v1",
+              "requests": "sahaayamgo_requests_kerala_v1_0_1_worker_v1",
+              "activeWorker": "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
+            },
+            "tracking": {
+              "pullDownCloseThresholdPx": 90,
+              "liveMovementIntervalMs": 1200,
+              "assumedSpeedKmh": 28,
+              "defaultCoords": [10.7867, 76.6548]
+            },
+            "categoriesCount": 15,
+            "districtsCount": 14,
+            "demoWorkersCount": 500
+          }
+          EOF
+
+          ls -la sahaayamgo-bundle sahaayamgo-bundle/www
 
       - name: Upload bundle artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sahaayamgo-web-bundle
-          path: dist/
+          name: sahaayamgo-bundle
+          path: sahaayamgo-bundle/
