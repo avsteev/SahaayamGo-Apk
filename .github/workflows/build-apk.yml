@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 26
+              versionCode 28
               versionName "1.0.1"
             }
             signingConfigs {
@@ -639,7 +639,12 @@ jobs:
               history_line = "നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം."
 
               html = re.sub(
-                  r'(?:ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ\s*)?വർക്കർ (?:മൂവ് ചെയ്ത്\s*)?വരുന്നതും ഇപ്പോഴത്തെ നിലയും മാപ്പിൽ നേരിട്ട് കാണാം[^\n<]*',
+                  r'[^\n<]*(?:ഫുഡ്\s*ഡെലിവറി|വർക്കർ\s*മൂവ്\s*ചെയ്ത്\s*വരുന്നതും)[^\n<]*',
+                  worker_line,
+                  html
+              )
+              html = re.sub(
+                  r'വർക്കർ\s*വരുന്നതും\s*ഇപ്പോഴത്തെ\s*നിലയും[^\n<]*',
                   worker_line,
                   html
               )
@@ -669,33 +674,19 @@ jobs:
               pointer-events: none;
             }
             .sahaayam-logo-zoom {
-              width: 118px;
-              height: 118px;
-              border-radius: 28px;
+              width: 124px;
+              height: 124px;
+              border-radius: 30px;
               object-fit: cover;
               background: #ffffff;
               padding: 6px;
               box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
               animation: sahaayamLogoPop 0.9s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
             }
-            .sahaayam-splash-title {
-              margin-top: 14px;
-              color: #ffffff;
-              font-size: 1.35rem;
-              font-weight: 800;
-              letter-spacing: 0.4px;
-              opacity: 0;
-              transform: translateY(10px);
-              animation: sahaayamTitleFade 0.55s ease 0.28s forwards;
-            }
             @keyframes sahaayamLogoPop {
               0% { opacity: 0; transform: scale(0.42); }
               70% { opacity: 1; transform: scale(1.08); }
               100% { opacity: 1; transform: scale(1); }
-            }
-            @keyframes sahaayamTitleFade {
-              0% { opacity: 0; transform: translateY(10px); }
-              100% { opacity: 1; transform: translateY(0); }
             }
             #customerTrackSheet,
             #customerTrackModal [data-pull-handle],
@@ -783,7 +774,6 @@ jobs:
           </style>
           <div id="sahaayamSplash" aria-hidden="true">
             <img src="logo.png" alt="SahaayamGo Logo" class="sahaayam-logo-zoom" onerror="this.style.display='none'" />
-            <div class="sahaayam-splash-title">SahaayamGo</div>
           </div>
           <div id="sahaayamCloseModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sahaayamCloseTitle">
             <div id="sahaayamCloseCard">
@@ -856,42 +846,40 @@ jobs:
                   updateLabels();
                   setTimeout(updateLabels, 500);
                 });
-                setInterval(updateLabels, 1200);
               })();
 
               (function enhanceWorkerSections() {
                 var activeMode = "live";
-                var openStateMap = { live: true, old: false };
+                var openStateMap = { live: true, old: true };
 
-                function getClickableHeader(el) {
+                function getHeaderRow(el) {
                   if (!el) return null;
                   var cur = el;
                   for (var i = 0; i < 4 && cur; i++) {
-                    var txt = (cur.textContent || "").replace(/\s+/g, " ").trim();
-                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
-                      if (txt.length < 120) return cur;
+                    var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t) || /no history found/i.test(t)) {
+                      if (t.length < 140) return cur;
                     }
                     cur = cur.parentElement;
                   }
                   return el;
                 }
 
-                function getPanelForHeader(headerEl) {
+                function getBodyCard(headerEl) {
                   if (!headerEl) return null;
-                  var next = headerEl.nextElementSibling;
-                  if (next) return next;
-                  var parent = headerEl.parentElement;
-                  if (parent) {
-                    var idx = Array.prototype.indexOf.call(parent.children, headerEl);
-                    if (idx !== -1 && idx + 1 < parent.children.length) {
-                      return parent.children[idx + 1];
+                  var sib = headerEl.nextElementSibling;
+                  while (sib) {
+                    var txt = (sib.textContent || "").replace(/\s+/g, " ").trim();
+                    if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
+                      return null;
                     }
-                    if (parent.nextElementSibling) return parent.nextElementSibling;
+                    if (txt.length > 0) return sib;
+                    sib = sib.nextElementSibling;
                   }
                   return null;
                 }
 
-                function applyArrowText(headerEl, isOpen) {
+                function setArrowVisual(headerEl, isOpen) {
                   if (!headerEl) return;
                   var walker = document.createTreeWalker(headerEl, NodeFilter.SHOW_TEXT, null, false);
                   var node;
@@ -908,41 +896,17 @@ jobs:
                   }
                 }
 
-                function syncHeaderAndPanel(headerEl, modeKey, shouldBeVisible) {
-                  if (!headerEl) return;
-                  var panel = getPanelForHeader(headerEl);
-                  var isOpen = !!openStateMap[modeKey];
-                  headerEl.style.display = shouldBeVisible ? "" : "none";
-                  headerEl.style.cursor = "pointer";
-                  applyArrowText(headerEl, isOpen);
-
-                  if (panel) {
-                    panel.classList.toggle("sg-collapsed", !isOpen);
-                    var showPanel = shouldBeVisible && isOpen;
-                    panel.style.display = showPanel ? "" : "none";
-                  }
-
-                  if (!headerEl.dataset.sgToggleBound) {
-                    headerEl.dataset.sgToggleBound = "1";
-                    headerEl.addEventListener("click", function(ev) {
-                      ev.preventDefault();
-                      ev.stopPropagation();
-                      openStateMap[modeKey] = !openStateMap[modeKey];
-                      applyModeFilter();
-                    }, true);
-                  }
-                }
-
-                function applyModeFilter() {
-                  var allEls = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
+                function findElements() {
+                  var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
                   var liveTab = null;
                   var oldTab = null;
                   var liveHeader = null;
                   var oldHeader = null;
 
-                  allEls.forEach(function(el) {
+                  all.forEach(function(el) {
                     var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!t || t.length > 120) return;
+                    if (!t || t.length > 140) return;
+
                     if (/^live requests$/i.test(t) || t === "Live Requests") {
                       if (!liveTab || el.children.length <= liveTab.children.length) liveTab = el;
                     }
@@ -950,48 +914,96 @@ jobs:
                       if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
                     }
                     if (/live active requests/i.test(t)) {
-                      var h1 = getClickableHeader(el);
-                      if (!liveHeader || (h1 && (h1.textContent || "").length < (liveHeader.textContent || "").length)) {
+                      var h1 = getHeaderRow(el);
+                      if (h1 && (!liveHeader || (h1.textContent || "").length < (liveHeader.textContent || "").length)) {
                         liveHeader = h1;
                       }
                     }
-                    if (/old work histories\s*\(/i.test(t) || /^old work histories$/i.test(t)) {
-                      var h2 = getClickableHeader(el);
-                      if (h2 && h2 !== oldTab) {
-                        if (!oldHeader || (h2.textContent || "").length < (oldHeader.textContent || "").length) {
-                          oldHeader = h2;
-                        }
+                    if (/old work histories\s*\(/i.test(t)) {
+                      var h2 = getHeaderRow(el);
+                      if (h2 && h2 !== oldTab && (!oldHeader || (h2.textContent || "").length < (oldHeader.textContent || "").length)) {
+                        oldHeader = h2;
                       }
                     }
                   });
 
-                  if (liveTab && !liveTab.dataset.sgTabBound) {
-                    liveTab.dataset.sgTabBound = "1";
-                    liveTab.addEventListener("click", function() {
+                  return { liveTab: liveTab, oldTab: oldTab, liveHeader: liveHeader, oldHeader: oldHeader };
+                }
+
+                function renderSections() {
+                  var ref = findElements();
+                  var liveHeader = ref.liveHeader;
+                  var oldHeader = ref.oldHeader;
+
+                  if (liveHeader) {
+                    var lPanel = getBodyCard(liveHeader);
+                    var lVisible = (activeMode === "live");
+                    var lOpen = !!openStateMap.live;
+                    liveHeader.style.display = lVisible ? "" : "none";
+                    liveHeader.style.cursor = "pointer";
+                    setArrowVisual(liveHeader, lOpen);
+                    if (lPanel) {
+                      lPanel.classList.toggle("sg-collapsed", !lOpen);
+                      lPanel.style.display = (lVisible && lOpen) ? "" : "none";
+                    }
+                    if (!liveHeader.dataset.sgBound) {
+                      liveHeader.dataset.sgBound = "1";
+                      liveHeader.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        openStateMap.live = !openStateMap.live;
+                        renderSections();
+                      }, true);
+                    }
+                  }
+
+                  if (oldHeader) {
+                    var oPanel = getBodyCard(oldHeader);
+                    var oVisible = (activeMode === "old");
+                    var oOpen = !!openStateMap.old;
+                    oldHeader.style.display = oVisible ? "" : "none";
+                    oldHeader.style.cursor = "pointer";
+                    setArrowVisual(oldHeader, oOpen);
+                    if (oPanel) {
+                      oPanel.classList.toggle("sg-collapsed", !oOpen);
+                      oPanel.style.display = (oVisible && oOpen) ? "" : "none";
+                    }
+                    if (!oldHeader.dataset.sgBound) {
+                      oldHeader.dataset.sgBound = "1";
+                      oldHeader.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        openStateMap.old = !openStateMap.old;
+                        renderSections();
+                      }, true);
+                    }
+                  }
+
+                  if (ref.liveTab && !ref.liveTab.dataset.sgTabBound) {
+                    ref.liveTab.dataset.sgTabBound = "1";
+                    ref.liveTab.addEventListener("click", function() {
                       activeMode = "live";
                       openStateMap.live = true;
-                      applyModeFilter();
-                    }, true);
-                  }
-                  if (oldTab && !oldTab.dataset.sgTabBound) {
-                    oldTab.dataset.sgTabBound = "1";
-                    oldTab.addEventListener("click", function() {
-                      activeMode = "old";
-                      openStateMap.old = true;
-                      applyModeFilter();
+                      setTimeout(renderSections, 0);
+                      setTimeout(renderSections, 80);
                     }, true);
                   }
 
-                  syncHeaderAndPanel(liveHeader, "live", activeMode === "live");
-                  syncHeaderAndPanel(oldHeader, "old", activeMode === "old");
+                  if (ref.oldTab && !ref.oldTab.dataset.sgTabBound) {
+                    ref.oldTab.dataset.sgTabBound = "1";
+                    ref.oldTab.addEventListener("click", function() {
+                      activeMode = "old";
+                      openStateMap.old = true;
+                      setTimeout(renderSections, 0);
+                      setTimeout(renderSections, 80);
+                    }, true);
+                  }
                 }
 
                 window.addEventListener("load", function() {
-                  applyModeFilter();
-                  setTimeout(applyModeFilter, 300);
-                  setTimeout(applyModeFilter, 900);
+                  renderSections();
+                  setTimeout(renderSections, 400);
                 });
-                setInterval(applyModeFilter, 700);
               })();
 
               (function attachTrackerPullDown() {
