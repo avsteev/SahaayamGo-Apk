@@ -310,6 +310,20 @@
       margin-top: 1px;
     }
 
+    /* Inline Error Marking */
+    .field-error-border {
+      border-color: var(--danger) !important;
+      background-color: #fff5f5 !important;
+      box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.16) !important;
+    }
+    .inline-field-error {
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
     /* Top Bar */
     .topbar {
       background: rgba(255, 255, 255, 0.98);
@@ -920,8 +934,8 @@
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
       margin: 8px 0 7px;
       display: flex;
       align-items: center;
@@ -929,6 +943,10 @@
       cursor: pointer;
       border: none;
       text-align: left;
+      user-select: none;
+    }
+    .collapsible-section-btn * {
+      pointer-events: none;
     }
     .collapsible-section-btn.live-sec {
       background: #ecfdf5;
@@ -1877,7 +1895,7 @@
     </div>
   </div>
 
-  <!-- App Welcome Popup Box -->
+  <!-- App Welcome Popup Box (Matches Uploaded Screenshot) -->
   <div id="appInfoPopup" class="app-info-overlay hidden" onclick="closeAppInfoPopup()">
     <div class="app-info-box" onclick="event.stopPropagation()">
       <div class="app-info-logo-row">
@@ -1890,8 +1908,8 @@
       </p>
       <div class="app-info-points">
         • <strong>Free Request:</strong> ആപ്പ് വഴി വർക്ക് റിക്വസ്റ്റ് അയക്കുന്നത് പൂർണ്ണമായും സൗജന്യമാണ്.<br/>
-        • <strong>Live GPS Movement:</strong> ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.<br/>
-        • <strong>Live vs Old Histories:</strong> നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ "Old Work Histories" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്.
+        • <strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.<br/>
+        • <strong>Live &amp; Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.
       </div>
       <button type="button" class="submit-btn" onclick="closeAppInfoPopup()">Close and continue</button>
     </div>
@@ -2136,7 +2154,7 @@
         </div>
       </div>
 
-      <div class="form-card">
+      <div class="form-card" id="workerRegisterCard">
         <div class="reg-hero-strip">
           <div>
             <div class="reg-hero-title">Register as a Worker</div>
@@ -2153,12 +2171,13 @@
 
         <div class="reg-section-tag">1. Basic &amp; Service Details</div>
 
-        <div class="form-group">
+        <div class="form-group" id="fgName">
           <label>Full Name<span class="req-star">*</span></label>
-          <input type="text" id="regName" placeholder="Enter your full name" />
+          <input type="text" id="regName" placeholder="Enter your full name" oninput="clearFieldError('regName', 'errRegName')" />
+          <div id="errRegName" class="inline-field-error hidden"></div>
         </div>
 
-        <div class="form-group" onclick="event.stopPropagation()">
+        <div class="form-group" id="fgCat" onclick="event.stopPropagation()">
           <label>Work Category<span class="req-star">*</span></label>
           <button type="button" id="regCatTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regCatMenu', 'regCatSearch')">
             <span id="regCatTriggerLabel">Electrician</span>
@@ -2171,9 +2190,10 @@
             </div>
             <div id="regCatOptions" class="top-dd-list"></div>
           </div>
+          <div id="errRegCat" class="inline-field-error hidden"></div>
         </div>
 
-        <div class="form-group" onclick="event.stopPropagation()">
+        <div class="form-group" id="fgArea" onclick="event.stopPropagation()">
           <label>Service Area / District or Town<span class="req-star">*</span></label>
           <button type="button" id="regAreaTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regAreaMenu', 'regAreaSearch')">
             <span id="regAreaTriggerLabel">📍 Select Kerala District / Town</span>
@@ -2186,20 +2206,23 @@
             </div>
             <div id="regAreaOptions" class="top-dd-list"></div>
           </div>
-          <input type="text" id="regArea" style="margin-top:6px;" placeholder="Or type any place/panchayat in Kerala" />
+          <input type="text" id="regArea" style="margin-top:6px;" placeholder="Or type any place/panchayat in Kerala" oninput="clearFieldError('regArea', 'errRegArea')" />
+          <div id="errRegArea" class="inline-field-error hidden"></div>
         </div>
 
         <div class="reg-section-tag">2. Charge, Experience &amp; Works</div>
 
-        <div class="form-group">
-          <label>Labour Charge on ID Card (Optional)</label>
-          <input type="text" id="regCharge" placeholder="e.g. ₹250 - ₹600 (Materials/spare extra)" />
+        <div class="form-group" id="fgCharge">
+          <label>Labour Charge on ID Card<span class="req-star">*</span></label>
+          <input type="text" id="regCharge" placeholder="e.g. ₹250 - ₹600 (Materials/spare extra)" oninput="clearFieldError('regCharge', 'errRegCharge')" />
+          <div id="errRegCharge" class="inline-field-error hidden"></div>
         </div>
-        <div class="form-group">
-          <label>Experience (Optional)</label>
-          <input type="text" id="regExp" placeholder="e.g. 7 years experience" />
+        <div class="form-group" id="fgExp">
+          <label>Experience<span class="req-star">*</span></label>
+          <input type="text" id="regExp" placeholder="e.g. 7 years experience" oninput="clearFieldError('regExp', 'errRegExp')" />
+          <div id="errRegExp" class="inline-field-error hidden"></div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="fgSkills">
           <label>Works You Offer (Optional)</label>
           <textarea id="regSkills" rows="2" placeholder="e.g. House wiring, inverter setup, pipe leak repair..."></textarea>
         </div>
@@ -2214,9 +2237,10 @@
             <span style="font-size:11px;color:var(--primary);font-weight:800;">Selfie photo captured</span>
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="fgPhone">
           <label>Phone Number<span class="req-star">*</span></label>
-          <input type="tel" id="regPhone" placeholder="10-digit mobile number" />
+          <input type="tel" id="regPhone" maxlength="10" placeholder="10-digit mobile number" oninput="handleRegPhoneInput()" />
+          <div id="errRegPhone" class="inline-field-error hidden"></div>
         </div>
         <button class="submit-btn" id="regSubmitBtn">✨ Register Free &amp; Generate ID Card</button>
       </div>
@@ -2342,6 +2366,50 @@
     function isOldHistoryStatus(statusVal) {
       const s = String(statusVal || "PENDING").toUpperCase();
       return s === "COMPLETED" || s === "DISMISSED";
+    }
+
+    function setFieldError(inputId, errId, message) {
+      const inp = document.getElementById(inputId);
+      const errEl = document.getElementById(errId);
+      if (inp) inp.classList.add("field-error-border");
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    window.clearFieldError = function(inputId, errId) {
+      const inp = document.getElementById(inputId);
+      const errEl = document.getElementById(errId);
+      if (inp) inp.classList.remove("field-error-border");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+    };
+
+    window.handleRegPhoneInput = function() {
+      const phoneEl = document.getElementById("regPhone");
+      if (!phoneEl) return;
+      const digitsOnly = String(phoneEl.value || "").replace(/\D/g, "").slice(0, 10);
+      phoneEl.value = digitsOnly;
+      if (digitsOnly.length === 0) {
+        clearFieldError("regPhone", "errRegPhone");
+      } else if (digitsOnly.length < 10) {
+        setFieldError("regPhone", "errRegPhone", "Please enter a valid 10-digit mobile number");
+      } else {
+        clearFieldError("regPhone", "errRegPhone");
+      }
+    };
+
+    function clearAllRegistrationErrors() {
+      clearFieldError("regName", "errRegName");
+      clearFieldError("regCatTriggerBtn", "errRegCat");
+      clearFieldError("regAreaTriggerBtn", "errRegArea");
+      clearFieldError("regArea", "errRegArea");
+      clearFieldError("regCharge", "errRegCharge");
+      clearFieldError("regExp", "errRegExp");
+      clearFieldError("regPhone", "errRegPhone");
     }
 
     function getCoordsForLocationText(locText, fallbackCoords) {
@@ -2512,6 +2580,9 @@
         isOldHistoriesOpen = !isOldHistoriesOpen;
       }
       renderCustomerTrackedOrders();
+      if (activeWorkerId) {
+        renderWorkerRequests(activeWorkerId);
+      }
     };
 
     window.trackWorkerOnMap = function(reqId) {
@@ -2894,6 +2965,7 @@
       const found = categories.find(c => c.id === catId) || categories[0];
       if (hiddenInp) hiddenInp.value = found.id;
       if (lbl) lbl.textContent = found.name;
+      if (found.id) clearFieldError("regCatTriggerBtn", "errRegCat");
     }
 
     window.renderRegCatMenu = function() {
@@ -2926,7 +2998,11 @@
       const textInp = document.getElementById("regArea");
       if (hiddenInp) hiddenInp.value = val || "";
       if (lbl) lbl.textContent = val ? `📍 ${val}` : "📍 Select Kerala District / Town";
-      if (textInp && val) textInp.value = val;
+      if (textInp && val) {
+        textInp.value = val;
+        clearFieldError("regArea", "errRegArea");
+        clearFieldError("regAreaTriggerBtn", "errRegArea");
+      }
     }
 
     window.renderRegAreaMenu = function() {
@@ -3040,6 +3116,7 @@
 
     function resetWorkerFormAndSelfie() {
       uploadedRegPhotoData = "";
+      clearAllRegistrationErrors();
       const regName = document.getElementById("regName");
       const regArea = document.getElementById("regArea");
       const regCharge = document.getElementById("regCharge");
@@ -3063,6 +3140,7 @@
       if (photoInp) photoInp.value = "";
       if (previewImg) previewImg.src = "";
       if (previewWrap) previewWrap.classList.add("hidden");
+      clearAllRegistrationErrors();
     }
 
     window.clearSelfie = resetWorkerFormAndSelfie;
@@ -4568,32 +4646,59 @@
     }
 
     document.getElementById("regSubmitBtn").addEventListener("click", () => {
-      requestNotifPermissionIfNeeded();
+      clearAllRegistrationErrors();
+
       const name = document.getElementById("regName").value.trim();
-      const cat = document.getElementById("regCat").value;
-      const area = (document.getElementById("regArea").value.trim() || document.getElementById("regAreaSelect").value);
-      const charge = document.getElementById("regCharge").value.trim() || getCategoryMeta(cat).rate;
-      const exp = document.getElementById("regExp").value.trim() || "Experienced";
+      const cat = document.getElementById("regCat").value.trim();
+      const area = (document.getElementById("regArea").value.trim() || document.getElementById("regAreaSelect").value.trim());
+      const charge = document.getElementById("regCharge").value.trim();
+      const exp = document.getElementById("regExp").value.trim();
       const skills = document.getElementById("regSkills").value.trim() || `${cat} & general service`;
       const rawPhone = document.getElementById("regPhone").value.trim().replace(/\D/g, "");
 
+      let hasError = false;
+      let firstInvalidEl = null;
+
       if (!name) {
-        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Full Name Required", message: "Please enter your Full Name (*)." });
-        return;
+        setFieldError("regName", "errRegName", "Please fill your full name");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regName");
       }
       if (!cat) {
-        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Work Category Required", message: "Please select a Work Category (*)." });
-        return;
+        setFieldError("regCatTriggerBtn", "errRegCat", "Please select work category");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regCatTriggerBtn");
       }
       if (!area) {
-        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Service Area Required", message: "Please select or enter your Service Area (*)." });
-        return;
+        setFieldError("regAreaTriggerBtn", "errRegArea", "Please select or enter service area");
+        setFieldError("regArea", "errRegArea", "Please select or enter service area");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regArea");
       }
-      if (rawPhone.length < 10) {
-        showNicePopup({ type: "warn", badge: "⚠️ WORKER REGISTRATION", title: "Valid Phone Number Required", message: "Please enter a valid 10-digit Phone Number (*)." });
+      if (!charge) {
+        setFieldError("regCharge", "errRegCharge", "Please enter labour charge");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regCharge");
+      }
+      if (!exp) {
+        setFieldError("regExp", "errRegExp", "Please enter experience");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regExp");
+      }
+      if (rawPhone.length !== 10) {
+        setFieldError("regPhone", "errRegPhone", "Please enter a valid 10-digit mobile number");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("regPhone");
+      }
+
+      if (hasError) {
+        if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === "function") {
+          firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
 
+      requestNotifPermissionIfNeeded();
       ensureOptionInSelect(document.getElementById("topAreaSelect"), area);
       ensureOptionInSelect(document.getElementById("areaSelect"), area);
       ensureOptionInSelect(document.getElementById("regAreaSelect"), area);
@@ -4610,7 +4715,7 @@
         exp,
         skills,
         photo: uploadedRegPhotoData || "",
-        phone: rawPhone.length === 10 ? "91" + rawPhone : rawPhone,
+        phone: "91" + rawPhone,
         isOnline: true,
         ratingSum: 0,
         ratingCount: 0,
