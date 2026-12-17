@@ -382,11 +382,11 @@
     .topbar {
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
-      padding: 8px 10px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1px solid #e2e8f0;
       position: sticky;
       top: 0;
@@ -398,38 +398,43 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 56%;
       overflow: hidden;
     }
     .top-logo-box {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5px;
+      padding: 0;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
       border: 1px solid #cbd5e1;
       overflow: hidden;
+      line-height: 0;
     }
     .top-logo-box img {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 8.5px;
+      border-radius: 9px;
     }
     .brand-text-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       min-width: 0;
       flex: 1;
       overflow: hidden;
     }
     .top-title-en {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.25px;
       background: linear-gradient(95deg, #022c22 0%, #047857 55%, #059669 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -439,11 +444,11 @@
       text-overflow: ellipsis;
     }
     .top-title-ml {
-      font-size: 9.8px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--text-sub);
       line-height: 1.25;
-      margin-top: 1.5px;
+      margin-top: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -451,8 +456,10 @@
     .top-loc-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
+      gap: 4px;
+      flex: 0 1 auto;
+      min-width: 0;
+      justify-content: flex-end;
     }
     .top-loc-trigger {
       background: var(--surface);
@@ -464,7 +471,9 @@
       border: 1px solid #cbd5e1;
       outline: none;
       cursor: pointer;
-      width: 96px;
+      width: 118px;
+      max-width: 128px;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -544,13 +553,14 @@
       background: var(--primary);
       color: #ffffff;
       border: none;
-      border-radius: 9px;
-      padding: 6.5px 8px;
-      font-size: 10px;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 9.5px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
+      line-height: 1.1;
     }
 
     /* Custom Select & Popups */
