@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 67
+              versionCode 68
               versionName "1.0.1"
             }
             signingConfigs {
@@ -922,6 +922,7 @@ jobs:
               font-weight: 700 !important;
               margin-top: 4px !important;
               display: block !important;
+              width: 100% !important;
             }
             .sg-req-star {
               color: #dc2626 !important;
@@ -1403,22 +1404,20 @@ jobs:
               }
 
               function findRegisterScope(fromEl) {
-                if (!fromEl) return null;
+                if (!fromEl) return document.body;
                 var form = fromEl.closest ? fromEl.closest("form") : null;
                 if (form) return form;
                 var cur = fromEl;
-                for (var i = 0; i < 6 && cur; i++) {
+                for (var i = 0; i < 8 && cur; i++) {
                   var inputs = cur.querySelectorAll ? cur.querySelectorAll("input, select, textarea") : [];
                   if (inputs.length >= 2) return cur;
                   cur = cur.parentElement;
                 }
-                return null;
+                return document.body;
               }
 
-              function validateRegisterFieldsInScope(scopeEl) {
-                if (!scopeEl) return false;
-                var hasInvalid = false;
-
+              function highlightRegisterFieldsInScope(scopeEl) {
+                if (!scopeEl) return;
                 var fields = Array.prototype.slice.call(scopeEl.querySelectorAll("input, select, textarea")).filter(function(f) {
                   if (isLoginContext(f)) return false;
                   var t = (f.type || "").toLowerCase();
@@ -1437,7 +1436,6 @@ jobs:
                       fld.value = digits;
                     }
                     if (digits.length !== 10) {
-                      hasInvalid = true;
                       applyRedMarkWithMessage(fld, "Mobile number invalid");
                     } else {
                       applyRedMarkWithMessage(fld, "");
@@ -1451,14 +1449,11 @@ jobs:
                   var val = String(fld.value || "").trim();
                   var isEmpty = !val || (fld.tagName === "SELECT" && (fld.selectedIndex <= 0 || /select|choose|--/i.test(val)));
                   if (isEmpty) {
-                    hasInvalid = true;
                     applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, false, false));
                   } else {
                     applyRedMarkWithMessage(fld, "");
                   }
                 });
-
-                return hasInvalid;
               }
 
               function bindWorkerRegistrationPhoneValidation() {
@@ -1502,24 +1497,15 @@ jobs:
                   var btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], input[type='submit']") : null;
                   if (!btn || isLoginContext(btn)) return;
                   var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
-                  if (/\b(register|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
+                  if (/\b(register|generate\s*id|id\s*card|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
                     var scope = findRegisterScope(btn);
-                    if (scope && validateRegisterFieldsInScope(scope)) {
-                      e.preventDefault();
-                      e.stopImmediatePropagation();
+                    highlightRegisterFieldsInScope(scope);
+                    setTimeout(function() {
+                      highlightRegisterFieldsInScope(scope);
                       hideWorkerRegistrationErrorPopups();
-                    }
+                    }, 60);
                   }
-                }, true);
-
-                document.addEventListener("submit", function(e) {
-                  if (!e.target || isLoginContext(e.target)) return;
-                  if (validateRegisterFieldsInScope(e.target)) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                    hideWorkerRegistrationErrorPopups();
-                  }
-                }, true);
+                }, false);
               }
 
               function getToggleBodyTarget(hdr) {
@@ -1653,7 +1639,6 @@ jobs:
                 shortenWorkerAuthLabel();
                 applyImportantStarMarkings();
                 bindWorkerRegistrationPhoneValidation();
-                hideWorkerRegistrationErrorPopups();
                 fixWorkerToggleSection();
                 rearrangeDashboardForBusyLife();
                 updateCleanerAndWelderIcons();
@@ -1685,7 +1670,6 @@ jobs:
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
                     applyImportantStarMarkings();
-                    hideWorkerRegistrationErrorPopups();
                     fixWorkerToggleSection();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
