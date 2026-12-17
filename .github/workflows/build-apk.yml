@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 64
+              versionCode 65
               versionName "1.0.1"
             }
             signingConfigs {
@@ -911,12 +911,10 @@ jobs:
               color: #ffffff;
               box-shadow: 0 10px 20px rgba(5, 150, 105, 0.32);
             }
-            .sg-reg-phone-err {
-              color: #dc2626 !important;
-              font-size: 12px !important;
-              font-weight: 700 !important;
-              margin-top: 5px !important;
-              display: block !important;
+            .sg-red-mark {
+              border-color: #dc2626 !important;
+              outline: 2px solid rgba(220, 38, 38, 0.45) !important;
+              box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25) !important;
             }
           </style>
           <div id="sahaayamSplash" aria-hidden="true">
@@ -1261,6 +1259,24 @@ jobs:
                 });
               }
 
+              function hideWorkerRegistrationErrorPopups() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var all = Array.prototype.slice.call(document.querySelectorAll("div, section, dialog, [role='dialog']"));
+                  all.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop") return;
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt) return;
+                    if (/worker\s*registration/i.test(txt) && /(required|please\s*enter|invalid|mobile\s*number)/i.test(txt) && txt.length < 260) {
+                      var box = (el.closest && el.closest("[role='dialog'], .modal, .popup, .backdrop, .overlay")) || el;
+                      if (box && box.id !== "sahaayamCloseModalBackdrop") {
+                        box.style.setProperty("display", "none", "important");
+                      }
+                    }
+                  });
+                });
+              }
+
               function isLoginContext(el) {
                 if (!el) return false;
                 var cur = el;
@@ -1288,24 +1304,73 @@ jobs:
                 return /phone|mobile|mob|contact|whatsapp|tel/.test(meta);
               }
 
-              function setPhoneErrorBeside(inputEl, show) {
-                if (!inputEl || !inputEl.parentNode) return;
-                var next = inputEl.nextElementSibling;
-                var existing = (next && next.classList && next.classList.contains("sg-reg-phone-err")) ? next : null;
+              function applyRedMark(el, show) {
+                if (!el) return;
                 if (show) {
-                  inputEl.style.borderColor = "#dc2626";
-                  if (!existing) {
-                    var err = document.createElement("span");
-                    err.className = "sg-reg-phone-err";
-                    err.textContent = "Enter a valid 10-digit mobile number";
-                    inputEl.parentNode.insertBefore(err, inputEl.nextSibling);
-                  }
+                  el.classList.add("sg-red-mark");
+                  el.style.setProperty("border-color", "#dc2626", "important");
                 } else {
-                  inputEl.style.borderColor = "";
-                  if (existing) {
-                    existing.remove();
-                  }
+                  el.classList.remove("sg-red-mark");
+                  el.style.removeProperty("border-color");
                 }
+              }
+
+              function findRegisterScope(fromEl) {
+                if (!fromEl) return document.body;
+                var form = fromEl.closest ? fromEl.closest("form") : null;
+                if (form) return form;
+                var cur = fromEl;
+                for (var i = 0; i < 6 && cur; i++) {
+                  var inputs = cur.querySelectorAll ? cur.querySelectorAll("input, select, textarea") : [];
+                  if (inputs.length >= 2) return cur;
+                  cur = cur.parentElement;
+                }
+                return document.body;
+              }
+
+              function validateRegisterFieldsInScope(scopeEl) {
+                var root = scopeEl || document.body;
+                if (!root) return false;
+                var hasInvalid = false;
+
+                var phoneInputs = Array.prototype.slice.call(root.querySelectorAll("input")).filter(isWorkerRegisterPhoneInput);
+                phoneInputs.forEach(function(inp) {
+                  var digits = String(inp.value || "").replace(/\D/g, "");
+                  if (digits.length > 10) {
+                    digits = digits.slice(0, 10);
+                    inp.value = digits;
+                  }
+                  if (digits.length !== 10) {
+                    hasInvalid = true;
+                    applyRedMark(inp, true);
+                  } else {
+                    applyRedMark(inp, false);
+                  }
+                });
+
+                var reqInputs = Array.prototype.slice.call(root.querySelectorAll("input, select, textarea")).filter(function(f) {
+                  if (isLoginContext(f)) return false;
+                  var t = (f.type || "").toLowerCase();
+                  if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
+                  if (isWorkerRegisterPhoneInput(f)) return false;
+                  var lblText = "";
+                  var p = f.parentElement;
+                  if (p) lblText = (p.textContent || "").toLowerCase();
+                  var meta = [(f.id || ""), (f.name || ""), (f.placeholder || ""), lblText].join(" ").toLowerCase();
+                  return f.required || /\*|full\s*name|name|area|category|service/.test(meta);
+                });
+
+                reqInputs.forEach(function(fld) {
+                  var val = String(fld.value || "").trim();
+                  if (!val) {
+                    hasInvalid = true;
+                    applyRedMark(fld, true);
+                  } else {
+                    applyRedMark(fld, false);
+                  }
+                });
+
+                return hasInvalid;
               }
 
               function bindWorkerRegistrationPhoneValidation() {
@@ -1313,36 +1378,41 @@ jobs:
                 if (document.body) document.body.dataset.sgPhoneValBound = "1";
 
                 document.addEventListener("input", function(e) {
-                  if (!isWorkerRegisterPhoneInput(e.target)) return;
-                  var digits = String(e.target.value || "").replace(/\D/g, "");
-                  if (digits.length > 0 && digits.length !== 10) {
-                    setPhoneErrorBeside(e.target, true);
-                  } else {
-                    setPhoneErrorBeside(e.target, false);
+                  if (isWorkerRegisterPhoneInput(e.target)) {
+                    var digits = String(e.target.value || "").replace(/\D/g, "");
+                    if (digits.length > 10) {
+                      digits = digits.slice(0, 10);
+                      e.target.value = digits;
+                    }
+                    applyRedMark(e.target, digits.length > 0 && digits.length !== 10);
+                  } else if (e.target && e.target.tagName && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !isLoginContext(e.target)) {
+                    if (String(e.target.value || "").trim().length > 0) {
+                      applyRedMark(e.target, false);
+                    }
+                  }
+                }, true);
+
+                document.addEventListener("click", function(e) {
+                  var btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], input[type='submit']") : null;
+                  if (!btn) return;
+                  if (isLoginContext(btn)) return;
+                  var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
+                  if (/register|submit|sign\s*up|create/.test(bTxt)) {
+                    var scope = findRegisterScope(btn);
+                    if (validateRegisterFieldsInScope(scope)) {
+                      e.preventDefault();
+                      e.stopImmediatePropagation();
+                      hideWorkerRegistrationErrorPopups();
+                    }
                   }
                 }, true);
 
                 document.addEventListener("submit", function(e) {
                   if (isLoginContext(e.target)) return;
-                  var form = e.target;
-                  if (!form || !form.querySelectorAll) return;
-                  var inputs = Array.prototype.slice.call(form.querySelectorAll("input")).filter(isWorkerRegisterPhoneInput);
-                  if (!inputs.length) return;
-
-                  var hasError = false;
-                  inputs.forEach(function(inp) {
-                    var digits = String(inp.value || "").replace(/\D/g, "");
-                    if (digits.length !== 10) {
-                      hasError = true;
-                      setPhoneErrorBeside(inp, true);
-                    } else {
-                      setPhoneErrorBeside(inp, false);
-                    }
-                  });
-
-                  if (hasError) {
+                  if (validateRegisterFieldsInScope(e.target)) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
+                    hideWorkerRegistrationErrorPopups();
                   }
                 }, true);
               }
@@ -1377,32 +1447,28 @@ jobs:
               }
 
               var sgActiveWorkerHistoryTab = "live";
+              var sgLiveBlockOpen = true;
+              var sgOldBlockOpen = true;
 
               function applyWorkerTabVisibility(liveHeader, oldHeader) {
-                if (sgActiveWorkerHistoryTab === "old") {
-                  if (oldHeader) {
-                    oldHeader.style.display = "";
-                    var oldBody = getToggleBodyTarget(oldHeader);
-                    if (oldBody) oldBody.style.display = "";
-                    setHeaderArrowLabel(oldHeader, true);
+                var isOldTab = (sgActiveWorkerHistoryTab === "old");
+                if (liveHeader) {
+                  liveHeader.style.setProperty("display", isOldTab ? "none" : "", "important");
+                  var liveBody = getToggleBodyTarget(liveHeader);
+                  if (liveBody) {
+                    var showLiveBody = (!isOldTab) && sgLiveBlockOpen;
+                    liveBody.style.setProperty("display", showLiveBody ? "" : "none", "important");
                   }
-                  if (liveHeader) {
-                    liveHeader.style.display = "none";
-                    var liveBody = getToggleBodyTarget(liveHeader);
-                    if (liveBody) liveBody.style.display = "none";
+                  setHeaderArrowLabel(liveHeader, sgLiveBlockOpen);
+                }
+                if (oldHeader) {
+                  oldHeader.style.setProperty("display", isOldTab ? "" : "none", "important");
+                  var oldBody = getToggleBodyTarget(oldHeader);
+                  if (oldBody) {
+                    var showOldBody = isOldTab && sgOldBlockOpen;
+                    oldBody.style.setProperty("display", showOldBody ? "" : "none", "important");
                   }
-                } else {
-                  if (liveHeader) {
-                    liveHeader.style.display = "";
-                    var liveBody2 = getToggleBodyTarget(liveHeader);
-                    if (liveBody2) liveBody2.style.display = "";
-                    setHeaderArrowLabel(liveHeader, true);
-                  }
-                  if (oldHeader) {
-                    oldHeader.style.display = "none";
-                    var oldBody2 = getToggleBodyTarget(oldHeader);
-                    if (oldBody2) oldBody2.style.display = "none";
-                  }
+                  setHeaderArrowLabel(oldHeader, sgOldBlockOpen);
                 }
               }
 
@@ -1429,34 +1495,34 @@ jobs:
                     }
                   });
 
-                  function bindManualToggle(hdr) {
-                    if (!hdr || hdr.dataset.sgManualToggleBound === "1") return;
-                    hdr.dataset.sgManualToggleBound = "1";
-                    hdr.style.cursor = "pointer";
-                    hdr.addEventListener("click", function() {
-                      var body = getToggleBodyTarget(hdr);
-                      setTimeout(function() {
-                        var target = body || getToggleBodyTarget(hdr);
-                        if (!target) return;
-                        var curDisp = window.getComputedStyle ? window.getComputedStyle(target).display : target.style.display;
-                        var currentlyHidden = (curDisp === "none" || target.style.display === "none");
-                        var nextOpen = !currentlyHidden;
-                        target.style.display = nextOpen ? "" : "none";
-                        setHeaderArrowLabel(hdr, nextOpen);
-                      }, 30);
-                    }, false);
+                  if (liveHeader && liveHeader.dataset.sgToggleBound !== "1") {
+                    liveHeader.dataset.sgToggleBound = "1";
+                    liveHeader.style.cursor = "pointer";
+                    liveHeader.addEventListener("click", function(ev) {
+                      ev.preventDefault();
+                      ev.stopPropagation();
+                      sgLiveBlockOpen = !sgLiveBlockOpen;
+                      applyWorkerTabVisibility(liveHeader, oldHeader);
+                    }, true);
                   }
 
-                  bindManualToggle(liveHeader);
-                  bindManualToggle(oldHeader);
+                  if (oldHeader && oldHeader.dataset.sgToggleBound !== "1") {
+                    oldHeader.dataset.sgToggleBound = "1";
+                    oldHeader.style.cursor = "pointer";
+                    oldHeader.addEventListener("click", function(ev) {
+                      ev.preventDefault();
+                      ev.stopPropagation();
+                      sgOldBlockOpen = !sgOldBlockOpen;
+                      applyWorkerTabVisibility(liveHeader, oldHeader);
+                    }, true);
+                  }
 
                   if (liveTab && liveTab.dataset.sgLiveTabBound !== "1") {
                     liveTab.dataset.sgLiveTabBound = "1";
                     liveTab.addEventListener("click", function() {
                       sgActiveWorkerHistoryTab = "live";
-                      setTimeout(function() {
-                        applyWorkerTabVisibility(liveHeader, oldHeader);
-                      }, 30);
+                      sgLiveBlockOpen = true;
+                      applyWorkerTabVisibility(liveHeader, oldHeader);
                     }, false);
                   }
 
@@ -1464,9 +1530,8 @@ jobs:
                     oldTab.dataset.sgOldTabBound = "1";
                     oldTab.addEventListener("click", function() {
                       sgActiveWorkerHistoryTab = "old";
-                      setTimeout(function() {
-                        applyWorkerTabVisibility(liveHeader, oldHeader);
-                      }, 30);
+                      sgOldBlockOpen = true;
+                      applyWorkerTabVisibility(liveHeader, oldHeader);
                     }, false);
                   }
 
@@ -1482,6 +1547,7 @@ jobs:
                 ensureTrackSubtext();
                 shortenWorkerAuthLabel();
                 bindWorkerRegistrationPhoneValidation();
+                hideWorkerRegistrationErrorPopups();
                 fixWorkerToggleSection();
                 rearrangeDashboardForBusyLife();
                 updateCleanerAndWelderIcons();
@@ -1512,6 +1578,7 @@ jobs:
                     syncClimberEverywhere();
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
+                    hideWorkerRegistrationErrorPopups();
                     fixWorkerToggleSection();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
