@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 60
+              versionCode 61
               versionName "1.0.1"
             }
             signingConfigs {
@@ -623,7 +623,7 @@ jobs:
                     "  if (typeof window.refreshDashboard === 'function') { try { window.refreshDashboard(); } catch(e){} }" +
                     "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
                     "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
-                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 120); setTimeout(window.sgReapplyFixes, 450); }" +
+                    "  if (typeof window.sgReapplyFixes === 'function') { setTimeout(window.sgReapplyFixes, 120); setTimeout(window.sgReapplyFixes, 450); setTimeout(window.sgReapplyFixes, 900); }" +
                     "})();";
                 webView.evaluateJavascript(js, null);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -1037,7 +1037,8 @@ jobs:
               var WELDER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h6a5 5 0 0 1 5 5v8a3 3 0 0 1-3 3h-3l-2-4H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13 8h4"/><path d="M18 17l2 2"/><path d="M20 14l1.5-1.5"/><path d="M17 20l-1.5 1.5"/></svg>';
 
               function replaceIconInsideCard(card, svgHtml) {
-                if (!card || card.dataset.sgIconReplaced === "1") return;
+                if (!card) return;
+                if (card.querySelector(".sg-custom-service-icon")) return;
                 var iconHost = card.querySelector("svg, img, i, [class*='icon'], [class*='avatar'], [class*='emoji']");
                 if (iconHost && iconHost.tagName !== "SELECT" && iconHost.tagName !== "OPTION") {
                   if (iconHost.tagName === "SVG" || iconHost.tagName === "IMG" || iconHost.tagName === "I") {
@@ -1049,13 +1050,11 @@ jobs:
                     wrap.style.color = "#059669";
                     wrap.innerHTML = svgHtml;
                     iconHost.replaceWith(wrap);
-                    card.dataset.sgIconReplaced = "1";
                     return;
                   }
                   if ((iconHost.textContent || "").trim().length <= 4) {
                     iconHost.innerHTML = svgHtml;
                     iconHost.style.color = "#059669";
-                    card.dataset.sgIconReplaced = "1";
                     return;
                   }
                 }
@@ -1065,6 +1064,7 @@ jobs:
                   var t = (n.nodeValue || "").trim();
                   if (t && t.length <= 3 && !/[a-zA-Z0-9\u0D00-\u0D7F]/.test(t)) {
                     var span = document.createElement("span");
+                    span.className = "sg-custom-service-icon";
                     span.style.display = "inline-flex";
                     span.style.alignItems = "center";
                     span.style.justifyContent = "center";
@@ -1072,7 +1072,6 @@ jobs:
                     span.innerHTML = svgHtml;
                     if (n.parentNode) {
                       n.parentNode.replaceChild(span, n);
-                      card.dataset.sgIconReplaced = "1";
                       break;
                     }
                   }
@@ -1120,7 +1119,11 @@ jobs:
                 return false;
               }
 
+              var sgIsSortingDashboard = false;
+
               function rearrangeDashboardForBusyLife() {
+                if (sgIsSortingDashboard) return;
+                sgIsSortingDashboard = true;
                 safeRun(function() {
                   if (!document.body) return;
                   var priorityOrder = [
@@ -1154,7 +1157,6 @@ jobs:
                   var containers = Array.prototype.slice.call(document.querySelectorAll("div, ul"));
                   for (var i = 0; i < containers.length; i++) {
                     var cont = containers[i];
-                    if (cont.dataset.sgBusySorted === "1") continue;
                     if (cont.id === "sahaayamSplash" || cont.id === "sahaayamCloseModalBackdrop" || (cont.closest && cont.closest("#sahaayamCloseModalBackdrop"))) continue;
                     var contCls = (typeof cont.className === "string" ? cont.className : "").toLowerCase();
                     if (/banner|hero|slider|carousel|header|footer|nav|modal|popup|wrapper|page|main|app/.test(contCls)) continue;
@@ -1178,19 +1180,22 @@ jobs:
                         if (a.prio !== b.prio) return a.prio - b.prio;
                         return a.orig - b.orig;
                       });
-                      var changed = false;
+                      var needsReorder = false;
                       for (var k = 0; k < scored.length; k++) {
                         if (scored[k].el !== directChildren[k]) {
-                          changed = true;
+                          needsReorder = true;
+                          break;
                         }
-                        cont.appendChild(scored[k].el);
                       }
-                      if (changed) {
-                        cont.dataset.sgBusySorted = "1";
+                      if (needsReorder) {
+                        for (var m = 0; m < scored.length; m++) {
+                          cont.appendChild(scored[m].el);
+                        }
                       }
                     }
                   }
                 });
+                setTimeout(function() { sgIsSortingDashboard = false; }, 60);
               }
 
               function syncClimberEverywhere() {
@@ -1428,6 +1433,12 @@ jobs:
                 updateCleanerAndWelderIcons();
               };
 
+              window.addEventListener("sahaayamgo:refreshDashboard", function() {
+                setTimeout(window.sgReapplyFixes, 80);
+                setTimeout(window.sgReapplyFixes, 300);
+                setTimeout(window.sgReapplyFixes, 750);
+              });
+
               document.addEventListener("DOMContentLoaded", function() {
                 bindExitModal();
                 window.sgReapplyFixes();
@@ -1442,6 +1453,7 @@ jobs:
                 if (document.body && !document.body.dataset.sgObserverAttached) {
                   document.body.dataset.sgObserverAttached = "1";
                   var obs = new MutationObserver(function() {
+                    if (sgIsSortingDashboard) return;
                     updateWelcomePopupBullets();
                     syncClimberEverywhere();
                     ensureTrackSubtext();
