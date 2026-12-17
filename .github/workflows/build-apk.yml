@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 65
+              versionCode 67
               versionName "1.0.1"
             }
             signingConfigs {
@@ -916,6 +916,18 @@ jobs:
               outline: 2px solid rgba(220, 38, 38, 0.45) !important;
               box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25) !important;
             }
+            .sg-field-err-msg {
+              color: #dc2626 !important;
+              font-size: 11.5px !important;
+              font-weight: 700 !important;
+              margin-top: 4px !important;
+              display: block !important;
+            }
+            .sg-req-star {
+              color: #dc2626 !important;
+              font-weight: 800 !important;
+              margin-left: 3px !important;
+            }
           </style>
           <div id="sahaayamSplash" aria-hidden="true">
             <img src="logo.png" alt="SahaayamGo Logo" class="sahaayam-logo-zoom" onerror="this.style.display='none'" />
@@ -1290,33 +1302,108 @@ jobs:
                 return false;
               }
 
+              function getFieldMeta(el) {
+                var lblText = "";
+                if (el && el.parentElement) {
+                  lblText = (el.parentElement.textContent || "").toLowerCase();
+                }
+                return [
+                  el && el.id ? el.id : "",
+                  el && el.name ? el.name : "",
+                  el && el.placeholder ? el.placeholder : "",
+                  el && el.getAttribute ? (el.getAttribute("aria-label") || "") : "",
+                  lblText
+                ].join(" ").toLowerCase();
+              }
+
+              function isImportantRequiredField(el) {
+                if (!el || isLoginContext(el)) return false;
+                var meta = getFieldMeta(el);
+                return Boolean(
+                  el.required ||
+                  /full\s*name|\bname\b|phone|mobile|mob|contact|whatsapp|tel|area|location|district|place|city|taluk|panchayat|category|service|work\s*type|trade|experience|exp|labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)
+                );
+              }
+
+              function applyImportantStarMarkings() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var labels = Array.prototype.slice.call(document.querySelectorAll("label, span, div, p"));
+                  labels.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.querySelector && el.querySelector("input, select, textarea")) return;
+                    if (el.querySelector && el.querySelector(".sg-req-star")) return;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!raw || raw.length > 55) return;
+                    if (/\*/.test(raw)) return;
+                    if (/^(full\s*name|name|mobile\s*number|phone\s*number|mobile|phone|area|service\s*area|location|category|service|experience|years\s*of\s*experience|labour\s*charge|labor\s*charge|charge|amount)$/i.test(raw)) {
+                      var star = document.createElement("span");
+                      star.className = "sg-req-star";
+                      star.textContent = "*";
+                      el.appendChild(star);
+                    }
+                  });
+                });
+              }
+
               function isWorkerRegisterPhoneInput(el) {
                 if (!el || el.tagName !== "INPUT") return false;
                 if (isLoginContext(el)) return false;
                 var t = (el.type || "").toLowerCase();
                 if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
-                var meta = [
-                  el.id || "",
-                  el.name || "",
-                  el.placeholder || "",
-                  el.getAttribute("aria-label") || ""
-                ].join(" ").toLowerCase();
-                return /phone|mobile|mob|contact|whatsapp|tel/.test(meta);
+                return /phone|mobile|mob|contact|whatsapp|tel/.test(getFieldMeta(el));
               }
 
-              function applyRedMark(el, show) {
-                if (!el) return;
-                if (show) {
+              function getFieldErrorMessage(el, isPhone, isInvalidPhone) {
+                if (isPhone) {
+                  return isInvalidPhone ? "Mobile number invalid" : "";
+                }
+                var meta = getFieldMeta(el);
+                if (/full\s*name|\bname\b/.test(meta)) {
+                  return "Full name not entered";
+                }
+                if (/experience|\bexp\b/.test(meta)) {
+                  return "Experience not entered";
+                }
+                if (/labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)) {
+                  return "Labour charge not entered";
+                }
+                if (/area|location|district|place|city|taluk|panchayat/.test(meta)) {
+                  return "Select area";
+                }
+                if (/category|service|work\s*type|trade/.test(meta)) {
+                  return "Select category";
+                }
+                return "Not entered";
+              }
+
+              function applyRedMarkWithMessage(el, msg) {
+                if (!el || !el.parentNode) return;
+                var next = el.nextElementSibling;
+                var existingMsg = (next && next.classList && next.classList.contains("sg-field-err-msg")) ? next : null;
+
+                if (msg) {
                   el.classList.add("sg-red-mark");
                   el.style.setProperty("border-color", "#dc2626", "important");
+                  if (!existingMsg) {
+                    var span = document.createElement("span");
+                    span.className = "sg-field-err-msg";
+                    span.textContent = msg;
+                    el.parentNode.insertBefore(span, el.nextSibling);
+                  } else {
+                    existingMsg.textContent = msg;
+                  }
                 } else {
                   el.classList.remove("sg-red-mark");
                   el.style.removeProperty("border-color");
+                  if (existingMsg) {
+                    existingMsg.remove();
+                  }
                 }
               }
 
               function findRegisterScope(fromEl) {
-                if (!fromEl) return document.body;
+                if (!fromEl) return null;
                 var form = fromEl.closest ? fromEl.closest("form") : null;
                 if (form) return form;
                 var cur = fromEl;
@@ -1325,48 +1412,49 @@ jobs:
                   if (inputs.length >= 2) return cur;
                   cur = cur.parentElement;
                 }
-                return document.body;
+                return null;
               }
 
               function validateRegisterFieldsInScope(scopeEl) {
-                var root = scopeEl || document.body;
-                if (!root) return false;
+                if (!scopeEl) return false;
                 var hasInvalid = false;
 
-                var phoneInputs = Array.prototype.slice.call(root.querySelectorAll("input")).filter(isWorkerRegisterPhoneInput);
-                phoneInputs.forEach(function(inp) {
-                  var digits = String(inp.value || "").replace(/\D/g, "");
-                  if (digits.length > 10) {
-                    digits = digits.slice(0, 10);
-                    inp.value = digits;
-                  }
-                  if (digits.length !== 10) {
-                    hasInvalid = true;
-                    applyRedMark(inp, true);
-                  } else {
-                    applyRedMark(inp, false);
-                  }
-                });
-
-                var reqInputs = Array.prototype.slice.call(root.querySelectorAll("input, select, textarea")).filter(function(f) {
+                var fields = Array.prototype.slice.call(scopeEl.querySelectorAll("input, select, textarea")).filter(function(f) {
                   if (isLoginContext(f)) return false;
                   var t = (f.type || "").toLowerCase();
                   if (t === "hidden" || t === "file" || t === "checkbox" || t === "radio" || t === "submit" || t === "button") return false;
-                  if (isWorkerRegisterPhoneInput(f)) return false;
-                  var lblText = "";
-                  var p = f.parentElement;
-                  if (p) lblText = (p.textContent || "").toLowerCase();
-                  var meta = [(f.id || ""), (f.name || ""), (f.placeholder || ""), lblText].join(" ").toLowerCase();
-                  return f.required || /\*|full\s*name|name|area|category|service/.test(meta);
+                  var style = window.getComputedStyle ? window.getComputedStyle(f) : null;
+                  if (style && (style.display === "none" || style.visibility === "hidden")) return false;
+                  return true;
                 });
 
-                reqInputs.forEach(function(fld) {
+                fields.forEach(function(fld) {
+                  var isPhone = isWorkerRegisterPhoneInput(fld);
+                  if (isPhone) {
+                    var digits = String(fld.value || "").replace(/\D/g, "");
+                    if (digits.length > 10) {
+                      digits = digits.slice(0, 10);
+                      fld.value = digits;
+                    }
+                    if (digits.length !== 10) {
+                      hasInvalid = true;
+                      applyRedMarkWithMessage(fld, "Mobile number invalid");
+                    } else {
+                      applyRedMarkWithMessage(fld, "");
+                    }
+                    return;
+                  }
+
+                  var isRequired = isImportantRequiredField(fld);
+                  if (!isRequired) return;
+
                   var val = String(fld.value || "").trim();
-                  if (!val) {
+                  var isEmpty = !val || (fld.tagName === "SELECT" && (fld.selectedIndex <= 0 || /select|choose|--/i.test(val)));
+                  if (isEmpty) {
                     hasInvalid = true;
-                    applyRedMark(fld, true);
+                    applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, false, false));
                   } else {
-                    applyRedMark(fld, false);
+                    applyRedMarkWithMessage(fld, "");
                   }
                 });
 
@@ -1378,28 +1466,45 @@ jobs:
                 if (document.body) document.body.dataset.sgPhoneValBound = "1";
 
                 document.addEventListener("input", function(e) {
+                  if (!e.target || isLoginContext(e.target)) return;
                   if (isWorkerRegisterPhoneInput(e.target)) {
                     var digits = String(e.target.value || "").replace(/\D/g, "");
                     if (digits.length > 10) {
                       digits = digits.slice(0, 10);
                       e.target.value = digits;
                     }
-                    applyRedMark(e.target, digits.length > 0 && digits.length !== 10);
-                  } else if (e.target && e.target.tagName && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !isLoginContext(e.target)) {
-                    if (String(e.target.value || "").trim().length > 0) {
-                      applyRedMark(e.target, false);
+                    if (digits.length === 0) {
+                      applyRedMarkWithMessage(e.target, "");
+                    } else if (digits.length !== 10) {
+                      applyRedMarkWithMessage(e.target, "Mobile number invalid");
+                    } else {
+                      applyRedMarkWithMessage(e.target, "");
+                    }
+                  } else if (e.target.tagName && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) {
+                    var val = String(e.target.value || "").trim();
+                    if (val.length > 0) {
+                      applyRedMarkWithMessage(e.target, "");
+                    }
+                  }
+                }, true);
+
+                document.addEventListener("change", function(e) {
+                  if (!e.target || isLoginContext(e.target)) return;
+                  if (e.target.tagName === "SELECT") {
+                    var val = String(e.target.value || "").trim();
+                    if (val && e.target.selectedIndex > 0 && !/select|choose|--/i.test(val)) {
+                      applyRedMarkWithMessage(e.target, "");
                     }
                   }
                 }, true);
 
                 document.addEventListener("click", function(e) {
                   var btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], input[type='submit']") : null;
-                  if (!btn) return;
-                  if (isLoginContext(btn)) return;
+                  if (!btn || isLoginContext(btn)) return;
                   var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
-                  if (/register|submit|sign\s*up|create/.test(bTxt)) {
+                  if (/\b(register|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
                     var scope = findRegisterScope(btn);
-                    if (validateRegisterFieldsInScope(scope)) {
+                    if (scope && validateRegisterFieldsInScope(scope)) {
                       e.preventDefault();
                       e.stopImmediatePropagation();
                       hideWorkerRegistrationErrorPopups();
@@ -1408,7 +1513,7 @@ jobs:
                 }, true);
 
                 document.addEventListener("submit", function(e) {
-                  if (isLoginContext(e.target)) return;
+                  if (!e.target || isLoginContext(e.target)) return;
                   if (validateRegisterFieldsInScope(e.target)) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
@@ -1546,6 +1651,7 @@ jobs:
                 syncClimberEverywhere();
                 ensureTrackSubtext();
                 shortenWorkerAuthLabel();
+                applyImportantStarMarkings();
                 bindWorkerRegistrationPhoneValidation();
                 hideWorkerRegistrationErrorPopups();
                 fixWorkerToggleSection();
@@ -1578,6 +1684,7 @@ jobs:
                     syncClimberEverywhere();
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
+                    applyImportantStarMarkings();
                     hideWorkerRegistrationErrorPopups();
                     fixWorkerToggleSection();
                     rearrangeDashboardForBusyLife();
