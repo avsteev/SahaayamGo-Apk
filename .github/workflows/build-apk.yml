@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 68
+              versionCode 69
               versionName "1.0.1"
             }
             signingConfigs {
@@ -913,20 +913,21 @@ jobs:
             }
             .sg-red-mark {
               border-color: #dc2626 !important;
-              outline: 2px solid rgba(220, 38, 38, 0.45) !important;
+              outline: 2px solid rgba(220, 38, 38, 0.5) !important;
               box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25) !important;
             }
             .sg-field-err-msg {
               color: #dc2626 !important;
               font-size: 11.5px !important;
-              font-weight: 700 !important;
-              margin-top: 4px !important;
+              font-weight: 800 !important;
+              margin-bottom: 4px !important;
+              margin-top: 2px !important;
               display: block !important;
               width: 100% !important;
             }
             .sg-req-star {
               color: #dc2626 !important;
-              font-weight: 800 !important;
+              font-weight: 900 !important;
               margin-left: 3px !important;
             }
           </style>
@@ -1357,31 +1358,31 @@ jobs:
 
               function getFieldErrorMessage(el, isPhone, isInvalidPhone) {
                 if (isPhone) {
-                  return isInvalidPhone ? "Mobile number invalid" : "";
+                  return isInvalidPhone ? "Please enter valid 10-digit mobile number" : "";
                 }
                 var meta = getFieldMeta(el);
                 if (/full\s*name|\bname\b/.test(meta)) {
-                  return "Full name not entered";
+                  return "Please fill your full name";
                 }
                 if (/experience|\bexp\b/.test(meta)) {
-                  return "Experience not entered";
+                  return "Please enter experience";
                 }
                 if (/labour\s*charge|labor\s*charge|charge|amount|rate|fee/.test(meta)) {
-                  return "Labour charge not entered";
+                  return "Please enter labour charge";
                 }
                 if (/area|location|district|place|city|taluk|panchayat/.test(meta)) {
-                  return "Select area";
+                  return "Please select area";
                 }
                 if (/category|service|work\s*type|trade/.test(meta)) {
-                  return "Select category";
+                  return "Please select category";
                 }
-                return "Not entered";
+                return "Please fill this mandatory field";
               }
 
               function applyRedMarkWithMessage(el, msg) {
                 if (!el || !el.parentNode) return;
-                var next = el.nextElementSibling;
-                var existingMsg = (next && next.classList && next.classList.contains("sg-field-err-msg")) ? next : null;
+                var prev = el.previousElementSibling;
+                var existingMsg = (prev && prev.classList && prev.classList.contains("sg-field-err-msg")) ? prev : null;
 
                 if (msg) {
                   el.classList.add("sg-red-mark");
@@ -1390,7 +1391,7 @@ jobs:
                     var span = document.createElement("span");
                     span.className = "sg-field-err-msg";
                     span.textContent = msg;
-                    el.parentNode.insertBefore(span, el.nextSibling);
+                    el.parentNode.insertBefore(span, el);
                   } else {
                     existingMsg.textContent = msg;
                   }
@@ -1416,8 +1417,10 @@ jobs:
                 return document.body;
               }
 
-              function highlightRegisterFieldsInScope(scopeEl) {
-                if (!scopeEl) return;
+              function validateAndHighlightScope(scopeEl, blockIfInvalid) {
+                if (!scopeEl) return false;
+                var hasInvalid = false;
+
                 var fields = Array.prototype.slice.call(scopeEl.querySelectorAll("input, select, textarea")).filter(function(f) {
                   if (isLoginContext(f)) return false;
                   var t = (f.type || "").toLowerCase();
@@ -1436,7 +1439,8 @@ jobs:
                       fld.value = digits;
                     }
                     if (digits.length !== 10) {
-                      applyRedMarkWithMessage(fld, "Mobile number invalid");
+                      hasInvalid = true;
+                      applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, true, true));
                     } else {
                       applyRedMarkWithMessage(fld, "");
                     }
@@ -1449,11 +1453,14 @@ jobs:
                   var val = String(fld.value || "").trim();
                   var isEmpty = !val || (fld.tagName === "SELECT" && (fld.selectedIndex <= 0 || /select|choose|--/i.test(val)));
                   if (isEmpty) {
+                    hasInvalid = true;
                     applyRedMarkWithMessage(fld, getFieldErrorMessage(fld, false, false));
                   } else {
                     applyRedMarkWithMessage(fld, "");
                   }
                 });
+
+                return hasInvalid;
               }
 
               function bindWorkerRegistrationPhoneValidation() {
@@ -1471,7 +1478,7 @@ jobs:
                     if (digits.length === 0) {
                       applyRedMarkWithMessage(e.target, "");
                     } else if (digits.length !== 10) {
-                      applyRedMarkWithMessage(e.target, "Mobile number invalid");
+                      applyRedMarkWithMessage(e.target, getFieldErrorMessage(e.target, true, true));
                     } else {
                       applyRedMarkWithMessage(e.target, "");
                     }
@@ -1499,135 +1506,116 @@ jobs:
                   var bTxt = (btn.textContent || btn.value || "").replace(/\s+/g, " ").trim().toLowerCase();
                   if (/\b(register|generate\s*id|id\s*card|submit|sign\s*up)\b/.test(bTxt) && !/login/i.test(bTxt)) {
                     var scope = findRegisterScope(btn);
-                    highlightRegisterFieldsInScope(scope);
-                    setTimeout(function() {
-                      highlightRegisterFieldsInScope(scope);
+                    var invalid = validateAndHighlightScope(scope, true);
+                    if (invalid) {
+                      e.preventDefault();
+                      e.stopImmediatePropagation();
                       hideWorkerRegistrationErrorPopups();
-                    }, 60);
+                    }
                   }
-                }, false);
+                }, true);
               }
 
-              function getToggleBodyTarget(hdr) {
+              function findSectionContentBlock(hdr) {
                 if (!hdr) return null;
-                var next = hdr.nextElementSibling;
-                while (next) {
-                  var nTxt = (next.textContent || "").replace(/\s+/g, " ").trim();
-                  if (/^old\s*work\s*histories\s*\(/i.test(nTxt) || /^live\s*active\s*requests\s*\(/i.test(nTxt)) {
-                    return null;
+                var cur = hdr.nextElementSibling;
+                while (cur) {
+                  var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+                  if (/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(t) && cur.children.length <= 2 && t.length < 45) {
+                    break;
                   }
-                  if (nTxt.length > 0 || next.children.length > 0) {
-                    return next;
+                  if (cur.children.length > 0 || t.length > 0) {
+                    return cur;
                   }
-                  next = next.nextElementSibling;
+                  cur = cur.nextElementSibling;
+                }
+                if (hdr.parentElement) {
+                  var pKids = Array.prototype.slice.call(hdr.parentElement.children || []);
+                  var idx = pKids.indexOf(hdr);
+                  if (idx !== -1 && idx + 1 < pKids.length) {
+                    var cand = pKids[idx + 1];
+                    var cTxt = (cand.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!/^(old\s*work\s*histories|live\s*active\s*requests)/i.test(cTxt)) {
+                      return cand;
+                    }
+                  }
                 }
                 return null;
               }
 
-              function setHeaderArrowLabel(hdr, isOpen) {
+              function setArrowText(hdr, open) {
                 if (!hdr) return;
-                var w = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
+                var walker = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
                 var n;
-                while ((n = w.nextNode())) {
-                  var v = n.nodeValue || "";
-                  if (/▼\s*OPEN|▲\s*CLOSE|▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
-                    n.nodeValue = v.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, isOpen ? "▲ CLOSE" : "▼ OPEN");
-                    return;
+                while ((n = walker.nextNode())) {
+                  var val = n.nodeValue || "";
+                  if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(val)) {
+                    n.nodeValue = val.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, open ? "▲ CLOSE" : "▼ OPEN");
                   }
                 }
               }
 
-              var sgActiveWorkerHistoryTab = "live";
-              var sgLiveBlockOpen = true;
-              var sgOldBlockOpen = true;
+              var sgLiveSectionOpen = true;
+              var sgOldSectionOpen = true;
 
-              function applyWorkerTabVisibility(liveHeader, oldHeader) {
-                var isOldTab = (sgActiveWorkerHistoryTab === "old");
-                if (liveHeader) {
-                  liveHeader.style.setProperty("display", isOldTab ? "none" : "", "important");
-                  var liveBody = getToggleBodyTarget(liveHeader);
-                  if (liveBody) {
-                    var showLiveBody = (!isOldTab) && sgLiveBlockOpen;
-                    liveBody.style.setProperty("display", showLiveBody ? "" : "none", "important");
-                  }
-                  setHeaderArrowLabel(liveHeader, sgLiveBlockOpen);
-                }
-                if (oldHeader) {
-                  oldHeader.style.setProperty("display", isOldTab ? "" : "none", "important");
-                  var oldBody = getToggleBodyTarget(oldHeader);
-                  if (oldBody) {
-                    var showOldBody = isOldTab && sgOldBlockOpen;
-                    oldBody.style.setProperty("display", showOldBody ? "" : "none", "important");
-                  }
-                  setHeaderArrowLabel(oldHeader, sgOldBlockOpen);
-                }
-              }
-
-              function fixWorkerToggleSection() {
+              function syncWorkerHistorySections() {
                 safeRun(function() {
                   if (!document.body) return;
-                  var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
-                  var liveTab = null;
-                  var oldTab = null;
-                  var liveHeader = null;
-                  var oldHeader = null;
+                  var els = Array.prototype.slice.call(document.querySelectorAll("div, button, section, header"));
+                  var liveHdr = null;
+                  var oldHdr = null;
 
-                  all.forEach(function(el) {
-                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                  for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) continue;
                     var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!txt || txt.length > 100) return;
-                    if (/^live\s*requests$/i.test(txt) && !liveTab) liveTab = el;
-                    if (/^old\s*work\s*histories$/i.test(txt) && !oldTab) oldTab = el;
-                    if (/^live\s*active\s*requests\s*\(/i.test(txt) && !liveHeader && el.children.length >= 1) {
-                      liveHeader = el;
+                    if (!txt || txt.length > 90) continue;
+                    if (!liveHdr && /^live\s*active\s*requests/i.test(txt) && el.children.length >= 1) {
+                      liveHdr = el;
                     }
-                    if (/^old\s*work\s*histories\s*\(/i.test(txt) && !oldHeader && el.children.length >= 1) {
-                      oldHeader = el;
+                    if (!oldHdr && /^old\s*work\s*histories/i.test(txt) && el.children.length >= 1) {
+                      oldHdr = el;
                     }
-                  });
-
-                  if (liveHeader && liveHeader.dataset.sgToggleBound !== "1") {
-                    liveHeader.dataset.sgToggleBound = "1";
-                    liveHeader.style.cursor = "pointer";
-                    liveHeader.addEventListener("click", function(ev) {
-                      ev.preventDefault();
-                      ev.stopPropagation();
-                      sgLiveBlockOpen = !sgLiveBlockOpen;
-                      applyWorkerTabVisibility(liveHeader, oldHeader);
-                    }, true);
                   }
 
-                  if (oldHeader && oldHeader.dataset.sgToggleBound !== "1") {
-                    oldHeader.dataset.sgToggleBound = "1";
-                    oldHeader.style.cursor = "pointer";
-                    oldHeader.addEventListener("click", function(ev) {
-                      ev.preventDefault();
-                      ev.stopPropagation();
-                      sgOldBlockOpen = !sgOldBlockOpen;
-                      applyWorkerTabVisibility(liveHeader, oldHeader);
-                    }, true);
+                  if (liveHdr) {
+                    liveHdr.style.setProperty("display", "", "important");
+                    liveHdr.style.cursor = "pointer";
+                    var liveBody = findSectionContentBlock(liveHdr);
+                    if (liveBody) {
+                      liveBody.style.setProperty("display", sgLiveSectionOpen ? "" : "none", "important");
+                    }
+                    setArrowText(liveHdr, sgLiveSectionOpen);
+
+                    if (liveHdr.dataset.sgWholeAreaBound !== "1") {
+                      liveHdr.dataset.sgWholeAreaBound = "1";
+                      liveHdr.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopImmediatePropagation();
+                        sgLiveSectionOpen = !sgLiveSectionOpen;
+                        syncWorkerHistorySections();
+                      }, true);
+                    }
                   }
 
-                  if (liveTab && liveTab.dataset.sgLiveTabBound !== "1") {
-                    liveTab.dataset.sgLiveTabBound = "1";
-                    liveTab.addEventListener("click", function() {
-                      sgActiveWorkerHistoryTab = "live";
-                      sgLiveBlockOpen = true;
-                      applyWorkerTabVisibility(liveHeader, oldHeader);
-                    }, false);
-                  }
+                  if (oldHdr) {
+                    oldHdr.style.setProperty("display", "", "important");
+                    oldHdr.style.cursor = "pointer";
+                    var oldBody = findSectionContentBlock(oldHdr);
+                    if (oldBody) {
+                      oldBody.style.setProperty("display", sgOldSectionOpen ? "" : "none", "important");
+                    }
+                    setArrowText(oldHdr, sgOldSectionOpen);
 
-                  if (oldTab && oldTab.dataset.sgOldTabBound !== "1") {
-                    oldTab.dataset.sgOldTabBound = "1";
-                    oldTab.addEventListener("click", function() {
-                      sgActiveWorkerHistoryTab = "old";
-                      sgOldBlockOpen = true;
-                      applyWorkerTabVisibility(liveHeader, oldHeader);
-                    }, false);
-                  }
-
-                  if (liveHeader || oldHeader) {
-                    applyWorkerTabVisibility(liveHeader, oldHeader);
+                    if (oldHdr.dataset.sgWholeAreaBound !== "1") {
+                      oldHdr.dataset.sgWholeAreaBound = "1";
+                      oldHdr.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        ev.stopImmediatePropagation();
+                        sgOldSectionOpen = !sgOldSectionOpen;
+                        syncWorkerHistorySections();
+                      }, true);
+                    }
                   }
                 });
               }
@@ -1639,7 +1627,7 @@ jobs:
                 shortenWorkerAuthLabel();
                 applyImportantStarMarkings();
                 bindWorkerRegistrationPhoneValidation();
-                fixWorkerToggleSection();
+                syncWorkerHistorySections();
                 rearrangeDashboardForBusyLife();
                 updateCleanerAndWelderIcons();
               };
@@ -1658,6 +1646,7 @@ jobs:
               window.addEventListener("load", function() {
                 bindExitModal();
                 window.sgReapplyFixes();
+                setInterval(syncWorkerHistorySections, 350);
                 setTimeout(window.sgReapplyFixes, 350);
                 setTimeout(window.sgReapplyFixes, 900);
 
@@ -1670,7 +1659,7 @@ jobs:
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
                     applyImportantStarMarkings();
-                    fixWorkerToggleSection();
+                    syncWorkerHistorySections();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
                   });
