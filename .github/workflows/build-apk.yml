@@ -8,66 +8,36 @@ on:
       - master
 
 jobs:
-  build-bundle:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check required project files
+      - name: Prepare bundle from index_2.html
         run: |
-          if [ ! -f "index_4.html" ] && [ ! -f "index.html" ]; then
-            echo "Error: Neither index_4.html nor index.html found in repository root."
+          if [ ! -f "index_2.html" ] && [ ! -f "index.html" ]; then
+            echo "index_2.html or index.html not found"
             exit 1
           fi
-          [ -f "logo.png" ] && echo "logo.png found" || echo "Warning: logo.png not found"
 
-      - name: Build SahaayamGo bundle
-        run: |
-          rm -rf sahaayamgo-bundle
-          mkdir -p sahaayamgo-bundle/www
+          rm -rf bundle_out
+          mkdir -p bundle_out
 
-          if [ -f "index_4.html" ]; then
-            cp index_4.html sahaayamgo-bundle/www/index.html
-            cp index_4.html sahaayamgo-bundle/www/index_4.html
+          if [ -f "index_2.html" ]; then
+            cp index_2.html bundle_out/index.html
+            cp index_2.html bundle_out/index_2.html
           else
-            cp index.html sahaayamgo-bundle/www/index.html
+            cp index.html bundle_out/index.html
           fi
 
           if [ -f "logo.png" ]; then
-            cp logo.png sahaayamgo-bundle/www/logo.png
+            cp logo.png bundle_out/logo.png
           fi
-
-          cat << 'EOF' > sahaayamgo-bundle/sahaayamgo-manifest.json
-          {
-            "appName": "SahaayamGo",
-            "version": "1.0.1",
-            "author": "STEEVIN",
-            "splashDurationMs": 6000,
-            "splashTickMs": 150,
-            "adminSecretCode": "SGADMIN",
-            "storageKeys": {
-              "workers": "sahaayamgo_workers_kerala_v1_0_1_worker_v1",
-              "requests": "sahaayamgo_requests_kerala_v1_0_1_worker_v1",
-              "activeWorker": "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1"
-            },
-            "tracking": {
-              "pullDownCloseThresholdPx": 90,
-              "liveMovementIntervalMs": 1200,
-              "assumedSpeedKmh": 28,
-              "defaultCoords": [10.7867, 76.6548]
-            },
-            "categoriesCount": 15,
-            "districtsCount": 14,
-            "demoWorkersCount": 500
-          }
-          EOF
-
-          ls -la sahaayamgo-bundle sahaayamgo-bundle/www
 
       - name: Upload bundle artifact
         uses: actions/upload-artifact@v4
         with:
           name: sahaayamgo-bundle
-          path: sahaayamgo-bundle/
+          path: bundle_out/
