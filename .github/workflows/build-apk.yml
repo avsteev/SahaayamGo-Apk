@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 63
+              versionCode 64
               versionName "1.0.1"
             }
             signingConfigs {
@@ -1347,6 +1347,65 @@ jobs:
                 }, true);
               }
 
+              function getToggleBodyTarget(hdr) {
+                if (!hdr) return null;
+                var next = hdr.nextElementSibling;
+                while (next) {
+                  var nTxt = (next.textContent || "").replace(/\s+/g, " ").trim();
+                  if (/^old\s*work\s*histories\s*\(/i.test(nTxt) || /^live\s*active\s*requests\s*\(/i.test(nTxt)) {
+                    return null;
+                  }
+                  if (nTxt.length > 0 || next.children.length > 0) {
+                    return next;
+                  }
+                  next = next.nextElementSibling;
+                }
+                return null;
+              }
+
+              function setHeaderArrowLabel(hdr, isOpen) {
+                if (!hdr) return;
+                var w = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
+                var n;
+                while ((n = w.nextNode())) {
+                  var v = n.nodeValue || "";
+                  if (/▼\s*OPEN|▲\s*CLOSE|▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
+                    n.nodeValue = v.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, isOpen ? "▲ CLOSE" : "▼ OPEN");
+                    return;
+                  }
+                }
+              }
+
+              var sgActiveWorkerHistoryTab = "live";
+
+              function applyWorkerTabVisibility(liveHeader, oldHeader) {
+                if (sgActiveWorkerHistoryTab === "old") {
+                  if (oldHeader) {
+                    oldHeader.style.display = "";
+                    var oldBody = getToggleBodyTarget(oldHeader);
+                    if (oldBody) oldBody.style.display = "";
+                    setHeaderArrowLabel(oldHeader, true);
+                  }
+                  if (liveHeader) {
+                    liveHeader.style.display = "none";
+                    var liveBody = getToggleBodyTarget(liveHeader);
+                    if (liveBody) liveBody.style.display = "none";
+                  }
+                } else {
+                  if (liveHeader) {
+                    liveHeader.style.display = "";
+                    var liveBody2 = getToggleBodyTarget(liveHeader);
+                    if (liveBody2) liveBody2.style.display = "";
+                    setHeaderArrowLabel(liveHeader, true);
+                  }
+                  if (oldHeader) {
+                    oldHeader.style.display = "none";
+                    var oldBody2 = getToggleBodyTarget(oldHeader);
+                    if (oldBody2) oldBody2.style.display = "none";
+                  }
+                }
+              }
+
               function fixWorkerToggleSection() {
                 safeRun(function() {
                   if (!document.body) return;
@@ -1357,70 +1416,62 @@ jobs:
                   var oldHeader = null;
 
                   all.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
                     var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
                     if (!txt || txt.length > 100) return;
-                    if (/^live requests$/i.test(txt)) liveTab = el;
-                    if (/^old work histories$/i.test(txt)) oldTab = el;
-                    if (/live active requests\s*\(/i.test(txt) && !liveHeader && el.children.length >= 1) {
+                    if (/^live\s*requests$/i.test(txt) && !liveTab) liveTab = el;
+                    if (/^old\s*work\s*histories$/i.test(txt) && !oldTab) oldTab = el;
+                    if (/^live\s*active\s*requests\s*\(/i.test(txt) && !liveHeader && el.children.length >= 1) {
                       liveHeader = el;
                     }
-                    if (/old work histories\s*\(/i.test(txt) && !oldHeader && el.children.length >= 1) {
+                    if (/^old\s*work\s*histories\s*\(/i.test(txt) && !oldHeader && el.children.length >= 1) {
                       oldHeader = el;
                     }
                   });
 
-                  function toggleBlock(hdr) {
-                    if (!hdr || hdr.dataset.sgToggleReady === "1") return;
-                    hdr.dataset.sgToggleReady = "1";
+                  function bindManualToggle(hdr) {
+                    if (!hdr || hdr.dataset.sgManualToggleBound === "1") return;
+                    hdr.dataset.sgManualToggleBound = "1";
                     hdr.style.cursor = "pointer";
-                    hdr.addEventListener("click", function(ev) {
-                      ev.preventDefault();
-                      ev.stopPropagation();
-                      var body = hdr.nextElementSibling;
-                      if (!body) return;
-                      var isHidden = body.style.display === "none";
-                      body.style.display = isHidden ? "" : "none";
-                      var w = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT, null, false);
-                      var n;
-                      while ((n = w.nextNode())) {
-                        var v = n.nodeValue || "";
-                        if (/▼\s*OPEN|▲\s*CLOSE|▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
-                          n.nodeValue = v.replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, isHidden ? "▲ CLOSE" : "▼ OPEN");
-                          break;
-                        }
-                      }
-                    }, true);
+                    hdr.addEventListener("click", function() {
+                      var body = getToggleBodyTarget(hdr);
+                      setTimeout(function() {
+                        var target = body || getToggleBodyTarget(hdr);
+                        if (!target) return;
+                        var curDisp = window.getComputedStyle ? window.getComputedStyle(target).display : target.style.display;
+                        var currentlyHidden = (curDisp === "none" || target.style.display === "none");
+                        var nextOpen = !currentlyHidden;
+                        target.style.display = nextOpen ? "" : "none";
+                        setHeaderArrowLabel(hdr, nextOpen);
+                      }, 30);
+                    }, false);
                   }
 
-                  toggleBlock(liveHeader);
-                  toggleBlock(oldHeader);
+                  bindManualToggle(liveHeader);
+                  bindManualToggle(oldHeader);
 
-                  if (liveTab && liveTab.dataset.sgLiveBound !== "1") {
-                    liveTab.dataset.sgLiveBound = "1";
+                  if (liveTab && liveTab.dataset.sgLiveTabBound !== "1") {
+                    liveTab.dataset.sgLiveTabBound = "1";
                     liveTab.addEventListener("click", function() {
-                      if (liveHeader) {
-                        liveHeader.style.display = "";
-                        if (liveHeader.nextElementSibling) liveHeader.nextElementSibling.style.display = "";
-                      }
-                      if (oldHeader) {
-                        oldHeader.style.display = "none";
-                        if (oldHeader.nextElementSibling) oldHeader.nextElementSibling.style.display = "none";
-                      }
-                    }, true);
+                      sgActiveWorkerHistoryTab = "live";
+                      setTimeout(function() {
+                        applyWorkerTabVisibility(liveHeader, oldHeader);
+                      }, 30);
+                    }, false);
                   }
 
-                  if (oldTab && oldTab.dataset.sgOldBound !== "1") {
-                    oldTab.dataset.sgOldBound = "1";
+                  if (oldTab && oldTab.dataset.sgOldTabBound !== "1") {
+                    oldTab.dataset.sgOldTabBound = "1";
                     oldTab.addEventListener("click", function() {
-                      if (oldHeader) {
-                        oldHeader.style.display = "";
-                        if (oldHeader.nextElementSibling) oldHeader.nextElementSibling.style.display = "";
-                      }
-                      if (liveHeader) {
-                        liveHeader.style.display = "none";
-                        if (liveHeader.nextElementSibling) liveHeader.nextElementSibling.style.display = "none";
-                      }
-                    }, true);
+                      sgActiveWorkerHistoryTab = "old";
+                      setTimeout(function() {
+                        applyWorkerTabVisibility(liveHeader, oldHeader);
+                      }, 30);
+                    }, false);
+                  }
+
+                  if (liveHeader || oldHeader) {
+                    applyWorkerTabVisibility(liveHeader, oldHeader);
                   }
                 });
               }
@@ -1461,6 +1512,7 @@ jobs:
                     syncClimberEverywhere();
                     ensureTrackSubtext();
                     shortenWorkerAuthLabel();
+                    fixWorkerToggleSection();
                     rearrangeDashboardForBusyLife();
                     updateCleanerAndWelderIcons();
                   });
