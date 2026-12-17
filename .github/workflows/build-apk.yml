@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 58
+              versionCode 59
               versionName "1.0.1"
             }
             signingConfigs {
@@ -1033,6 +1033,146 @@ jobs:
                 });
               }
 
+              var CLEANER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21l2-7h10l2 7"/><path d="M12 14V7"/><path d="M9 7h6l-1-4h-4l-1 4z"/><path d="M8 11h8"/></svg>';
+              var WELDER_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h6a5 5 0 0 1 5 5v8a3 3 0 0 1-3 3h-3l-2-4H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M13 8h4"/><path d="M18 17l2 2"/><path d="M20 14l1.5-1.5"/><path d="M17 20l-1.5 1.5"/></svg>';
+
+              function replaceIconInsideCard(card, svgHtml) {
+                if (!card || card.dataset.sgIconReplaced === "1") return;
+                var iconHost = card.querySelector("svg, img, i, [class*='icon'], [class*='avatar'], [class*='emoji']");
+                if (iconHost && iconHost.tagName !== "SELECT" && iconHost.tagName !== "OPTION") {
+                  if (iconHost.tagName === "SVG" || iconHost.tagName === "IMG" || iconHost.tagName === "I") {
+                    var wrap = document.createElement("span");
+                    wrap.className = "sg-custom-service-icon";
+                    wrap.style.display = "inline-flex";
+                    wrap.style.alignItems = "center";
+                    wrap.style.justifyContent = "center";
+                    wrap.style.color = "#059669";
+                    wrap.innerHTML = svgHtml;
+                    iconHost.replaceWith(wrap);
+                    card.dataset.sgIconReplaced = "1";
+                    return;
+                  }
+                  if ((iconHost.textContent || "").trim().length <= 4) {
+                    iconHost.innerHTML = svgHtml;
+                    iconHost.style.color = "#059669";
+                    card.dataset.sgIconReplaced = "1";
+                    return;
+                  }
+                }
+                var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false);
+                var n;
+                while ((n = walker.nextNode())) {
+                  var t = (n.nodeValue || "").trim();
+                  if (t && t.length <= 3 && !/[a-zA-Z0-9\u0D00-\u0D7F]/.test(t)) {
+                    var span = document.createElement("span");
+                    span.style.display = "inline-flex";
+                    span.style.alignItems = "center";
+                    span.style.justifyContent = "center";
+                    span.style.color = "#059669";
+                    span.innerHTML = svgHtml;
+                    if (n.parentNode) {
+                      n.parentNode.replaceChild(span, n);
+                      card.dataset.sgIconReplaced = "1";
+                      break;
+                    }
+                  }
+                }
+              }
+
+              function updateCleanerAndWelderIcons() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var items = Array.prototype.slice.call(document.querySelectorAll("button, a, div, li, span"));
+                  items.forEach(function(el) {
+                    if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) return;
+                    if (el.tagName === "SELECT" || el.tagName === "OPTION") return;
+                    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!txt || txt.length > 50) return;
+                    if (/^cleaner$/i.test(txt)) {
+                      var card = (el.closest && el.closest("button, a, [role='button'], .card, [class*='card'], [class*='item'], [class*='service'], [class*='category']")) || el.parentElement || el;
+                      if (card && (card.textContent || "").trim().length < 90) {
+                        replaceIconInsideCard(card, CLEANER_SVG);
+                      }
+                    } else if (/^welder$/i.test(txt)) {
+                      var cardW = (el.closest && el.closest("button, a, [role='button'], .card, [class*='card'], [class*='item'], [class*='service'], [class*='category']")) || el.parentElement || el;
+                      if (cardW && (cardW.textContent || "").trim().length < 90) {
+                        replaceIconInsideCard(cardW, WELDER_SVG);
+                      }
+                    }
+                  });
+                });
+              }
+
+              function rearrangeDashboardForBusyLife() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var priorityOrder = [
+                    "plumber",
+                    "electrician",
+                    "mobile puncture",
+                    "cleaner",
+                    "welder",
+                    "ac",
+                    "fridge",
+                    "washing machine",
+                    "carpenter",
+                    "painter",
+                    "painting",
+                    "cleaning",
+                    "driver",
+                    "delivery",
+                    "pest control"
+                  ];
+
+                  function getPriority(text) {
+                    var low = (text || "").toLowerCase().replace(/\s+/g, " ").trim();
+                    for (var i = 0; i < priorityOrder.length; i++) {
+                      if (low.indexOf(priorityOrder[i]) !== -1) {
+                        return i;
+                      }
+                    }
+                    return 999;
+                  }
+
+                  var containers = Array.prototype.slice.call(document.querySelectorAll("div, ul, section, main"));
+                  for (var i = 0; i < containers.length; i++) {
+                    var cont = containers[i];
+                    if (cont.dataset.sgBusySorted === "1") continue;
+                    if (cont.id === "sahaayamSplash" || cont.id === "sahaayamCloseModalBackdrop" || (cont.closest && cont.closest("#sahaayamCloseModalBackdrop"))) continue;
+                    var directChildren = Array.prototype.slice.call(cont.children || []);
+                    if (directChildren.length < 4) continue;
+
+                    var serviceLikeCount = 0;
+                    var scored = directChildren.map(function(ch, idx) {
+                      var cText = (ch.textContent || "").replace(/\s+/g, " ").trim();
+                      var p = getPriority(cText);
+                      if (p < 999 || (cText.length > 1 && cText.length < 48)) {
+                        serviceLikeCount++;
+                      }
+                      return { el: ch, prio: p, orig: idx };
+                    });
+
+                    var matchedCount = scored.filter(function(s) { return s.prio < 999; }).length;
+                    if (matchedCount >= 2 && serviceLikeCount >= 4) {
+                      scored.sort(function(a, b) {
+                        if (a.prio !== b.prio) return a.prio - b.prio;
+                        return a.orig - b.orig;
+                      });
+                      var changed = false;
+                      for (var k = 0; k < scored.length; k++) {
+                        if (scored[k].el !== directChildren[k]) {
+                          changed = true;
+                        }
+                        cont.appendChild(scored[k].el);
+                      }
+                      if (changed) {
+                        cont.dataset.sgBusySorted = "1";
+                      }
+                    }
+                  }
+                });
+              }
+
               function syncClimberEverywhere() {
                 safeRun(function() {
                   if (!document.body) return;
@@ -1264,6 +1404,8 @@ jobs:
                 shortenWorkerAuthLabel();
                 bindWorkerRegistrationPhoneValidation();
                 fixWorkerToggleSection();
+                rearrangeDashboardForBusyLife();
+                updateCleanerAndWelderIcons();
               };
 
               document.addEventListener("DOMContentLoaded", function() {
@@ -1283,6 +1425,8 @@ jobs:
                     updateWelcomePopupBullets();
                     syncClimberEverywhere();
                     ensureTrackSubtext();
+                    rearrangeDashboardForBusyLife();
+                    updateCleanerAndWelderIcons();
                   });
                   obs.observe(document.body, { childList: true, subtree: true });
                 }
