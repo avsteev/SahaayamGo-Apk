@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 56
+              versionCode 57
               versionName "1.0.1"
             }
             signingConfigs {
@@ -993,34 +993,28 @@ jobs:
               function updateWelcomePopupBullets() {
                 safeRun(function() {
                   if (!document.body) return;
-                  var items = Array.prototype.slice.call(document.querySelectorAll("li, p, div, span"));
-                  for (var i = 0; i < items.length; i++) {
-                    var el = items[i];
+                  var candidates = Array.prototype.slice.call(document.querySelectorAll("li, p, div, span"));
+                  for (var i = 0; i < candidates.length; i++) {
+                    var el = candidates[i];
                     if (el.id === "sahaayamSplash" || el.id === "sahaayamCloseModalBackdrop" || (el.closest && el.closest("#sahaayamCloseModalBackdrop"))) continue;
-                    var rawText = (el.textContent || "").trim();
-                    if (!rawText || rawText.length > 220) continue;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!raw || raw.length > 220) continue;
 
-                    var hasGps = /live\s*gps\s*movement\s*:/i.test(rawText);
-                    var hasHist = /live\s*vs\s*old\s*histories\s*:/i.test(rawText);
-                    if (!hasGps && !hasHist) continue;
+                    var isGpsLine = /live\s*gps\s*movement\s*:/i.test(raw) && /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ/i.test(raw);
+                    var isHistLine = /live\s*vs\s*old\s*histories\s*:/i.test(raw) && /കഴിഞ്ഞുപോയ\s*ഹിസ്റ്ററികൾ/i.test(raw);
+                    if (!isGpsLine && !isHistLine) continue;
 
-                    var nestedMatches = Array.prototype.slice.call(el.querySelectorAll("li, p, div, span")).filter(function(ch) {
-                      var ct = (ch.textContent || "").trim();
-                      return /live\s*gps\s*movement\s*:|live\s*vs\s*old\s*histories\s*:/i.test(ct) && ct.length < rawText.length;
+                    var hasInnerMatch = Array.prototype.slice.call(el.querySelectorAll("li, p, div, span")).some(function(ch) {
+                      var ct = (ch.textContent || "").replace(/\s+/g, " ").trim();
+                      return ct.length < raw.length && ((/live\s*gps\s*movement\s*:/i.test(ct) && /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ/i.test(ct)) || (/live\s*vs\s*old\s*histories\s*:/i.test(ct) && /കഴിഞ്ഞുപോയ\s*ഹിസ്റ്ററികൾ/i.test(ct)));
                     });
-                    if (nestedMatches.length > 0) continue;
+                    if (hasInnerMatch) continue;
 
-                    var isInsidePopup = !!(el.closest && el.closest('[role="dialog"], .modal, [class*="modal"], [class*="popup"], [class*="welcome"], [id*="modal"], [id*="popup"], [id*="welcome"]'));
-                    if (!isInsidePopup && !/free\s*request\s*:/i.test(rawText) && !/close\s*and\s*continue/i.test((el.parentElement && el.parentElement.textContent) || "")) {
-                      continue;
-                    }
-
-                    if (hasGps && rawText.indexOf("മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം") === -1) {
-                      var hasBullet = /^•/.test(rawText);
-                      el.innerHTML = (hasBullet ? "• " : "") + "<strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
-                    } else if (hasHist && rawText.indexOf("പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം") === -1) {
-                      var hasBullet2 = /^•/.test(rawText);
-                      el.innerHTML = (hasBullet2 ? "• " : "") + "<strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
+                    var startsWithBullet = /^•\s*/.test(raw);
+                    if (isGpsLine) {
+                      el.innerHTML = (startsWithBullet ? "• " : "") + "<strong>Live GPS Tracking:</strong> ജോലി ഏറ്റെടുത്ത വ്യക്തിയെ മാപ്പിലൂടെ തത്സമയം Track ചെയ്യാം.";
+                    } else if (isHistLine) {
+                      el.innerHTML = (startsWithBullet ? "• " : "") + "<strong>Live & Past Jobs:</strong> നിലവിലുള്ളതും പൂർത്തിയാക്കിയതുമായ ജോലികൾ കാണാം.";
                     }
                   }
                 });
