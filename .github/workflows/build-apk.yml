@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 18
+              versionCode 23
               versionName "1.0.1"
             }
             signingConfigs {
@@ -297,6 +297,15 @@ jobs:
               }
             }
 
+            public class AppBridge {
+              @JavascriptInterface
+              public void closeAppNow() {
+                runOnUiThread(() -> {
+                  finishAffinity();
+                });
+              }
+            }
+
             public class VibrateBridge {
               @JavascriptInterface
               public void vibrate(long milliseconds) {
@@ -394,6 +403,22 @@ jobs:
             }
 
             @Override
+            public void onBackPressed() {
+              if (webView != null) {
+                webView.evaluateJavascript(
+                    "(function(){ if (typeof window.openSahaayamCloseModal === 'function') { window.openSahaayamCloseModal(); return true; } return false; })();",
+                    result -> {
+                      if (!"true".equals(result)) {
+                        MainActivity.super.onBackPressed();
+                      }
+                    }
+                );
+              } else {
+                super.onBackPressed();
+              }
+            }
+
+            @Override
             protected void onDestroy() {
               super.onDestroy();
               isContinuousSirenRunning = false;
@@ -439,6 +464,7 @@ jobs:
 
               webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
               webView.addJavascriptInterface(new TrackerBridge(), "AndroidTracker");
+              webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
 
               swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
               swipeRefreshLayout.setOnRefreshListener(() -> {
@@ -601,7 +627,7 @@ jobs:
           pip install --break-system-packages pillow >/dev/null 2>&1 || pip install pillow
 
           python3 - << 'PYEOF'
-          import os, glob
+          import os, glob, re
           from PIL import Image
 
           asset_html_path = "app/src/main/assets/index.html"
@@ -609,9 +635,16 @@ jobs:
               with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
                   html = f.read()
 
-              html = html.replace(
-                  "ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം.",
-                  "വർക്കർ മൂവ് ചെയ്ത് വരുന്നതും നിലവിലെ സ്റ്റാറ്റസും ലൈവ് മാപ്പിൽ കാണാം."
+              option_two_line = "റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം."
+              html = re.sub(
+                  r'(?:ഫുഡ് ഡെലിവറി ആപ്പ് പോലെ\s*)?വർക്കർ (?:മൂവ് ചെയ്ത്\s*)?വരുന്നതും ഇപ്പോഴത്തെ നിലയും മാപ്പിൽ നേരിട്ട് കാണാം[^\n<]*',
+                  option_two_line,
+                  html
+              )
+              html = re.sub(
+                  r'നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ "Old Work Histories" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്\.',
+                  'നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം.',
+                  html
               )
 
               splash_block = """
@@ -668,10 +701,96 @@ jobs:
             #customerTrackModal .drag-handle {
               touch-action: none;
             }
+            .sg-acc-panel.sg-collapsed {
+              display: none !important;
+            }
+            #sahaayamCloseModalBackdrop {
+              position: fixed;
+              inset: 0;
+              z-index: 100000;
+              display: none;
+              align-items: center;
+              justify-content: center;
+              padding: 20px;
+              background: rgba(6, 78, 59, 0.48);
+              backdrop-filter: blur(4px);
+            }
+            #sahaayamCloseModalBackdrop.sg-show {
+              display: flex;
+            }
+            #sahaayamCloseCard {
+              width: 100%;
+              max-width: 340px;
+              background: #ffffff;
+              border-radius: 22px;
+              padding: 22px 20px 18px;
+              box-shadow: 0 24px 60px rgba(6, 78, 59, 0.28);
+              border: 1px solid #d1fae5;
+              text-align: center;
+              animation: sahaayamLogoPop 0.28s ease forwards;
+            }
+            #sahaayamCloseBadge {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              background: #ecfdf5;
+              color: #047857;
+              font-size: 11px;
+              font-weight: 700;
+              padding: 5px 11px;
+              border-radius: 999px;
+              margin-bottom: 10px;
+            }
+            #sahaayamCloseTitle {
+              font-size: 17px;
+              font-weight: 800;
+              color: #064e3b;
+              margin: 0 0 6px;
+            }
+            #sahaayamCloseSub {
+              font-size: 13px;
+              color: #4b5563;
+              margin: 0 0 18px;
+              line-height: 1.45;
+            }
+            .sg-close-actions {
+              display: flex;
+              gap: 10px;
+            }
+            .sg-btn-stay,
+            .sg-btn-exit {
+              flex: 1;
+              border: none;
+              border-radius: 13px;
+              padding: 11px 12px;
+              font-size: 13.5px;
+              font-weight: 700;
+              cursor: pointer;
+            }
+            .sg-btn-stay {
+              background: #ecfdf5;
+              color: #065f46;
+            }
+            .sg-btn-exit {
+              background: linear-gradient(135deg, #059669, #047857);
+              color: #ffffff;
+              box-shadow: 0 8px 18px rgba(5, 150, 105, 0.28);
+            }
           </style>
           <div id="sahaayamSplash" aria-hidden="true">
             <img src="logo.png" alt="SahaayamGo Logo" class="sahaayam-logo-zoom" onerror="this.style.display='none'" />
             <div class="sahaayam-splash-title">SahaayamGo</div>
+          </div>
+          <div id="sahaayamCloseModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sahaayamCloseTitle">
+            <div id="sahaayamCloseCard">
+              <div id="sahaayamCloseBadge">SahaayamGo</div>
+              <h3 id="sahaayamCloseTitle">Are you sure you want to close?</h3>
+              <p id="sahaayamCloseSub">സഹായം ഗോ ആപ്പിൽ നിന്ന് പുറത്തുപോകണമോ?</p>
+              <div class="sg-close-actions">
+                <button type="button" id="sgStayBtn" class="sg-btn-stay">Stay</button>
+                <button type="button" id="sgExitBtn" class="sg-btn-exit">Close App</button>
+              </div>
+            </div>
           </div>
           <script id="sahaayam-splash-script">
             (function() {
@@ -688,6 +807,198 @@ jobs:
               });
               setTimeout(hideSahaayamSplash, 1800);
 
+              // Close confirmation modal controller
+              window.openSahaayamCloseModal = function() {
+                var b = document.getElementById("sahaayamCloseModalBackdrop");
+                if (b) b.classList.add("sg-show");
+              };
+              window.closeSahaayamCloseModal = function() {
+                var b = document.getElementById("sahaayamCloseModalBackdrop");
+                if (b) b.classList.remove("sg-show");
+              };
+              window.addEventListener("load", function() {
+                var stayBtn = document.getElementById("sgStayBtn");
+                var exitBtn = document.getElementById("sgExitBtn");
+                var backdrop = document.getElementById("sahaayamCloseModalBackdrop");
+                if (stayBtn) stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
+                if (exitBtn) exitBtn.addEventListener("click", function() {
+                  if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
+                    window.AndroidApp.closeAppNow();
+                  } else {
+                    window.close();
+                  }
+                });
+                if (backdrop) {
+                  backdrop.addEventListener("click", function(e) {
+                    if (e.target === backdrop) window.closeSahaayamCloseModal();
+                  });
+                }
+              });
+
+              // Relabel registration/login text cleanly to Worker Registration / Login
+              (function refineWorkerAuthLabels() {
+                function updateLabels() {
+                  var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
+                  nodes.forEach(function(el) {
+                    if (el.children.length > 1) return;
+                    var raw = (el.textContent || "").trim();
+                    if (!raw || raw.length > 45) return;
+                    if (/^(register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                      if (!/worker\s*registration\s*\/\s*login/i.test(raw)) {
+                        el.textContent = "Worker Registration / Login";
+                      }
+                    }
+                  });
+                }
+                window.addEventListener("load", function() {
+                  updateLabels();
+                  setTimeout(updateLabels, 500);
+                });
+              })();
+
+              // Separate Live Requests & Old Work Histories + fix accordion OPEN/CLOSE toggle
+              (function enhanceWorkerSections() {
+                var activeMode = "live";
+
+                function setArrowState(headerEl, isOpen) {
+                  if (!headerEl) return;
+                  var txt = headerEl.textContent || "";
+                  if (isOpen) {
+                    txt = txt.replace(/▼\s*OPEN/gi, "▲ CLOSE").replace(/▼/g, "▲").replace(/\bOPEN\b/gi, "CLOSE");
+                  } else {
+                    txt = txt.replace(/▲\s*CLOSE/gi, "▼ OPEN").replace(/▲/g, "▼").replace(/\bCLOSE\b/gi, "OPEN");
+                  }
+                  if (headerEl.childNodes.length === 1 && headerEl.childNodes[0].nodeType === 3) {
+                    headerEl.textContent = txt;
+                  } else {
+                    headerEl.innerHTML = headerEl.innerHTML
+                      .replace(/▼\s*OPEN/gi, isOpen ? "▲ CLOSE" : "▼ OPEN")
+                      .replace(/▲\s*CLOSE/gi, isOpen ? "▲ CLOSE" : "▼ OPEN")
+                      .replace(/\bOPEN\b/gi, isOpen ? "CLOSE" : "OPEN")
+                      .replace(/\bCLOSE\b/gi, isOpen ? "CLOSE" : "OPEN")
+                      .replace(isOpen ? "▼" : "▲", isOpen ? "▲" : "▼");
+                  }
+                }
+
+                function getPanelForHeader(headerEl) {
+                  var next = headerEl.nextElementSibling;
+                  if (next) return next;
+                  if (headerEl.parentElement && headerEl.parentElement.nextElementSibling) {
+                    return headerEl.parentElement.nextElementSibling;
+                  }
+                  return null;
+                }
+
+                function bindAccordion(headerEl, defaultOpen) {
+                  if (!headerEl) return;
+                  var panel = getPanelForHeader(headerEl);
+                  if (panel && !panel.classList.contains("sg-acc-panel")) {
+                    panel.classList.add("sg-acc-panel");
+                  }
+                  if (headerEl.dataset.sgBound === "1") return;
+                  headerEl.dataset.sgBound = "1";
+                  headerEl.style.cursor = "pointer";
+
+                  var isOpen = defaultOpen;
+                  if (panel) {
+                    panel.classList.toggle("sg-collapsed", !isOpen);
+                    panel.style.display = isOpen ? "" : "none";
+                  }
+                  setArrowState(headerEl, isOpen);
+
+                  headerEl.addEventListener("click", function(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    var p = getPanelForHeader(headerEl);
+                    var currentlyHidden = p
+                      ? (p.classList.contains("sg-collapsed") || p.style.display === "none")
+                      : !(headerEl.dataset.sgOpen === "1");
+                    var nextOpen = currentlyHidden;
+                    headerEl.dataset.sgOpen = nextOpen ? "1" : "0";
+                    if (p) {
+                      p.classList.toggle("sg-collapsed", !nextOpen);
+                      p.style.display = nextOpen ? "" : "none";
+                    }
+                    setArrowState(headerEl, nextOpen);
+                  }, true);
+                }
+
+                function applyModeFilter() {
+                  var allEls = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
+                  var liveTab = null;
+                  var oldTab = null;
+                  var liveHeader = null;
+                  var oldHeader = null;
+
+                  allEls.forEach(function(el) {
+                    var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (!t || t.length > 90) return;
+                    if (/^live requests$/i.test(t) || t === "Live Requests") {
+                      if (!liveTab || el.children.length <= liveTab.children.length) liveTab = el;
+                    }
+                    if (/^old work histories$/i.test(t) || t === "Old Work Histories") {
+                      if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
+                    }
+                    if (/live active requests/i.test(t)) {
+                      if (!liveHeader || t.length < (liveHeader.textContent || "").length + 10) liveHeader = el;
+                    }
+                    if (/old work histories\s*\(/i.test(t)) {
+                      if (!oldHeader || t.length < (oldHeader.textContent || "").length + 10) oldHeader = el;
+                    }
+                  });
+
+                  if (liveTab && !liveTab.dataset.sgTabBound) {
+                    liveTab.dataset.sgTabBound = "1";
+                    liveTab.addEventListener("click", function() {
+                      activeMode = "live";
+                      setTimeout(applyModeFilter, 30);
+                    }, true);
+                  }
+                  if (oldTab && !oldTab.dataset.sgTabBound) {
+                    oldTab.dataset.sgTabBound = "1";
+                    oldTab.addEventListener("click", function() {
+                      activeMode = "old";
+                      setTimeout(applyModeFilter, 30);
+                    }, true);
+                  }
+
+                  if (liveHeader) bindAccordion(liveHeader, true);
+                  if (oldHeader) bindAccordion(oldHeader, false);
+
+                  var liveGroup = liveHeader ? (liveHeader.parentElement || liveHeader) : null;
+                  var oldGroup = oldHeader ? (oldHeader.parentElement || oldHeader) : null;
+
+                  if (liveGroup && oldGroup && liveGroup === oldGroup) {
+                    var livePanel = liveHeader ? getPanelForHeader(liveHeader) : null;
+                    var oldPanel = oldHeader ? getPanelForHeader(oldHeader) : null;
+                    if (activeMode === "live") {
+                      if (liveHeader) liveHeader.style.display = "";
+                      if (livePanel) livePanel.style.display = livePanel.classList.contains("sg-collapsed") ? "none" : "";
+                      if (oldHeader) oldHeader.style.display = "none";
+                      if (oldPanel) oldPanel.style.display = "none";
+                    } else {
+                      if (oldHeader) oldHeader.style.display = "";
+                      if (oldPanel) oldPanel.style.display = oldPanel.classList.contains("sg-collapsed") ? "none" : "";
+                      if (liveHeader) liveHeader.style.display = "none";
+                      if (livePanel) livePanel.style.display = "none";
+                    }
+                  } else {
+                    if (liveGroup && oldGroup) {
+                      liveGroup.style.display = (activeMode === "live") ? "" : "none";
+                      oldGroup.style.display = (activeMode === "old") ? "" : "none";
+                    }
+                  }
+                }
+
+                window.addEventListener("load", function() {
+                  applyModeFilter();
+                  setTimeout(applyModeFilter, 400);
+                  setTimeout(applyModeFilter, 1200);
+                });
+                setInterval(applyModeFilter, 800);
+              })();
+
+              // Extra pull-down close guarantee for #customerTrackModal
               (function attachTrackerPullDown() {
                 var startY = null;
                 var dragging = false;
