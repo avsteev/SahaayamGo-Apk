@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 28
+              versionCode 29
               versionName "1.0.1"
             }
             signingConfigs {
@@ -635,23 +635,23 @@ jobs:
               with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
                   html = f.read()
 
-              worker_line = "റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം."
-              history_line = "നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം."
+              worker_desc = " റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം."
+              history_desc = " നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം."
+
+              gps_replacement = '<strong style="font-weight:700;">Live GPS Movement:</strong><span style="font-weight:400;">' + worker_desc + '</span>'
+              hist_replacement = '<strong style="font-weight:700;">Live vs Old Histories:</strong><span style="font-weight:400;">' + history_desc + '</span>'
 
               html = re.sub(
-                  r'[^\n<]*(?:ഫുഡ്\s*ഡെലിവറി|വർക്കർ\s*മൂവ്\s*ചെയ്ത്\s*വരുന്നതും)[^\n<]*',
-                  worker_line,
-                  html
+                  r'(?:<strong[^>]*>\s*)?Live GPS Movement\s*:?\s*(?:</strong>)?\s*:?[^\n<]*',
+                  gps_replacement,
+                  html,
+                  flags=re.IGNORECASE
               )
               html = re.sub(
-                  r'വർക്കർ\s*വരുന്നതും\s*ഇപ്പോഴത്തെ\s*നിലയും[^\n<]*',
-                  worker_line,
-                  html
-              )
-              html = re.sub(
-                  r'നിലവിലുള്ള ലൈവ് റിക്വസ്റ്റുകൾ മുകളിലും, കഴിഞ്ഞുപോയ ഹിസ്റ്ററികൾ "Old Work Histories" വിഭാഗത്തിലും കൃത്യമായി ക്രമീകരിച്ചിട്ടുണ്ട്\.',
-                  history_line,
-                  html
+                  r'(?:<strong[^>]*>\s*)?Live vs Old Histories\s*:?\s*(?:</strong>)?\s*:?[^\n<]*',
+                  hist_replacement,
+                  html,
+                  flags=re.IGNORECASE
               )
 
               splash_block = """
@@ -828,6 +828,25 @@ jobs:
                 }
               });
 
+              (function normalizeWelcomePopupFormatting() {
+                function cleanPopup() {
+                  var nodes = Array.prototype.slice.call(document.querySelectorAll("li, p, div, span"));
+                  nodes.forEach(function(el) {
+                    if (el.children.length > 2) return;
+                    var raw = (el.textContent || "").replace(/\s+/g, " ").trim();
+                    if (/^Live GPS Movement\s*:?\s*:?\s*റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം\.?$/i.test(raw)) {
+                      el.innerHTML = '<strong style="font-weight:700;">Live GPS Movement:</strong><span style="font-weight:400;"> റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം.</span>';
+                    } else if (/^Live vs Old Histories\s*:?\s*:?\s*നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം\.?$/i.test(raw)) {
+                      el.innerHTML = '<strong style="font-weight:700;">Live vs Old Histories:</strong><span style="font-weight:400;"> നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം.</span>';
+                    }
+                  });
+                }
+                window.addEventListener("load", function() {
+                  cleanPopup();
+                  setTimeout(cleanPopup, 300);
+                });
+              })();
+
               (function refineWorkerAuthLabels() {
                 function updateLabels() {
                   var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
@@ -851,23 +870,24 @@ jobs:
               (function enhanceWorkerSections() {
                 var activeMode = "live";
                 var openStateMap = { live: true, old: true };
+                var isSyncing = false;
 
-                function getHeaderRow(el) {
+                function getHeaderBar(el) {
                   if (!el) return null;
                   var cur = el;
                   for (var i = 0; i < 4 && cur; i++) {
                     var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
-                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t) || /no history found/i.test(t)) {
-                      if (t.length < 140) return cur;
+                    if (/live active requests/i.test(t) || /old work histories\s*\(/i.test(t)) {
+                      if (t.length < 100 && cur.children.length >= 1) return cur;
                     }
                     cur = cur.parentElement;
                   }
                   return el;
                 }
 
-                function getBodyCard(headerEl) {
-                  if (!headerEl) return null;
-                  var sib = headerEl.nextElementSibling;
+                function getSectionBody(headerBar) {
+                  if (!headerBar) return null;
+                  var sib = headerBar.nextElementSibling;
                   while (sib) {
                     var txt = (sib.textContent || "").replace(/\s+/g, " ").trim();
                     if (/live active requests/i.test(txt) || /old work histories\s*\(/i.test(txt)) {
@@ -879,24 +899,30 @@ jobs:
                   return null;
                 }
 
-                function setArrowVisual(headerEl, isOpen) {
-                  if (!headerEl) return;
-                  var walker = document.createTreeWalker(headerEl, NodeFilter.SHOW_TEXT, null, false);
+                function setIndicator(headerBar, isOpen) {
+                  if (!headerBar) return;
+                  var targetText = isOpen ? "▲ CLOSE" : "▼ OPEN";
+                  var walker = document.createTreeWalker(headerBar, NodeFilter.SHOW_TEXT, null, false);
                   var node;
+                  var replaced = false;
                   while ((node = walker.nextNode())) {
                     var v = node.nodeValue || "";
                     if (/▼|▲|\bOPEN\b|\bCLOSE\b/i.test(v)) {
                       node.nodeValue = v
-                        .replace(/▼\s*OPEN/gi, isOpen ? "▲ CLOSE" : "▼ OPEN")
-                        .replace(/▲\s*CLOSE/gi, isOpen ? "▲ CLOSE" : "▼ OPEN")
-                        .replace(/\bOPEN\b/gi, isOpen ? "CLOSE" : "OPEN")
-                        .replace(/\bCLOSE\b/gi, isOpen ? "CLOSE" : "OPEN")
-                        .replace(isOpen ? "▼" : "▲", isOpen ? "▲" : "▼");
+                        .replace(/▲\s*CLOSE|▼\s*OPEN|▲|▼|\bOPEN\b|\bCLOSE\b/gi, function(match) {
+                          if (!replaced) {
+                            replaced = true;
+                            return targetText;
+                          }
+                          return "";
+                        })
+                        .replace(/\s{2,}/g, " ")
+                        .trim();
                     }
                   }
                 }
 
-                function findElements() {
+                function locateUI() {
                   var all = Array.prototype.slice.call(document.querySelectorAll("button, div, span, a"));
                   var liveTab = null;
                   var oldTab = null;
@@ -905,7 +931,7 @@ jobs:
 
                   all.forEach(function(el) {
                     var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!t || t.length > 140) return;
+                    if (!t || t.length > 120) return;
 
                     if (/^live requests$/i.test(t) || t === "Live Requests") {
                       if (!liveTab || el.children.length <= liveTab.children.length) liveTab = el;
@@ -914,14 +940,14 @@ jobs:
                       if (!oldTab || el.children.length <= oldTab.children.length) oldTab = el;
                     }
                     if (/live active requests/i.test(t)) {
-                      var h1 = getHeaderRow(el);
-                      if (h1 && (!liveHeader || (h1.textContent || "").length < (liveHeader.textContent || "").length)) {
+                      var h1 = getHeaderBar(el);
+                      if (h1 && (!liveHeader || (h1.textContent || "").length <= (liveHeader.textContent || "").length)) {
                         liveHeader = h1;
                       }
                     }
                     if (/old work histories\s*\(/i.test(t)) {
-                      var h2 = getHeaderRow(el);
-                      if (h2 && h2 !== oldTab && (!oldHeader || (h2.textContent || "").length < (oldHeader.textContent || "").length)) {
+                      var h2 = getHeaderBar(el);
+                      if (h2 && h2 !== oldTab && (!oldHeader || (h2.textContent || "").length <= (oldHeader.textContent || "").length)) {
                         oldHeader = h2;
                       }
                     }
@@ -930,79 +956,92 @@ jobs:
                   return { liveTab: liveTab, oldTab: oldTab, liveHeader: liveHeader, oldHeader: oldHeader };
                 }
 
-                function renderSections() {
-                  var ref = findElements();
-                  var liveHeader = ref.liveHeader;
-                  var oldHeader = ref.oldHeader;
+                function attachHeaderClick(headerBar, modeKey) {
+                  if (!headerBar || headerBar.dataset.sgHeaderBound === "1") return;
+                  headerBar.dataset.sgHeaderBound = "1";
+                  headerBar.style.cursor = "pointer";
 
-                  if (liveHeader) {
-                    var lPanel = getBodyCard(liveHeader);
-                    var lVisible = (activeMode === "live");
-                    var lOpen = !!openStateMap.live;
-                    liveHeader.style.display = lVisible ? "" : "none";
-                    liveHeader.style.cursor = "pointer";
-                    setArrowVisual(liveHeader, lOpen);
-                    if (lPanel) {
-                      lPanel.classList.toggle("sg-collapsed", !lOpen);
-                      lPanel.style.display = (lVisible && lOpen) ? "" : "none";
+                  function handleToggle(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openStateMap[modeKey] = !openStateMap[modeKey];
+                    applyUI();
+                  }
+
+                  headerBar.addEventListener("click", handleToggle, true);
+                  Array.prototype.slice.call(headerBar.querySelectorAll("*")).forEach(function(child) {
+                    child.style.cursor = "pointer";
+                    child.addEventListener("click", handleToggle, true);
+                  });
+                }
+
+                function applyUI() {
+                  if (isSyncing) return;
+                  isSyncing = true;
+                  try {
+                    var ui = locateUI();
+
+                    if (ui.liveHeader) {
+                      attachHeaderClick(ui.liveHeader, "live");
+                      var lBody = getSectionBody(ui.liveHeader);
+                      var showLiveBlock = (activeMode === "live");
+                      var lOpen = !!openStateMap.live;
+                      ui.liveHeader.style.setProperty("display", showLiveBlock ? "" : "none", "important");
+                      setIndicator(ui.liveHeader, lOpen);
+                      if (lBody) {
+                        lBody.classList.toggle("sg-collapsed", !lOpen);
+                        lBody.style.setProperty("display", (showLiveBlock && lOpen) ? "" : "none", "important");
+                      }
                     }
-                    if (!liveHeader.dataset.sgBound) {
-                      liveHeader.dataset.sgBound = "1";
-                      liveHeader.addEventListener("click", function(ev) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        openStateMap.live = !openStateMap.live;
-                        renderSections();
+
+                    if (ui.oldHeader) {
+                      attachHeaderClick(ui.oldHeader, "old");
+                      var oBody = getSectionBody(ui.oldHeader);
+                      var showOldBlock = (activeMode === "old");
+                      var oOpen = !!openStateMap.old;
+                      ui.oldHeader.style.setProperty("display", showOldBlock ? "" : "none", "important");
+                      setIndicator(ui.oldHeader, oOpen);
+                      if (oBody) {
+                        oBody.classList.toggle("sg-collapsed", !oOpen);
+                        oBody.style.setProperty("display", (showOldBlock && oOpen) ? "" : "none", "important");
+                      }
+                    }
+
+                    if (ui.liveTab && ui.liveTab.dataset.sgTabBound !== "1") {
+                      ui.liveTab.dataset.sgTabBound = "1";
+                      ui.liveTab.addEventListener("click", function() {
+                        activeMode = "live";
+                        openStateMap.live = true;
+                        setTimeout(applyUI, 0);
+                        setTimeout(applyUI, 60);
                       }, true);
                     }
-                  }
 
-                  if (oldHeader) {
-                    var oPanel = getBodyCard(oldHeader);
-                    var oVisible = (activeMode === "old");
-                    var oOpen = !!openStateMap.old;
-                    oldHeader.style.display = oVisible ? "" : "none";
-                    oldHeader.style.cursor = "pointer";
-                    setArrowVisual(oldHeader, oOpen);
-                    if (oPanel) {
-                      oPanel.classList.toggle("sg-collapsed", !oOpen);
-                      oPanel.style.display = (oVisible && oOpen) ? "" : "none";
-                    }
-                    if (!oldHeader.dataset.sgBound) {
-                      oldHeader.dataset.sgBound = "1";
-                      oldHeader.addEventListener("click", function(ev) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        openStateMap.old = !openStateMap.old;
-                        renderSections();
+                    if (ui.oldTab && ui.oldTab.dataset.sgTabBound !== "1") {
+                      ui.oldTab.dataset.sgTabBound = "1";
+                      ui.oldTab.addEventListener("click", function() {
+                        activeMode = "old";
+                        openStateMap.old = true;
+                        setTimeout(applyUI, 0);
+                        setTimeout(applyUI, 60);
                       }, true);
                     }
-                  }
-
-                  if (ref.liveTab && !ref.liveTab.dataset.sgTabBound) {
-                    ref.liveTab.dataset.sgTabBound = "1";
-                    ref.liveTab.addEventListener("click", function() {
-                      activeMode = "live";
-                      openStateMap.live = true;
-                      setTimeout(renderSections, 0);
-                      setTimeout(renderSections, 80);
-                    }, true);
-                  }
-
-                  if (ref.oldTab && !ref.oldTab.dataset.sgTabBound) {
-                    ref.oldTab.dataset.sgTabBound = "1";
-                    ref.oldTab.addEventListener("click", function() {
-                      activeMode = "old";
-                      openStateMap.old = true;
-                      setTimeout(renderSections, 0);
-                      setTimeout(renderSections, 80);
-                    }, true);
+                  } finally {
+                    isSyncing = false;
                   }
                 }
 
                 window.addEventListener("load", function() {
-                  renderSections();
-                  setTimeout(renderSections, 400);
+                  applyUI();
+                  setTimeout(applyUI, 350);
+                  var observer = new MutationObserver(function() {
+                    if (!isSyncing) {
+                      setTimeout(applyUI, 20);
+                    }
+                  });
+                  if (document.body) {
+                    observer.observe(document.body, { childList: true, subtree: true });
+                  }
                 });
               })();
 
