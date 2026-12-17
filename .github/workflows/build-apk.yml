@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 49
+              versionCode 51
               versionName "1.0.1"
             }
             signingConfigs {
@@ -873,6 +873,46 @@ jobs:
                 });
               }
 
+              function ensureTrackSubtext() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var nodes = Array.prototype.slice.call(document.querySelectorAll("div, p, span"));
+                  for (var i = 0; i < nodes.length; i++) {
+                    var el = nodes[i];
+                    if (el.children.length > 0) continue;
+                    var t = (el.textContent || "").trim();
+                    if (/track\s*my\s*work\s*request/i.test(t)) {
+                      var parent = el.parentElement;
+                      if (parent) {
+                        var sub = Array.prototype.slice.call(parent.querySelectorAll("p, span, div")).find(function(c) {
+                          return c !== el && c.children.length === 0 && (c.textContent || "").trim().length > 0;
+                        });
+                        if (sub && sub.textContent !== "Live GPS movement & old work histories") {
+                          sub.textContent = "Live GPS movement & old work histories";
+                        }
+                      }
+                    }
+                  }
+                });
+              }
+
+              function shortenWorkerAuthLabel() {
+                safeRun(function() {
+                  if (!document.body) return;
+                  var els = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
+                  els.forEach(function(el) {
+                    if (el.children.length > 1) return;
+                    var raw = (el.textContent || "").trim();
+                    if (!raw || raw.length > 55) return;
+                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login|worker\s*auth)$/i.test(raw)) {
+                      if (raw !== "Worker Auth") {
+                        el.textContent = "Worker Auth";
+                      }
+                    }
+                  });
+                });
+              }
+
               function reorderCategoriesForBusyLife() {
                 safeRun(function() {
                   if (!document.body) return;
@@ -1069,6 +1109,8 @@ jobs:
 
               window.sgReapplyFixes = function() {
                 syncClimberEverywhere();
+                ensureTrackSubtext();
+                shortenWorkerAuthLabel();
                 reorderCategoriesForBusyLife();
                 bindWorkerRegistrationPhoneValidation();
                 fixWorkerToggleSection();
@@ -1089,6 +1131,7 @@ jobs:
                   document.body.dataset.sgObserverAttached = "1";
                   var obs = new MutationObserver(function() {
                     syncClimberEverywhere();
+                    ensureTrackSubtext();
                   });
                   obs.observe(document.body, { childList: true, subtree: true });
                 }
