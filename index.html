@@ -2908,7 +2908,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\'");
+            const esc = item.value.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectListAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -2981,7 +2981,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
-            const esc = c.id.replace(/'/g, "\'");
+            const esc = c.id.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegCatOption('${esc}')"><span>${c.name}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
@@ -3020,7 +3020,7 @@
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = item.value && cur === item.value.toLowerCase();
-            const esc = item.value.replace(/'/g, "\'");
+            const esc = item.value.replace(/'/g, "\\'");
             return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectRegAreaOption('${esc}')"><span>${item.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
@@ -3071,7 +3071,7 @@
 
       listEl.innerHTML = filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
-        const escapedVal = item.value.replace(/'/g, "\'");
+        const escapedVal = item.value.replace(/'/g, "\\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
             <span>${item.label}</span>
@@ -3217,7 +3217,7 @@
     }
 
     function escapeRegex(s) {
-      return s.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
     function matchKnownArea(text) {
@@ -3232,12 +3232,12 @@
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
         if (lowArea === "pala") {
-          if (/pala/.test(raw) && !/palakkad/.test(raw)) return area;
+          if (/\bpala\b/.test(raw) && !/\bpalakkad\b/.test(raw)) return area;
           continue;
         }
         const clean = lowArea.replace("ernakulam / ", "").replace(" town", "").trim();
-        const reArea = new RegExp(`\b${escapeRegex(lowArea)}\b`, "i");
-        const reClean = clean.length >= 4 ? new RegExp(`\b${escapeRegex(clean)}\b`, "i") : null;
+        const reArea = new RegExp(`\\b${escapeRegex(lowArea)}\\b`, "i");
+        const reClean = clean.length >= 4 ? new RegExp(`\\b${escapeRegex(clean)}\\b`, "i") : null;
         if (reArea.test(raw) || (reClean && reClean.test(raw))) {
           return area;
         }
@@ -4536,7 +4536,7 @@
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "DISMISSED";
       persist();
-      if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
+      if (!requests.some(x => String(r.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
 
@@ -4562,7 +4562,7 @@
         `;
       }
 
-      const safeCust = String(r.custName || "").replace(/'/g, "\'");
+      const safeCust = String(r.custName || "").replace(/'/g, "\\'");
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
