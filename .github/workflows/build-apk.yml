@@ -73,7 +73,7 @@ jobs:
               applicationId "in.sahaayamgo.app"
               minSdk 23
               targetSdk 34
-              versionCode 43
+              versionCode 44
               versionName "1.0.1"
             }
             signingConfigs {
@@ -492,6 +492,10 @@ jobs:
                 public void onPageFinished(WebView view, String url) {
                   super.onPageFinished(view, url);
                   String shim = "(function() {" +
+                      "  try {" +
+                      "    var sp = document.getElementById('sahaayamSplash');" +
+                      "    if (sp) { sp.classList.add('splash-hide'); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 250); }" +
+                      "  } catch(e) {}" +
                       "  if (window.AndroidVibrator && navigator) {" +
                       "    navigator.vibrate = function(pat) {" +
                       "      if (Array.isArray(pat)) { window.AndroidVibrator.sirenVibrate(); }" +
@@ -635,22 +639,9 @@ jobs:
               with open(asset_html_path, "r", encoding="utf-8", errors="ignore") as f:
                   html = f.read()
 
-              html = re.sub(
-                  r'ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*',
-                  '',
-                  html
-              )
-              html = re.sub(
-                  r'ഫുഡ്\s*ഡെലിവറി\s*',
-                  '',
-                  html
-              )
-              html = re.sub(
-                  r'\bClimber\b',
-                  'Mobile Puncture',
-                  html,
-                  flags=re.IGNORECASE
-              )
+              html = re.sub(r'ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*', '', html)
+              html = re.sub(r'ഫുഡ്\s*ഡെലിവറി\s*', '', html)
+              html = re.sub(r'\bClimber\b', 'Mobile Puncture', html, flags=re.IGNORECASE)
 
               splash_block = """
           <style id="sahaayam-splash-style">
@@ -663,11 +654,11 @@ jobs:
               align-items: center;
               justify-content: center;
               background: linear-gradient(160deg, #064e3b 0%, #059669 55%, #10b981 100%);
-              transition: opacity 0.42s ease, transform 0.42s ease, visibility 0.42s ease;
+              transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
             }
             #sahaayamSplash.splash-hide {
               opacity: 0;
-              transform: scale(1.06);
+              transform: scale(1.05);
               visibility: hidden;
               pointer-events: none;
             }
@@ -679,7 +670,7 @@ jobs:
               background: #ffffff;
               padding: 6px;
               box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-              animation: sahaayamLogoPop 0.9s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+              animation: sahaayamLogoPop 0.8s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
             }
             @keyframes sahaayamLogoPop {
               0% { opacity: 0; transform: scale(0.42); }
@@ -793,80 +784,100 @@ jobs:
           </div>
           <script id="sahaayam-splash-script">
             (function() {
+              var splashDismissed = false;
               function hideSahaayamSplash() {
-                var el = document.getElementById("sahaayamSplash");
-                if (!el) return;
-                el.classList.add("splash-hide");
-                setTimeout(function() {
-                  if (el && el.parentNode) el.parentNode.removeChild(el);
-                }, 460);
+                if (splashDismissed) return;
+                splashDismissed = true;
+                try {
+                  var el = document.getElementById("sahaayamSplash");
+                  if (!el) return;
+                  el.classList.add("splash-hide");
+                  setTimeout(function() {
+                    try {
+                      if (el && el.parentNode) el.parentNode.removeChild(el);
+                    } catch (e) {}
+                  }, 400);
+                } catch (e) {}
               }
-              window.addEventListener("load", function() {
-                setTimeout(hideSahaayamSplash, 1150);
+              document.addEventListener("DOMContentLoaded", function() {
+                setTimeout(hideSahaayamSplash, 1100);
               });
-              setTimeout(hideSahaayamSplash, 1800);
+              window.addEventListener("load", function() {
+                setTimeout(hideSahaayamSplash, 1100);
+              });
+              setTimeout(hideSahaayamSplash, 1600);
+
+              function safeRun(fn) {
+                try { fn(); } catch (e) {}
+              }
 
               window.openSahaayamCloseModal = function() {
-                var b = document.getElementById("sahaayamCloseModalBackdrop");
-                if (b) b.classList.add("sg-show");
+                safeRun(function() {
+                  var b = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (b) b.classList.add("sg-show");
+                });
               };
               window.closeSahaayamCloseModal = function() {
-                var b = document.getElementById("sahaayamCloseModalBackdrop");
-                if (b) b.classList.remove("sg-show");
+                safeRun(function() {
+                  var b = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (b) b.classList.remove("sg-show");
+                });
               };
               window.addEventListener("load", function() {
-                var stayBtn = document.getElementById("sgStayBtn");
-                var exitBtn = document.getElementById("sgExitBtn");
-                var backdrop = document.getElementById("sahaayamCloseModalBackdrop");
-                if (stayBtn) stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
-                if (exitBtn) exitBtn.addEventListener("click", function() {
-                  if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
-                    window.AndroidApp.closeAppNow();
-                  } else {
-                    window.close();
+                safeRun(function() {
+                  var stayBtn = document.getElementById("sgStayBtn");
+                  var exitBtn = document.getElementById("sgExitBtn");
+                  var backdrop = document.getElementById("sahaayamCloseModalBackdrop");
+                  if (stayBtn) stayBtn.addEventListener("click", window.closeSahaayamCloseModal);
+                  if (exitBtn) exitBtn.addEventListener("click", function() {
+                    if (window.AndroidApp && typeof window.AndroidApp.closeAppNow === "function") {
+                      window.AndroidApp.closeAppNow();
+                    } else {
+                      window.close();
+                    }
+                  });
+                  if (backdrop) {
+                    backdrop.addEventListener("click", function(e) {
+                      if (e.target === backdrop) window.closeSahaayamCloseModal();
+                    });
                   }
                 });
-                if (backdrop) {
-                  backdrop.addEventListener("click", function(e) {
-                    if (e.target === backdrop) window.closeSahaayamCloseModal();
-                  });
-                }
               });
 
-              (function enforceWelcomePopupExactCopy() {
+              safeRun(function enforceWelcomePopupExactCopy() {
                 var foodPattern = /ഫുഡ്\s*ഡെലിവറി\s*ആപ്പ്\s*പോലെ\s*|ഫുഡ്\s*ഡെലിവറി\s*|food\s*delivery\s*app\s*like\s*|food\s*delivery\s*/gi;
                 var gpsTarget = "Live GPS Movement: റിക്വസ്റ്റ് ചെയ്ത വർക്കറുടെ വരവും നിലവിലെ സ്റ്റാറ്റസും എളുപ്പത്തിൽ ട്രാക്ക് ചെയ്യാം.";
                 var histTarget = "Live vs Old Histories: നടന്നുകൊണ്ടിരിക്കുന്ന വർക്കുകൾ ലൈവായും, പൂർത്തിയായവ പഴയ ഹിസ്റ്ററിയിലും എളുപ്പത്തിൽ കാണാം.";
 
                 function syncPopupText() {
-                  if (!document.body) return;
-                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-                  var node;
-                  while ((node = walker.nextNode())) {
-                    var v = node.nodeValue || "";
-                    if (foodPattern.test(v)) {
-                      node.nodeValue = v.replace(foodPattern, "").replace(/\s{2,}/g, " ");
-                      v = node.nodeValue;
+                  safeRun(function() {
+                    if (!document.body) return;
+                    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                    var node;
+                    while ((node = walker.nextNode())) {
+                      var v = node.nodeValue || "";
+                      if (foodPattern.test(v)) {
+                        node.nodeValue = v.replace(foodPattern, "").replace(/\s{2,}/g, " ");
+                        v = node.nodeValue;
+                      }
+                      if (/live\s*gps\s*movement\s*:/i.test(v) && /ട്രാക്ക്\s*ചെയ്യാം/i.test(v)) {
+                        node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsTarget);
+                      }
+                      if (/live\s*vs\s*old\s*histories\s*:/i.test(v) && /ഹിസ്റ്ററിയിലും/i.test(v)) {
+                        node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, histTarget);
+                      }
                     }
-                    if (/live\s*gps\s*movement\s*:/i.test(v) && /ട്രാക്ക്\s*ചെയ്യാം/i.test(v)) {
-                      node.nodeValue = v.replace(/Live\s*GPS\s*Movement\s*:[^\n]*/i, gpsTarget);
-                    }
-                    if (/live\s*vs\s*old\s*histories\s*:/i.test(v) && /ഹിസ്റ്ററിയിലും/i.test(v)) {
-                      node.nodeValue = v.replace(/Live\s*vs\s*Old\s*Histories\s*:[^\n]*/i, histTarget);
-                    }
-                  }
+                  });
                 }
 
                 window.addEventListener("load", function() {
                   syncPopupText();
-                  setTimeout(syncPopupText, 250);
-                  setTimeout(syncPopupText, 800);
-                  var obs = new MutationObserver(syncPopupText);
-                  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+                  setTimeout(syncPopupText, 300);
+                  setTimeout(syncPopupText, 900);
                 });
-              })();
+              });
 
-              (function replaceClimberDemoDataWithMobilePuncture() {
+              safeRun(function replaceClimberDemoDataWithMobilePuncture() {
                 var punctureWorkers = [
                   { name: "Arun Puncture Works", area: "Palakkad", charge: "₹150 - ₹400", work: "Bike & car tubeless puncture, tube replacement" },
                   { name: "Suresh Tyre & Puncture", area: "Thrissur", charge: "₹200 - ₹500", work: "24x7 roadside puncture & air filling" },
@@ -874,93 +885,79 @@ jobs:
                 ];
 
                 function migrateDemoData() {
-                  var w = window;
-                  Object.keys(w).forEach(function(k) {
-                    try {
-                      var val = w[k];
-                      if (Array.isArray(val)) {
-                        val.forEach(function(item) {
-                          if (item && typeof item === "object") {
-                            ["category", "service", "workCategory", "role", "type"].forEach(function(prop) {
-                              if (typeof item[prop] === "string" && /climber/i.test(item[prop])) {
-                                item[prop] = "Mobile Puncture";
-                              }
-                            });
+                  safeRun(function() {
+                    if (!document.body) return;
+                    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                    var n;
+                    while ((n = walker.nextNode())) {
+                      var v = n.nodeValue || "";
+                      if (/\bclimber\b/i.test(v)) {
+                        n.nodeValue = v.replace(/\bclimber\b/gi, "Mobile Puncture");
+                      }
+                    }
+
+                    Array.prototype.slice.call(document.querySelectorAll("option")).forEach(function(opt) {
+                      if (/\bclimber\b/i.test(opt.value || "")) {
+                        opt.value = opt.value.replace(/\bclimber\b/gi, "Mobile Puncture");
+                      }
+                      if (/\bclimber\b/i.test(opt.textContent || "")) {
+                        opt.textContent = opt.textContent.replace(/\bclimber\b/gi, "Mobile Puncture");
+                      }
+                    });
+
+                    var cards = Array.prototype.slice.call(document.querySelectorAll("div, article, li, tr"));
+                    var idx = 0;
+                    cards.forEach(function(card) {
+                      if (card.children.length === 0 || card.children.length > 10) return;
+                      if (card.dataset.sgPunctureDemoSynced === "1") return;
+                      var txt = (card.textContent || "").replace(/\s+/g, " ").trim();
+                      if (!txt || txt.length > 260) return;
+                      if (/climber/i.test(txt)) {
+                        var sample = punctureWorkers[idx % punctureWorkers.length];
+                        idx++;
+                        Array.prototype.slice.call(card.querySelectorAll("h1, h2, h3, h4, p, span, strong, b")).forEach(function(le) {
+                          if (le.children.length > 0) return;
+                          var lt = (le.textContent || "").trim();
+                          if (/climber\s*(service|work|worker|pro|expert)/i.test(lt)) {
+                            le.textContent = sample.name;
                           }
                         });
+                        card.dataset.sgPunctureDemoSynced = "1";
                       }
-                    } catch (e) {}
-                  });
-
-                  if (!document.body) return;
-                  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-                  var n;
-                  while ((n = walker.nextNode())) {
-                    var v = n.nodeValue || "";
-                    if (/\bclimber\b/i.test(v)) {
-                      n.nodeValue = v.replace(/\bclimber\b/gi, "Mobile Puncture");
-                    }
-                  }
-
-                  Array.prototype.slice.call(document.querySelectorAll("option")).forEach(function(opt) {
-                    if (/\bclimber\b/i.test(opt.value || "")) {
-                      opt.value = opt.value.replace(/\bclimber\b/gi, "Mobile Puncture");
-                    }
-                    if (/\bclimber\b/i.test(opt.textContent || "")) {
-                      opt.textContent = opt.textContent.replace(/\bclimber\b/gi, "Mobile Puncture");
-                    }
-                  });
-
-                  var cards = Array.prototype.slice.call(document.querySelectorAll("div, article, li, tr"));
-                  var idx = 0;
-                  cards.forEach(function(card) {
-                    if (card.children.length === 0 || card.children.length > 10) return;
-                    if (card.dataset.sgPunctureDemoSynced === "1") return;
-                    var txt = (card.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!txt || txt.length > 260) return;
-                    if (/climber/i.test(txt)) {
-                      var sample = punctureWorkers[idx % punctureWorkers.length];
-                      idx++;
-                      Array.prototype.slice.call(card.querySelectorAll("h1, h2, h3, h4, p, span, strong, b")).forEach(function(le) {
-                        if (le.children.length > 0) return;
-                        var lt = (le.textContent || "").trim();
-                        if (/climber\s*(service|work|worker|pro|expert)/i.test(lt)) {
-                          le.textContent = sample.name;
-                        }
-                      });
-                      card.dataset.sgPunctureDemoSynced = "1";
-                    }
+                    });
                   });
                 }
 
                 window.addEventListener("load", function() {
                   migrateDemoData();
-                  setTimeout(migrateDemoData, 300);
-                  setTimeout(migrateDemoData, 900);
+                  setTimeout(migrateDemoData, 350);
+                  setTimeout(migrateDemoData, 950);
                 });
-              })();
+              });
 
-              (function refineWorkerAuthLabels() {
+              safeRun(function refineWorkerAuthLabels() {
                 function updateLabels() {
-                  var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
-                  nodes.forEach(function(el) {
-                    if (el.children.length > 1) return;
-                    var raw = (el.textContent || "").trim();
-                    if (!raw || raw.length > 55) return;
-                    if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
-                      if (raw !== "Worker Auth") {
-                        el.textContent = "Worker Auth";
+                  safeRun(function() {
+                    var nodes = Array.prototype.slice.call(document.querySelectorAll("button, a, span, div, h1, h2, h3, h4, label"));
+                    nodes.forEach(function(el) {
+                      if (el.children.length > 1) return;
+                      var raw = (el.textContent || "").trim();
+                      if (!raw || raw.length > 55) return;
+                      if (/^(worker\s*registration\s*\/?\s*login|register\s*\/?\s*login|worker\s*register|register\s*worker|worker\s*login)$/i.test(raw)) {
+                        if (raw !== "Worker Auth") {
+                          el.textContent = "Worker Auth";
+                        }
                       }
-                    }
+                    });
                   });
                 }
                 window.addEventListener("load", function() {
                   updateLabels();
                   setTimeout(updateLabels, 500);
                 });
-              })();
+              });
 
-              (function enhanceWorkerSections() {
+              safeRun(function enhanceWorkerSections() {
                 var activeMode = "live";
                 var openStateMap = { live: true, old: true };
                 var isSyncing = false;
@@ -1113,18 +1110,10 @@ jobs:
                 window.addEventListener("load", function() {
                   applyUI();
                   setTimeout(applyUI, 350);
-                  var observer = new MutationObserver(function() {
-                    if (!isSyncing) {
-                      setTimeout(applyUI, 20);
-                    }
-                  });
-                  if (document.body) {
-                    observer.observe(document.body, { childList: true, subtree: true });
-                  }
                 });
-              })();
+              });
 
-              (function enforceTenDigitPhoneValidationInRegistrationOnly() {
+              safeRun(function enforceTenDigitPhoneValidationInRegistrationOnly() {
                 function isInsideLoginBox(el) {
                   if (!el) return false;
                   var cur = el;
@@ -1234,9 +1223,9 @@ jobs:
                     e.stopImmediatePropagation();
                   }
                 }, true);
-              })();
+              });
 
-              (function updateMobilePunctureAndTwoIcons() {
+              safeRun(function updateMobilePunctureAndTwoIcons() {
                 var svgMap = {
                   welder: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10a5 5 0 0 1 5 5v8a2 2 0 0 1-2 2h-3l-2 3H9l-1-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>',
                   cleaning: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 3-4 4"/><path d="M11 7 3 15l6 6 8-8-6-6z"/><path d="M6 18l-2 3"/><path d="M12 18l2 3"/></svg>',
@@ -1258,53 +1247,55 @@ jobs:
                 }
 
                 function applyChanges() {
-                  var all = Array.prototype.slice.call(document.querySelectorAll("button, a, div"));
-                  var punctureCard = null;
+                  safeRun(function() {
+                    var all = Array.prototype.slice.call(document.querySelectorAll("button, a, div"));
+                    var punctureCard = null;
 
-                  all.forEach(function(el) {
-                    if (el.children.length === 0 || el.children.length > 6) return;
-                    var text = (el.textContent || "").replace(/\s+/g, " ").trim();
-                    if (!text || text.length > 40) return;
+                    all.forEach(function(el) {
+                      if (el.children.length === 0 || el.children.length > 6) return;
+                      var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+                      if (!text || text.length > 40) return;
 
-                    if (/^climber$/i.test(text)) {
-                      Array.prototype.slice.call(el.querySelectorAll("*")).forEach(function(child) {
-                        if (child.children.length === 0 && /^climber$/i.test((child.textContent || "").trim())) {
-                          child.textContent = "Mobile Puncture";
+                      if (/^climber$/i.test(text)) {
+                        Array.prototype.slice.call(el.querySelectorAll("*")).forEach(function(child) {
+                          if (child.children.length === 0 && /^climber$/i.test((child.textContent || "").trim())) {
+                            child.textContent = "Mobile Puncture";
+                          }
+                        });
+                        if (el.children.length <= 2) {
+                          el.innerHTML = el.innerHTML.replace(/Climber/gi, "Mobile Puncture");
                         }
-                      });
-                      if (el.children.length <= 2) {
-                        el.innerHTML = el.innerHTML.replace(/Climber/gi, "Mobile Puncture");
+                        replaceIcon(el, svgMap.puncture);
+                        punctureCard = el;
+                      } else if (/^mobile puncture$/i.test(text)) {
+                        replaceIcon(el, svgMap.puncture);
+                        punctureCard = el;
+                      } else if (/^welder$/i.test(text)) {
+                        replaceIcon(el, svgMap.welder);
+                      } else if (/^cleaning$/i.test(text)) {
+                        replaceIcon(el, svgMap.cleaning);
                       }
-                      replaceIcon(el, svgMap.puncture);
-                      punctureCard = el;
-                    } else if (/^mobile puncture$/i.test(text)) {
-                      replaceIcon(el, svgMap.puncture);
-                      punctureCard = el;
-                    } else if (/^welder$/i.test(text)) {
-                      replaceIcon(el, svgMap.welder);
-                    } else if (/^cleaning$/i.test(text)) {
-                      replaceIcon(el, svgMap.cleaning);
+                    });
+
+                    if (punctureCard && punctureCard.parentElement && punctureCard.parentElement.dataset.sgPunctureMoved !== "1") {
+                      var parent = punctureCard.parentElement;
+                      var siblings = Array.prototype.slice.call(parent.children).filter(function(c) {
+                        return c !== punctureCard && (c.textContent || "").trim().length > 0;
+                      });
+                      if (siblings.length >= 3) {
+                        parent.insertBefore(punctureCard, siblings[3]);
+                        parent.dataset.sgPunctureMoved = "1";
+                      }
                     }
                   });
-
-                  if (punctureCard && punctureCard.parentElement && punctureCard.parentElement.dataset.sgPunctureMoved !== "1") {
-                    var parent = punctureCard.parentElement;
-                    var siblings = Array.prototype.slice.call(parent.children).filter(function(c) {
-                      return c !== punctureCard && (c.textContent || "").trim().length > 0;
-                    });
-                    if (siblings.length >= 3) {
-                      parent.insertBefore(punctureCard, siblings[3]);
-                      parent.dataset.sgPunctureMoved = "1";
-                    }
-                  }
                 }
 
                 window.addEventListener("load", function() {
                   applyChanges();
-                  setTimeout(applyChanges, 300);
-                  setTimeout(applyChanges, 800);
+                  setTimeout(applyChanges, 350);
+                  setTimeout(applyChanges, 850);
                 });
-              })();
+              });
             })();
           </script>
           """
