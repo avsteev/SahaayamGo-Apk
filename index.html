@@ -3726,25 +3726,39 @@
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=16&addressdetails=1`,
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1`,
           { headers: { "Accept": "application/json" }, signal: controller.signal }
         );
         clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           const addr = data.address || {};
-          const candidates = [
-            addr.village, addr.town, addr.city, addr.suburb,
-            addr.neighbourhood, addr.county, addr.state_district
+          // Prioritize specific local place/village/suburb/neighbourhood BEFORE district/city
+          const localSpecific = [
+            addr.neighbourhood, addr.suburb, addr.hamlet, addr.village,
+            addr.residential, addr.quarter, addr.town, addr.locality
           ].filter(v => v && !isCoordinateString(v));
 
-          for (const cand of candidates) {
+          for (const cand of localSpecific) {
             const hit = matchKnownArea(cand);
             if (hit) return hit;
           }
+          if (localSpecific.length > 0) {
+            return localSpecific[0];
+          }
+
+          const broaderFallback = [
+            addr.city, addr.county, addr.state_district
+          ].filter(v => v && !isCoordinateString(v));
+
+          for (const cand of broaderFallback) {
+            const hit = matchKnownArea(cand);
+            if (hit) return hit;
+          }
+
           const displayHit = matchKnownArea(data.display_name || "");
           if (displayHit) return displayHit;
-          if (candidates.length > 0) return candidates[0];
+          if (broaderFallback.length > 0) return broaderFallback[0];
         }
       } catch (e) {}
 
