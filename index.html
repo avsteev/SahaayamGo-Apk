@@ -2885,7 +2885,6 @@
       }
       const r = requests.find(x => x.id === reqId);
       let destPt = null;
-      let originPt = null;
       let destText = "Palakkad, Kerala";
 
       if (r) {
@@ -2900,18 +2899,6 @@
         } else {
           destPt = getCoordsForLocationText(destText, r.coords);
         }
-
-        if (isValidLatLngPair(activeBikeLatLng) && currentTrackedReqId === reqId) {
-          originPt = [Number(activeBikeLatLng[0]), Number(activeBikeLatLng[1])];
-        } else if (isValidLatLngPair(r.workerLiveLatLng)) {
-          originPt = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
-        } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
-          originPt = [Number(r.workerCoords.lat), Number(r.workerCoords.lon)];
-        } else if (isValidLatLngPair(workerStartLatLng) && currentTrackedReqId === reqId) {
-          originPt = [Number(workerStartLatLng[0]), Number(workerStartLatLng[1])];
-        } else if (currentCoords && typeof currentCoords.lat === "number" && typeof currentCoords.lon === "number") {
-          originPt = [Number(currentCoords.lat), Number(currentCoords.lon)];
-        }
       }
 
       if (!isValidLatLngPair(destPt)) {
@@ -2920,46 +2907,34 @@
           : getCoordsForLocationText(destText, currentCoords);
       }
 
-      const destCoordsStr = isValidLatLngPair(destPt)
+      const destQuery = isValidLatLngPair(destPt)
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
-        : encodeURIComponent(destText);
+        : destText;
 
-      const navUrl = `https://www.google.com/maps/search/?api=1&query=${destCoordsStr}`;
-
-      try {
-        if (window.AndroidBridge) {
-          if (typeof window.AndroidBridge.openExternalUrl === "function") {
-            window.AndroidBridge.openExternalUrl(navUrl);
-            return;
-          }
-          if (typeof window.AndroidBridge.openUrl === "function") {
-            window.AndroidBridge.openUrl(navUrl);
-            return;
-          }
-          if (typeof window.AndroidBridge.openMaps === "function" && isValidLatLngPair(destPt)) {
-            window.AndroidBridge.openMaps(Number(destPt[0]), Number(destPt[1]), destText);
-            return;
-          }
-        }
-      } catch (err) {}
+      const navUri = `google.navigation:q=${encodeURIComponent(destQuery)}&mode=d`;
+      const webFallbackUrl = isValidLatLngPair(destPt)
+        ? `https://www.google.com/maps/dir/?api=1&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destText)}&travelmode=driving`;
 
       try {
-        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternalUrl) {
-          window.webkit.messageHandlers.openExternalUrl.postMessage(navUrl);
+        if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
+          window.AndroidBridge.openExternalUrl(navUri);
           return;
         }
       } catch (err) {}
 
-      const a = document.createElement("a");
-      a.href = navUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        try { a.remove(); } catch (err) {}
-      }, 200);
-    };;;
+      const ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) {
+        const fallbackTimer = setTimeout(() => {
+          window.location.href = webFallbackUrl;
+        }, 900);
+        window.addEventListener("pagehide", () => clearTimeout(fallbackTimer), { once: true });
+        window.location.href = navUri;
+        return;
+      }
+
+      window.location.href = webFallbackUrl;
+    };
 
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
