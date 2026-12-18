@@ -25,16 +25,37 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
       - name: Create SahaayamGo Android WebView project
         run: |
           mkdir -p app/src/main/java/in/sahaayamgo/app app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
           cp google-services.json app/google-services.json
           cat << 'EOF' > settings.gradle
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          rootProject.name = "SahaayamGo-Apk"
           include ':app'
           EOF
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
           android.nonTransitiveRClass=false
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           EOF
           cat << 'EOF' > build.gradle
           buildscript {
@@ -45,19 +66,6 @@ jobs:
             dependencies {
               classpath 'com.android.tools.build:gradle:8.5.2'
               classpath 'com.google.gms:google-services:4.4.2'
-            }
-          }
-          allprojects {
-            repositories {
-              google()
-              mavenCentral()
-            }
-            configurations.all {
-              resolutionStrategy {
-                force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
-                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
-                force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
-              }
             }
           }
           EOF
@@ -112,7 +120,6 @@ jobs:
             implementation 'androidx.appcompat:appcompat:1.7.0'
             implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
             implementation 'androidx.webkit:webkit:1.11.0'
-            implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
           }
           EOF
           cat << 'EOF' > app/src/main/AndroidManifest.xml
@@ -831,8 +838,7 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          gradle wrapper --gradle-version 8.7
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
 
       - name: Upload APK
