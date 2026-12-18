@@ -2334,6 +2334,8 @@
     let fbReady = false;
     let fbSyncingFromCloud = false;
     let lastKnownReqIds = new Set();
+    let lastKnownReqStatuses = {};
+    const KEY_LAST_CUST_PHONE = "sahaayamgo_last_cust_phone_v1";
 
     function isFirebaseConfigured() {
       return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
@@ -2415,8 +2417,26 @@
             }
           }
 
+          // കസ്റ്റമറുടെ റിക്വസ്റ്റ് വർക്കർ ACCEPTED ആക്കിയാൽ കസ്റ്റമർക്ക് ലൈവ് അലർട്ട് കാണിക്കുക
+          const myCustPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/\D/g, "");
+          if (myCustPhone && Object.keys(lastKnownReqStatuses).length > 0) {
+            const newlyAccepted = cloudReqs.find(r => {
+              const rPhone = String(r.custPhone || "").replace(/\D/g, "");
+              const prevSt = String(lastKnownReqStatuses[r.id] || "").toUpperCase();
+              const curSt = String(r.status || "").toUpperCase();
+              return rPhone && (rPhone === myCustPhone || rPhone.endsWith(myCustPhone) || myCustPhone.endsWith(rPhone)) &&
+                     prevSt === "PENDING" && curSt === "ACCEPTED" &&
+                     activeWorkerId !== r.workerId;
+            });
+            if (newlyAccepted && typeof triggerCustomerAcceptedAlert === "function") {
+              triggerCustomerAcceptedAlert(newlyAccepted);
+            }
+          }
+
           requests = cloudReqs;
           lastKnownReqIds = new Set(requests.map(r => r.id));
+          lastKnownReqStatuses = {};
+          requests.forEach(r => { if (r && r.id) lastKnownReqStatuses[r.id] = String(r.status || "PENDING").toUpperCase(); });
           try { localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests)); } catch (e) {}
 
           if (typeof syncWorkerSection === "function") {
@@ -5052,7 +5072,8 @@
     }
 
     window.openCustomerTrackModal = function() {
-      const phoneHint = document.getElementById("custPhone").value.trim() || "";
+      const savedPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/^91/, "");
+      const phoneHint = document.getElementById("custPhone").value.trim() || savedPhone || "";
       const inp = document.getElementById("trackPhoneInput");
       if (inp && phoneHint && !inp.value) inp.value = phoneHint;
       currentTrackedReqId = "";
@@ -6056,7 +6077,7 @@
       }
 
       applyAreaToApp(custLocation, "request");
-      const assignedWorker = resolveWorkerForCurrentLocation(targetWorkerForReq, custLocation);
+      const assignedWorker = targetWorkerForReq;
       const formattedCustPhone = custPhone.length === 10 ? "91" + custPhone : custPhone;
 
       const fallbackCustPt = isValidLatLngPair(reqSelectedPinLatLng)
@@ -6081,6 +6102,7 @@
       };
 
       requests.unshift(newReq);
+      try { localStorage.setItem(KEY_LAST_CUST_PHONE, formattedCustPhone); } catch (e) {}
       persist();
       document.getElementById("custName").value = "";
       document.getElementById("custPhone").value = "";
@@ -6100,12 +6122,18 @@
         }
       });
 
-      triggerShockAlert(
-        `${assignedWorker.name} (${assignedWorker.cat})`,
-        `Work: ${note} • Location: ${custLocation}`,
-        assignedWorker.id,
-        newReq.id
-      );
+      showNicePopup({
+        type: "success",
+        badge: "📩 REQUEST SENT",
+        title: "Work Request Sent!",
+        message: `Your request has been sent to ${assignedWorker.name} (${assignedWorker.cat}). You will get a live alert as soon as the worker accepts it.`,
+        buttonText: "Track Request",
+        onClose: () => {
+          const inp = document.getElementById("trackPhoneInput");
+          if (inp) inp.value = custPhone;
+          openCustomerTrackModal();
+        }
+      });
     });
 
     function captureLiveWorkerGpsForAccept(reqObj, onDone) {
@@ -6159,7 +6187,6 @@
       });
 
       syncWorkerSection();
-      triggerCustomerAcceptedAlert(r);
     };
 
     window.completeRequest = function(reqId) {
