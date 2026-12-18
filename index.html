@@ -2448,6 +2448,15 @@
       "Kasaragod": [12.4996, 74.9869]
     };
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function isOldHistoryStatus(statusVal) {
       const s = String(statusVal || "PENDING").toUpperCase();
       return s === "COMPLETED" || s === "DISMISSED";
@@ -2866,7 +2875,7 @@
 
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
-      if (!r || !workerStartLatLng || !customerTargetLatLng) return;
+      if (!r || !isValidLatLngPair(workerStartLatLng) || !isValidLatLngPair(customerTargetLatLng)) return;
 
       const curWorkerPt = activeBikeLatLng || interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
       activeBikeLatLng = curWorkerPt;
@@ -2920,7 +2929,7 @@
         try {
           liveGpsWatchId = navigator.geolocation.watchPosition(
             pos => {
-              if (!liveMovePlaying || !customerTargetLatLng) return;
+              if (!liveMovePlaying || !isValidLatLngPair(customerTargetLatLng) || !isValidLatLngPair(workerStartLatLng)) return;
               usingRealGpsSignal = true;
               const gpsPt = [pos.coords.latitude, pos.coords.longitude];
               activeBikeLatLng = gpsPt;
@@ -2972,11 +2981,11 @@
       }
     };
 
-    window.trackWorkerOnMap = function(reqId) {
+    window.trackWorkerOnMap = function(reqId, forceOpen = false) {
       const r = requests.find(x => x.id === reqId);
       if (!r) return;
 
-      if (currentTrackedReqId === reqId) {
+      if (!forceOpen && currentTrackedReqId === reqId) {
         stopLiveWorkerMovementTimer();
         currentTrackedReqId = "";
         activeBikeLatLng = null;
@@ -3044,10 +3053,22 @@
             zoomControl: true
           });
 
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; OpenStreetMap"
-          }).addTo(leafletMapInstance);
+          });
+          let tileErrCount = 0;
+          osmLayer.on("tileerror", () => {
+            tileErrCount++;
+            if (tileErrCount === 3 && leafletMapInstance) {
+              try { leafletMapInstance.removeLayer(osmLayer); } catch (e) {}
+              L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap &copy; CARTO"
+              }).addTo(leafletMapInstance);
+            }
+          });
+          osmLayer.addTo(leafletMapInstance);
 
           leafletMapLayerGroup = L.layerGroup().addTo(leafletMapInstance);
 
@@ -4993,6 +5014,7 @@
     }
 
     window.switchMainSpace = function(space) {
+      stopLiveWorkerMovementTimer();
       document.getElementById("customerSpace").classList.toggle("hidden", space !== "customer");
       document.getElementById("listView").classList.add("hidden");
       document.getElementById("registerView").classList.toggle("hidden", space !== "register");
@@ -5452,7 +5474,7 @@
       captureLiveWorkerGpsForAccept(r, () => {
         syncWorkerSection();
         if (currentTrackedReqId === r.id) {
-          trackWorkerOnMap(r.id);
+          trackWorkerOnMap(r.id, true);
         }
       });
 
