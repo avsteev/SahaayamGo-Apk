@@ -2348,7 +2348,10 @@
           <label style="margin:0;">Your Location<span class="req-star">*</span></label>
           <button type="button" id="useCurrentLocReqBtn" onclick="useCurrentLocationInRequestForm()" style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:7px;padding:3px 8px;font-size:10px;font-weight:800;cursor:pointer;">📍 Use Current Location</button>
         </div>
-        <input type="text" id="custLocation" placeholder="District, town, or exact location" oninput="this.dataset.userEdited='1'; clearFieldError('custLocation', 'errCustLoc')" />
+        <div style="position:relative;">
+          <input type="text" id="custLocation" placeholder="Type place or villa/town (e.g. Kodumba, Palakkad)" autocomplete="off" oninput="this.dataset.userEdited='1'; clearFieldError('custLocation', 'errCustLoc'); onCustLocationTypeahead()" />
+          <div id="custLocSuggestBox" class="custom-select-menu hidden" style="position:relative;margin-top:4px;max-height:190px;overflow-y:auto;"></div>
+        </div>
         <div id="errCustLoc" class="inline-field-error hidden"></div>
       </div>
       <div class="form-group" id="fgCustAddr">
@@ -3692,36 +3695,55 @@
       if (!listEl) return;
       const currentVal = document.getElementById("topAreaSelect").value || "";
 
-      const combinedLocs = [...topComboLocations];
+      const combinedLocs = [];
       fetchedRemoteAreas.forEach(loc => {
         if (!combinedLocs.some(existing => existing.toLowerCase() === loc.toLowerCase())) {
-          combinedLocs.unshift(loc);
+          combinedLocs.push(loc);
+        }
+      });
+      topComboLocations.forEach(loc => {
+        if (!combinedLocs.some(existing => existing.toLowerCase() === loc.toLowerCase())) {
+          combinedLocs.push(loc);
         }
       });
 
-      const items = [{ value: "", label: "📍 All Kerala" }].concat(
-        combinedLocs.map(loc => ({ value: loc, label: loc }))
+      const items = [{ value: "", label: "📍 All Kerala", sub: "All 14 districts" }].concat(
+        combinedLocs.map(loc => {
+          const parts = String(loc).split(",");
+          const mainName = parts[0].trim();
+          const subName = parts.slice(1).join(",").trim() || "Kerala, India";
+          return { value: loc, label: mainName, sub: subName };
+        })
       );
 
       const filtered = q
-        ? items.filter(item => item.label.toLowerCase().includes(q))
-        : items;
+        ? items.filter(item =>
+            item.label.toLowerCase().includes(q) ||
+            item.sub.toLowerCase().includes(q) ||
+            item.value.toLowerCase().includes(q)
+          ).slice(0, 18)
+        : items.slice(0, 25);
 
       const safeCurLoc = currentCustomerLocation ? String(currentCustomerLocation).replace(/'/g, "\'") : "";
-      const currentAreaSuggestionHtml = (!q)
-        ? `<div class="top-area-option active" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="${safeCurLoc ? `selectTopAreaFromDropdown('${safeCurLoc}')` : `fetchLiveCurrentLocation(false); closeAllCustomMenus();`}">
-             <span>🎯 ${safeCurLoc ? `Use Current Location: ${currentCustomerLocation}` : "Use Current Location (GPS)"}</span>
-             <span>${safeCurLoc ? "Tap" : "GPS"}</span>
-           </div>`
-        : `<div class="top-area-option" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="fetchLiveCurrentLocation(false); closeAllCustomMenus();">
-             <span>🎯 Use Current Location (GPS)</span>
-             <span>GPS</span>
-           </div>`;
+      const currentAreaSuggestionHtml = `
+        <div class="top-area-option active" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="${safeCurLoc ? `selectTopAreaFromDropdown('${safeCurLoc}')` : `fetchLiveCurrentLocation(false); closeAllCustomMenus();`}">
+          <div style="min-width:0;flex:1;">
+            <div>🎯 ${safeCurLoc ? `Use Current Location: ${currentCustomerLocation}` : "Use Current Location (GPS)"}</div>
+            <div style="font-size:10px;color:#047857;font-weight:600;">${safeCurLoc ? "Tap to select current location" : "Detect current GPS location"}</div>
+          </div>
+          <span>${safeCurLoc ? "Tap" : "GPS"}</span>
+        </div>`;
+
+      const rawTyped = String(document.getElementById("topDdSearchInput")?.value || "").trim();
+      const escapedTyped = rawTyped.replace(/'/g, "\'");
 
       if (!filtered.length) {
-        const customSelectHtml = q
-          ? `<div class="top-area-option" onclick="selectTopAreaFromDropdown('${String(document.getElementById("topDdSearchInput").value || "").trim().replace(/'/g, "\'")}')">
-               <span>📍 Use "${String(document.getElementById("topDdSearchInput").value || "").trim()}"</span>
+        const customSelectHtml = rawTyped
+          ? `<div class="top-area-option" onclick="selectTopAreaFromDropdown('${escapedTyped}')">
+               <div style="min-width:0;flex:1;">
+                 <div>📍 Use "${rawTyped}"</div>
+                 <div style="font-size:10px;color:#64748b;font-weight:600;">Select custom location</div>
+               </div>
                <span>+</span>
              </div>`
           : "";
@@ -3729,12 +3751,25 @@
         return;
       }
 
-      listEl.innerHTML = currentAreaSuggestionHtml + filtered.map(item => {
+      const typedDirectRow = (rawTyped && !filtered.some(i => i.label.toLowerCase() === rawTyped.toLowerCase()))
+        ? `<div class="top-area-option" style="border-bottom:1px dashed #e2e8f0;margin-bottom:3px;" onclick="selectTopAreaFromDropdown('${escapedTyped}')">
+             <div style="min-width:0;flex:1;">
+               <div>📍 Use "${rawTyped}"</div>
+               <div style="font-size:10px;color:#64748b;font-weight:600;">Custom entered place</div>
+             </div>
+             <span>+</span>
+           </div>`
+        : "";
+
+      listEl.innerHTML = currentAreaSuggestionHtml + typedDirectRow + filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
         const escapedVal = item.value.replace(/'/g, "\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
-            <span>${item.label}</span>
+            <div style="min-width:0;flex:1;">
+              <div>${item.label}</div>
+              <div style="font-size:10px;color:#64748b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.sub}</div>
+            </div>
             ${isSel ? "<span>✓</span>" : ""}
           </div>
         `;
@@ -5680,6 +5715,92 @@
         `
       });
     });
+
+
+    let custLocSuggestTimer = null;
+    window.selectCustLocSuggestion = function(placeLabel) {
+      const locInp = document.getElementById("custLocation");
+      const box = document.getElementById("custLocSuggestBox");
+      if (locInp) {
+        locInp.value = placeLabel;
+        locInp.dataset.userEdited = "1";
+        clearFieldError("custLocation", "errCustLoc");
+      }
+      if (box) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+      }
+      applyAreaToApp(placeLabel, "request");
+    };
+
+    window.onCustLocationTypeahead = function() {
+      const locInp = document.getElementById("custLocation");
+      const box = document.getElementById("custLocSuggestBox");
+      if (!locInp || !box) return;
+      const rawQ = String(locInp.value || "").trim();
+      const q = rawQ.toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const localMatches = topComboLocations
+        .filter(loc => loc.toLowerCase().includes(q))
+        .slice(0, 6);
+
+      const renderRows = (list) => {
+        if (!list.length) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = list.map(item => {
+          const parts = String(item).split(",");
+          const mainT = parts[0].trim();
+          const subT = parts.slice(1).join(",").trim() || "Kerala, India";
+          const esc = String(item).replace(/'/g, "\\'");
+          return `<div class="top-area-option" onclick="selectCustLocSuggestion('${esc}')">
+            <div style="min-width:0;flex:1;">
+              <div>📍 ${mainT}</div>
+              <div style="font-size:10px;color:#64748b;font-weight:600;">${subT}</div>
+            </div>
+          </div>`;
+        }).join("");
+        box.classList.remove("hidden");
+      };
+
+      renderRows(localMatches);
+
+      if (custLocSuggestTimer) clearTimeout(custLocSuggestTimer);
+      if (q.length >= 2) {
+        custLocSuggestTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(rawQ + ", Kerala, India")}`,
+              { headers: { "Accept": "application/json" } }
+            );
+            if (!res.ok) return;
+            const arr = await res.json();
+            if (!Array.isArray(arr)) return;
+            const remoteItems = [];
+            arr.forEach(it => {
+              const disp = it.display_name ? String(it.display_name).split(",").slice(0, 3).map(s => s.trim()).filter(Boolean).join(", ") : "";
+              if (disp && !remoteItems.some(x => x.toLowerCase() === disp.toLowerCase())) {
+                remoteItems.push(disp);
+              }
+            });
+            const merged = [...remoteItems];
+            localMatches.forEach(m => {
+              if (!merged.some(x => x.toLowerCase() === m.toLowerCase())) merged.push(m);
+            });
+            if (String(locInp.value || "").trim().toLowerCase() === q) {
+              renderRows(merged.slice(0, 7));
+            }
+          } catch (e) {}
+        }, 300);
+      }
+    };
 
     populateLocationDropdowns();
     updateCategories();
