@@ -2032,7 +2032,7 @@
         aria-label="Select location"
         onclick="toggleTopAreaDropdown(event)"
       >
-        <span class="top-loc-label" id="topAreaTriggerLabel">📍 All Kerala</span>
+        <span class="top-loc-label" id="topAreaTriggerLabel">📍 Palakkad</span>
         <span>▼</span>
       </button>
       <input type="hidden" id="topAreaSelect" value="" />
@@ -2413,7 +2413,7 @@
 
   <script>
     const APP_NAME = "SahaayamGo";
-    const SPLASH_DURATION_MS = 6000;
+    const SPLASH_DURATION_MS = 3000;
     const KEY_WORKERS = "sahaayamgo_workers_kerala_v1_0_1_worker_v1";
     const KEY_REQUESTS = "sahaayamgo_requests_kerala_v1_0_1_worker_v1";
     const KEY_ACTIVE_WORKER = "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1";
@@ -2911,10 +2911,15 @@
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
         : destText;
 
-      const navUri = `google.navigation:q=${encodeURIComponent(destQuery)}&mode=d`;
-      const webFallbackUrl = isValidLatLngPair(destPt)
-        ? `https://www.google.com/maps/dir/?api=1&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
-        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destText)}&travelmode=driving`;
+      const originPt = isValidLatLngPair(activeBikeLatLng)
+        ? activeBikeLatLng
+        : (isValidLatLngPair(workerStartLatLng)
+            ? workerStartLatLng
+            : (currentCoords ? [currentCoords.lat, currentCoords.lon] : null));
+      const webFallbackUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
+      const navUri = isValidLatLngPair(destPt)
+        ? `https://www.google.com/maps/dir/?api=1&origin=${originPt ? `${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}` : ""}&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
+        : webFallbackUrl;
 
       try {
         if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
@@ -4223,7 +4228,7 @@
         logoInnerEl.style.transform = "none";
       }
 
-      const PRE_SPLASH_MS = 1250;
+      const PRE_SPLASH_MS = 800;
       let splashTick = null;
 
       setTimeout(() => {
@@ -5895,6 +5900,15 @@
     };
 
     populateLocationDropdowns();
+
+    window.addEventListener("load", () => {
+      try {
+        if (!userManuallySelectedArea && !currentCustomerLocation) {
+          applyAreaToApp("Palakkad", "auto");
+        }
+      } catch (e) {}
+    });
+
     updateCategories();
   </script>
 </body>
