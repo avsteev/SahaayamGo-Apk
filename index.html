@@ -2921,11 +2921,7 @@
       }
 
       const navUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
-      const destQuery = isValidLatLngPair(destPt)
-        ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
-        : destText;
 
-      // 1) Android / iOS Native Bridge
       try {
         if (window.AndroidBridge) {
           if (typeof window.AndroidBridge.openExternalUrl === "function") {
@@ -2950,41 +2946,19 @@
         }
       } catch (err) {}
 
-      // 2) Mobile Native Maps Scheme + HTTPS Fallback
-      const ua = navigator.userAgent || "";
-      const isAndroid = /Android/i.test(ua);
-      const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-      if (isAndroid) {
-        const intentUrl = `google.navigation:q=${encodeURIComponent(destQuery)}&mode=d`;
-        const fallbackTimer = setTimeout(() => {
-          window.location.href = navUrl;
-        }, 900);
-        window.addEventListener("pagehide", () => clearTimeout(fallbackTimer), { once: true });
-        window.location.href = intentUrl;
-        return;
-      }
-
-      if (isIOS) {
-        const iosUrl = `comgooglemaps://?daddr=${encodeURIComponent(destQuery)}&directionsmode=driving`;
-        const fallbackTimer = setTimeout(() => {
-          window.location.href = navUrl;
-        }, 900);
-        window.addEventListener("pagehide", () => clearTimeout(fallbackTimer), { once: true });
-        window.location.href = iosUrl;
-        return;
-      }
-
-      // 3) Desktop / Standard Browser
       try {
         const win = window.open(navUrl, "_blank", "noopener,noreferrer");
-        if (!win) {
-          window.location.href = navUrl;
+        if (win && !win.closed) {
+          return;
         }
+      } catch (err) {}
+
+      try {
+        window.location.assign(navUrl);
       } catch (err) {
         window.location.href = navUrl;
       }
-    };
+    };;
 
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
