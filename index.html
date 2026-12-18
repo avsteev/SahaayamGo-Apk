@@ -2920,7 +2920,11 @@
           : getCoordsForLocationText(destText, currentCoords);
       }
 
-      const navUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
+      const destCoordsStr = isValidLatLngPair(destPt)
+        ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
+        : encodeURIComponent(destText);
+
+      const navUrl = `https://www.google.com/maps/search/?api=1&query=${destCoordsStr}`;
 
       try {
         if (window.AndroidBridge) {
@@ -2946,19 +2950,16 @@
         }
       } catch (err) {}
 
-      try {
-        const win = window.open(navUrl, "_blank", "noopener,noreferrer");
-        if (win && !win.closed) {
-          return;
-        }
-      } catch (err) {}
-
-      try {
-        window.location.assign(navUrl);
-      } catch (err) {
-        window.location.href = navUrl;
-      }
-    };;
+      const a = document.createElement("a");
+      a.href = navUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { a.remove(); } catch (err) {}
+      }, 200);
+    };;;
 
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
