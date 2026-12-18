@@ -2275,6 +2275,16 @@
             <div class="top-dd-search-wrap">
               <input type="text" id="regAreaSearch" class="top-dd-search-input" placeholder="🔍 Search location..." autocomplete="off" oninput="renderRegAreaMenu()" />
             </div>
+          <div id="regMultiAreasWrap" class="mt-2">
+            <div class="text-xs text-slate-500 mb-1">Additional Service Areas (Unlimited — add as many as you cover):</div>
+            <div class="flex gap-2">
+              <input type="text" id="regExtraAreaInput" list="keralaLocationsDatalist" placeholder="Type town/panchayat & add..." class="flex-1 px-3 py-2 border rounded-lg text-sm" />
+              <button type="button" onclick="addWorkerServiceArea()" class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold">+ Add</button>
+            </div>
+            <div id="regServiceAreaChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <input type="hidden" id="regServiceAreasJson" value="[]" />
+          </div>
+
             <div id="regAreaOptions" class="top-dd-list"></div>
           </div>
           <input type="text" id="regArea" style="margin-top:6px;" placeholder="Or type any place/panchayat in Kerala" oninput="clearFieldError('regArea', 'errRegArea')" />
@@ -2745,13 +2755,7 @@
       const destParam = hasDestCoords
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
         : encodeURIComponent(cleanAddr);
-
-      let url = `https://www.google.com/maps/dir/?api=1&destination=${destParam}&travelmode=driving`;
-      if (isValidLatLngPair(originPt)) {
-        const originParam = `${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}`;
-        url += `&origin=${originParam}`;
-      }
-      return url;
+      return `https://www.google.com/maps/dir/?api=1&destination=${destParam}&travelmode=driving`;
     }
 
 
@@ -2911,15 +2915,11 @@
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
         : destText;
 
-      const originPt = isValidLatLngPair(activeBikeLatLng)
-        ? activeBikeLatLng
-        : (isValidLatLngPair(workerStartLatLng)
-            ? workerStartLatLng
-            : (currentCoords ? [currentCoords.lat, currentCoords.lon] : null));
-      const webFallbackUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
-      const navUri = isValidLatLngPair(destPt)
-        ? `https://www.google.com/maps/dir/?api=1&origin=${originPt ? `${Number(originPt[0]).toFixed(6)},${Number(originPt[1]).toFixed(6)}` : ""}&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
-        : webFallbackUrl;
+      const webFallbackUrl = isValidLatLngPair(destPt)
+        ? `https://www.google.com/maps/dir/?api=1&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destText)}&travelmode=driving`;
+
+      const navUri = `google.navigation:q=${encodeURIComponent(destQuery)}&mode=d&navigate=yes`;
 
       try {
         if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
@@ -3179,9 +3179,8 @@
             if (leafletMapInstance) leafletMapInstance.invalidateSize();
           }, 120);
 
-          if (st !== "COMPLETED") {
-            startLiveWorkerMovementLoop();
-          }
+          liveMovePlaying = true;
+          startLiveWorkerMovementLoop();
         });
       }, 120);
     };
@@ -3281,223 +3280,33 @@
     ];
 
     const KERALA_LOCATIONS = [
-      "Thiruvananthapuram", "Neyyattinkara", "Nedumangad", "Attingal", "Varkala", "Kollam", "Karunagappally", "Punalur",
-      "Kottarakkara", "Pathanamthitta", "Thiruvalla", "Adoor", "Ranni", "Kozhencherry", "Alappuzha", "Cherthala",
-      "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara", "Kottayam", "Changanassery", "Pala", "Ettumanoor",
-      "Vaikom", "Erattupetta", "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam",
-      "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupha", "Kothamangalam", "Kalamassery", "Thrippunithura",
-      "North Paravur", "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry",
-      "Chavakkad", "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad",
-      "Chittur", "Alathur", "Kanjikode", "Cherpulassery", "Malappuram", "Manjeri", "Perinthalmanna", "Tirur",
-      "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery", "Kozhikode", "Vatakara",
-      "Koyilandy", "Mukkam", "Koduvally", "Feroke", "Ramanattukara", "Payyoli", "Wayanad", "Kalpetta",
-      "Sultan Bathery", "Mananthavady", "Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty",
-      "Panoor", "Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Kadankode", "Kollengode", "Nenmara",
-      "Ayiloor", "Pudunagaram", "Coyalmannam", "Tarur", "Vadakkencherry", "Elappully", "Pudussery", "Marutharoad",
-      "Chandranagar", "Olvakode", "Kallekkad", "Puthuppariyaram", "Mundur", "Malampuzha", "Akathethara", "Kongad",
-      "Parli", "Mankara", "Keralassery", "Kannadi", "Kuzhalmannam", "Mathur", "Peruvemba", "Puthucode",
-      "Vandazhy", "Kizhakkencherry", "Ayakkad", "Sreekrishnapuram", "Karimba", "Alanallur", "Kottoppadam", "Agali",
-      "Attappady", "Mannarkkad Town", "Tachampara", "Kumaramputhur", "Lakkidi", "Mangalam", "Thiruvilwamala", "Pazhayannur",
-      "Chelakkara", "Vallapuzha", "Nellaya", "Chalissery", "Koppam", "Thrithala", "Pattithara", "Anakkara",
-      "Kappur", "Vaniyamkulam", "Mundamuka", "Ottapalam Town", "Lakkidi Perur", "Ambalappara", "Ollur", "Mannuthy",
-      "Puzhakkal", "Ayyanthole", "Punkunnam", "Kuriachira", "Viyyur", "Chevoor", "Nadathara", "Kuttanellur",
-      "Puthur", "Anthikkad", "Manalur", "Mullassery", "Pavaratty", "Edakkazhiyur", "Chavakkad Beach", "Punnayurkulam",
-      "Engandiyur", "Vatanappally", "Thalikulam", "Nattika", "Triprayar", "Valapad", "Cherpu", "Arimboor",
-      "Paralam", "Pudukkad", "Amballur", "Alagappa Nagar", "Pottore", "Mala", "Annamanada", "Kuzhur",
-      "Vellangallur", "Mathilakam", "Kaipamangalam", "Sree Narayanapuram", "Koratty", "Meloor", "Athirappilly", "Vazhachal",
-      "Pariyaram", "Muringoor", "Mundathikode", "Erumapetty", "Velur", "Desamangalam", "Varavoor", "Thalapilly",
-      "Mayannur", "Kondazhy", "Edappally", "Palarivattom", "Vyttila", "Kaloor", "MG Road", "Fort Kochi",
-      "Mattancherry", "Thoppumpady", "Palluruthy", "Panampilly Nagar", "Kadavanthra", "Elamkulam", "Ponnurunni", "Maradu",
-      "Tripunithura", "Petta", "Chottanikkara", "Piravom", "Mulanthuruthy", "Udayamperoor", "Kakkanad", "Infopark",
-      "Thrikkakara", "Pukkattupady", "Vadacode", "Cheranalloor", "Eloor", "Udyogamandal", "Kalamassery Town", "Pathadipalam",
-      "South Kalamassery", "Varapuzha", "Cherai", "Munambam", "Njarakkal", "Vypin", "Malippuram", "Kumbalangi",
-      "Kumbalam", "Aroor", "Eramalloor", "Thuravoor", "Kuthiathodu", "Neeleshwaram", "Kalady", "Mattoor",
-      "Nayathode", "Nedumbassery", "AirPort Road", "Mookkannoor", "Karukutty", "Kothamangalam Town", "Oonnukal", "Pothanicad",
-      "Nellimattom", "Kavalangad", "Muvattupuzha Town", "Valakom", "Rayamangalam", "Kuruppampady", "Vengola", "Perumbavoor Town",
-      "Koovappady", "Kazhakuttom", "Technopark", "Pattom", "Kesavadasapuram", "Ulloor", "Sreekaryam", "Medical College",
-      "Kumarapuram", "Thampanoor", "East Fort", "Vazhuthacaud", "Sasthamangalam", "Poojappura", "Jagathy", "Karamana",
-      "Pappanamcode", "Nemom", "Balaramapuram", "Vizhinjam", "Kovalam", "Poovar", "Parassala", "Kattakada",
-      "Malayinkeezhu", "Vellanad", "Kuttichal", "Peringammala", "Palode", "Ponmudi", "Kilimanoor", "Navayikulam",
-      "Kallambalam", "Parippally", "Pothencode", "Menamkulam", "Kaniyapuram", "Murukkumpuzha", "Mangalapuram", "Chinnakada",
-      "Polayathodu", "Kilikollur", "Kadappakada", "Anandavalleswaram", "Kundara", "Perinad", "Kottiyam", "Chathannoor",
-      "Paravur", "Mayyanad", "Neendakara", "Sakthikulangara", "Chavara", "Oachira", "Sasthamcotta", "Sooranad",
-      "Bharanikavu", "Kunnathur", "Anchal", "Kulathupuzha", "Thenmala", "Aryankavu", "Pathanapuram", "Punalur Town",
-      "Ezhukone", "Veliyam", "Pooyappally", "Chadayamangalam", "Ayur", "Nilamel", "Kadakkal", "Thiruvalla Town",
-      "Mallappally", "Kallooppara", "Kaviyoor", "Ezhumattoor", "Konni", "Pathanamthitta Town", "Omalloor", "Elanthoor",
-      "Chittar", "Seethathodu", "Vadasserikkara", "Pamba", "Sabarimala", "Pandalam", "Kulanada", "Mylapra",
-      "Aranmula", "Chengannur Town", "Ambalappuzha", "Punnapra", "Thumpoly", "Kalavoor", "Mararikulam", "Muhamma",
-      "Kanjikuzhy", "Arthinkal", "Pattanakkad", "Arookutty", "Edathua", "Kuttanad", "Pulincunnoo", "Moncompu",
-      "Champakkulam", "Veliyanad", "Champakulam", "Mannar", "Charummoodu", "Nooranad", "Vallikunnam", "Ochira",
-      "Kareelakulangara", "Thrikkunnapuzha", "Pallana", "Nagampadam", "Thirunakkara", "Gandhinagar", "Aymanam", "Kumarakom",
-      "Manarcad", "Pampady", "Kanjirappally", "Ponkunnam", "Mundakayam", "Erumely", "Koruthodu", "Pala Town",
-      "Bharananganam", "Ramapuram", "Kuravilangad", "Kaduthuruthy", "Thalayolaparambu", "Vaikom Town", "Ullala", "Vechoor",
-      "Changanassery Town", "Kurichy", "Madappally", "Karukachal", "Painavu", "Cheruthoni", "Idukki Town", "Kattappana Town",
-      "Pulluparambu", "Upputhara", "Elappara", "Wagamon", "Peermade", "Kumily", "Thekkady", "Vandiperiyar",
-      "Devikulam", "Chinnakanal", "Suryanelli", "Vellathooval", "Adimali Town", "Mankulam", "Kothamangalam Border", "Karimannoor",
-      "Vannappuram", "Muttom", "Thodupuzha Town", "Udumbannoor", "Kanjikuzhi Idukki", "Kottakkal Town", "Edarikode", "Puthanathani",
-      "Kalpakanchery", "Valanchery Town", "Kuttippuram", "Edappal", "Changaramkulam", "Ponnani Town", "Biyyam", "Maranchery",
-      "Tirur Town", "Tanur Town", "Parappanangadi", "Tirurangadi", "Chemmad", "Vengara", "Malappuram Town", "Kottappadi",
-      "Down Hill", "Pandikkad", "Wandoor", "Nilambur Town", "Chungathara", "Edakkara", "Pothukallu", "Kalikavu",
-      "Karuvarakundu", "Mampad", "Melattur", "Karipur", "Calicut Airport", "Kondotty Town", "Pulikkal", "Areacode",
-      "Urangattiri", "Edavanna", "Perinthalmanna Town", "Angadipuram", "Kolathur", "Mankada", "Pattikkad", "Manjeri Town",
-      "Muthuvallur", "Kuzhimanna", "Kavanoor", "Mavoor Road", "Palayam", "SM Street", "Beypore", "Cheruvannur",
-      "Nallalam", "Mankavu", "Thondayad", "Medical College Kozhikode", "Chevayur", "Kunnamangalam", "Chathamangalam", "NIT Calicut",
-      "Koduvally Town", "Thamarassery", "Engapuzha", "Puduppady", "Balussery", "Ulliyeri", "Perambra", "Kuttiady",
-      "Nadapuram", "Vatakara Town", "Chorode", "Azhiyur", "Payyoli Town", "Melady", "Koyilandy Town", "Chemancherry",
-      "Kakkodi", "Chelannur", "Ramanattukara Town", "Faroke College", "Omassery", "Thiruvambady", "Koodaranhi", "Anakkampoyil",
-      "Kalpetta Town", "Muttil", "Meenangadi", "Sulthan Bathery Town", "Ambalavayal", "Noolpuzha", "Pulpally", "Muthanga",
-      "Panamaram", "Kambalakkad", "Padinharethara", "Vythiri", "Lakkidi Wayanad", "Pozhuthana", "Meppadi", "Chooralmala",
-      "Mananthavady Town", "Thondernad", "Vellamunda", "Kattikulam", "Thirunelly", "Payyampally", "Edavaka", "Poothadi",
-      "Thavakkara", "Payyambalam", "Pallikunnu", "Chala", "Edakkad", "Muzhappilangad", "Dharmadam", "Thalassery Town",
-      "Mahe", "Kuthuparamba", "Mattannur Town", "Kannur Airport", "Iritty Town", "Ulikkal", "Sreekandapuram", "Taliparamba Town",
-      "Mayyil", "Chapparapadavu", "Pazhayangadi", "Madayi", "Payyanur Town", "Cherupuzha", "Alakode", "Peringome",
-      "Panoor Town", "Chokli", "New Mahe", "Keezhallur", "Anjarakandy", "Chakkarakkal", "Mundayad", "Valapattanam",
-      "Kasaragod Town", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Uppala Town", "Bekal",
-      "Pallikere", "Udma", "Kanhangad Town", "Ajanur", "Hosdurg", "Pullur", "Vellarikundu", "Balal",
-      "Chittarikkal", "Panathur", "Nileshwaram Town", "Cheruvathur", "Trikarpur", "Padanna", "Valiyaparamba", "Kallara Kasaragod",
-      "Kadambazhipuram", "Kanjikkuzhi Palakkad", "Alanallur Junction", "Karimpuzha", "Kottayi", "Peringottukurissi", "Thiruvazhiyad", "Pudur",
-      "Sholayur", "Agali Town", "Mukkali", "Anakkatti", "Puduppariyaram Town", "Hemambika Nagar", "Vennakkara", "Pirayiri",
-      "Yakkara", "Moothanthara", "Sekharipuram", "Kinassery", "Kottekkad", "Peruvemba Town", "Koduvayur", "Pallarimangalam",
-      "Vithanassery", "Ozhalapathy", "Meenakshipuram", "Govindapuram", "Velanthavalam", "Kozhinjampara", "Nalleppilly", "Erattayal",
-      "Pudussery West", "Kanjikode Town", "Mannarghat", "Karakurissi", "Thachanattukara", "Kalladikode", "Nellippuzha", "Pottassery",
-      "Kumaranellur", "Vellinezhi", "Vallappuzha Town", "Koppam Town", "Ongallur", "Kallur", "Panamanna", "Vaniamkulam Town",
-      "Karakkad", "Mayannur Palakkad", "Cheruthuruthy", "Kizhakkumpattukara", "Thonnurkara", "Mullurkara", "Varandarappilly", "Palappilly",
-      "East Fort Thrissur", "West Fort Thrissur", "Swaraj Round", "Koorkenchery", "Kanimangalam", "Nedupuzha", "Chiyyaram", "Panamukkumpilly",
-      "Marathakkara", "Puthurkkara", "Avinissery", "Cheroor", "Laloor", "Thrissur Railway Station", "KSRTC Stand Thrissur", "Kuttumuck",
-      "Peramangalam", "Mundur Thrissur", "Kaiparambu", "Adat", "Amala Nagar", "Thiroor", "Kechery", "Choondal",
-      "Chowannur", "Kunnamkulam Town", "Guruvayur Temple", "Mammiyoor", "Chavakkad Town", "Orumanayur", "Punnayur", "Kadappuram",
-      "Venkitangu", "Mullassery Town", "Manalur Town", "Kanjany", "Chazhur", "Cherpu Town", "Avittathur", "Nellayi",
-      "Kodakara", "Mattathur", "Vellikkulangara", "Chalakkudy Town", "Potta", "Mala Town", "Poyya", "Annamanada Town",
-      "Puthenvelikkara", "Kodungallur Town", "Azhikode", "Eriyad", "Pullut", "Methala", "Iritty Thrissur", "Wadakkancherry Town",
-      "Chelakkara Town", "Pazhayannur Town", "Aluva Town", "Edathala", "Choornikkara", "Keezhmad", "Chengamanad", "Nedumbassery Airport",
-      "Angamaly Town", "Kalady Town", "Malayattoor", "Kodanad", "Iringole", "Vengoor", "Mudakkuzha", "Pindimana",
-      "Varappetty", "Kuttampuzha", "Muvattupuzha", "Marady", "Arakuzha", "Avoli", "Kalloorkad", "Paipra",
-      "Piravom Town", "Ramamangalam", "Maneed", "Thiruvaniyoor", "Puthencruz", "Kolenchery", "Tripunithura Town", "Eroor",
-      "Vyttila Hub", "Palarivattom Junction", "Edappally Toll", "Lulu Mall Area", "Kakkanad Civil Station", "CSEZ Kakkanad", "Thrikkakara Town", "CUSAT",
-      "Eloor Ferry", "North Paravur Town", "Kottuvally", "Vadakkekkara", "Chendamangalam", "Pattanam", "Cherai Beach", "Elamkunnapuzha",
-      "Pallipuram Kochi", "Fort Kochi Beach", "Willingdon Island", "Thevara", "Ravipuram", "Ernakulam South", "Ernakulam North", "Kowdiar",
-      "Ambalamukku", "Peroorkada", "Vattiyoorkavu", "Nettayam", "Peyad", "Vilappilsala", "Marayamuttom", "Neyyar Dam",
-      "Balaramapuram Town", "Kanjiramkulam", "Vellarada", "Amboori", "Poovar Beach", "Kovalam Beach", "Pachalloor", "Thiruvallam",
-      "Enchakkal", "Chackai", "Sanghumugham", "Airport Trivandrum", "Pettah", "Kannammoola", "Prasanth Nagar", "Pongumoodu",
-      "Sreekariyam Town", "Karyavattom", "Pothencode Town", "Venjaramoodu", "Attingal Town", "Alamcode", "Chirayinkeezhu", "Anchuthengu",
-      "Varkala Town", "Papanasam", "Janardhanapuram", "Paripally Town", "Madathara", "Kuttichal Town", "Kollam Town", "Cantonment Kollam",
-      "Asramam", "Karicode", "Kottarakkara Town", "Kottara", "Pathanapuram Town", "Piravanthoor", "Kulathupuzha Town", "Anchal Town",
-      "Karavaloor", "Chithara", "Kadakkal Town", "Chadayamangalam Town", "Kundara Town", "Kottiyam Town", "Chathannoor Town", "Paravur Town",
-      "Chavara Town", "Karunagappally Town", "Clappana", "Thodiyur", "Oachira Town", "Sasthamcotta Town", "Kunnathur Town", "Kozhencherry Town",
-      "Ranni Town", "Perunad", "Naranammoozhi", "Konni Town", "Kumbazha", "Adoor Town", "Parakode", "Ezhamkulam",
-      "Kodumon", "Pandalam Town", "Kulanada Town", "Mallappally Town", "Keezhvaipur", "Kuttapuzha", "Niranam", "Alappuzha Town",
-      "Punnapra North", "Ambalappuzha Town", "Thakazhy", "Nedumudi", "Kuttanad Town", "Ramankary", "Veliyanad Town", "Cherthala Town",
-      "Panavally", "Thanneermukkom", "Kanjikuzhy Town", "Mararikulam South", "Arthunkal Town", "Haripad Town", "Veeyapuram", "Karthikappally",
-      "Kayamkulam Town", "Krishnapuram", "Mavelikkara Town", "Thazhakara", "Mannar Town", "Budhanoor", "Pandanad", "Kottayam Town",
-      "Ettumanoor Town", "Neendoor", "Aymanam Town", "Kumarakom Town", "Meenachil", "Bharananganam Town", "Erattupetta Town", "Poonjar",
-      "Teekoy", "Ponkunnam Town", "Chirakkadavu", "Kanjirappally Town", "Mundakayam Town", "Koottickal", "Pampady Town", "Kottickal",
-      "Thalayolaparambu Town", "Kaduthuruthy Town", "Kurichy Town", "Vakathanam", "Nedumkunnam", "Karukachal Town", "Muttom Town", "Karimkunnam",
-      "Kudayathoor", "Velliyamattom", "Kanjar", "Cheruthoni Town", "Vandanmedu", "Nedumkandam Town", "Udumbanchola", "Rajakkad",
-      "Vellathooval Town", "Munnar Town", "Marayoor", "Kanathoor", "Devikulam Town", "Kumily Town", "Thekkady Town", "Peermade Town",
-      "Wagamon Town", "Kottappadi Town", "Pandikkad Town", "Areekode", "Kizhuparamba", "Pulikkal Town", "Othukkungal", "Angadipuram Town",
-      "Kolathur Town", "Mankada Town", "Melattur Town", "Karipur Airport", "B.P Angadi", "Vetom", "Parappanangadi Town", "Tirurangadi Town",
-      "Kakkad", "Vengara Town", "Changuvetty", "Edayur", "Kuttippuram Town", "Edappal Town", "Changaramkulam Town", "Edakkara Town",
-      "Chungathara Town", "Kozhikode City", "Nadakkavu", "East Hill", "West Hill", "Elathur", "Kakkodi Town", "Chelannur Town",
-      "Kunnamangalam Town", "Mukkam Town", "Thamarassery Town", "Kodencheri", "Thiruvambady Town", "Balussery Town", "Ulliyeri Town", "Perambra Town",
-      "Kuttiady Town", "Nadapuram Town", "Chorode Town", "Beypore Beach", "Mavoor", "Poolacode", "Kaniyambetta", "Padinjarathara",
-      "Meppadi Town", "Vythiri Town", "Panamaram Town", "Tharuvana", "Vellamunda Town", "Pulpally Town", "Mullankolly", "Sulthan Bathery",
-      "Kenichira", "Meenangadi Town", "Ambalavayal Town", "Noolpuzha Town", "Bathery", "Kannur City", "Thavakkara Town", "Payyambalam Beach",
-      "Pallikunnu Town", "Valapattanam Town", "Azhikode Kannur", "Chirakkal", "Kalliassery", "Pazhayangadi Town", "Ezhimala", "Ramanthali",
-      "Cherupuzha Town", "Alakode Town", "Mayyil Town", "Sreekandapuram Town", "Ulikkal Town", "Kuthuparamba Town", "Kodiyeri", "Peringathur",
-      "Chokli Town", "Dharmadam Town", "Kumble", "Manjeswaram", "Bekal Fort", "Pallikkara", "Udma Town", "Ajanur Town",
-      "Pullur Town", "Vellarikundu Town", "Chittarikkal Town", "Cheruvathur Town", "Trikaripur", "Padanna Town", "Valiyaparamba Town", "Bandadka",
-      "Muliyar", "Badiadka Town", "Kowdiar Junction", "Pattom Junction", "Kesavadasapuram Junction", "Ulloor Junction", "Sreekaryam Junction", "Pothencode Junction",
-      "Venjaramoodu Junction", "Kilimanoor Town", "Attingal Bus Stand", "Varkala Cliff", "Varkala Beach", "Kappil Beach", "Edava", "Pallickal TVM",
-      "Navaikulam", "Kallambalam Town", "Parippally Junction", "Chathannoor Junction", "Mevaram", "Kadappakkada", "Kollam Beach", "Thirumullavaram",
-      "Sakthikulangara Harbour", "Neendakara Harbour", "Karunagappally Junction", "Ochira Junction", "Sooranad North", "Sooranad South", "Kunnathur Junction", "Sasthamcotta Lake",
-      "Bharanikavu Junction", "Poruvazhy", "Mynagappally", "Thevalakkara", "Chavara Bridge", "Panmana", "Alappad", "Kottarakkara Bus Stand",
-      "Ezhukone Junction", "Veliyam Junction", "Pooyappally Junction", "Jatayu Earth Center", "Nilamel Junction", "Kadakkal Junction", "Chithara Junction", "Madathara Junction",
-      "Thenmala Eco Tourism", "Aryankavu Junction", "Edamon", "Punalur Bus Stand", "Pathanapuram Bus Stand", "Piravanthoor Junction", "Koodal", "Kumbazha Junction",
-      "Vechoochira", "Vadasserikkara Junction", "Perunad Junction", "Angamoozhy", "Gavi", "Ranni Perunad", "Chengaroor", "Kozhencherry Bus Stand",
-      "Aranmula Temple", "Elanthoor Junction", "Omalloor Junction", "Pathanamthitta KSRTC", "Adoor KSRTC", "Parakode Junction", "Ezhamkulam Junction", "Kodumon Junction",
-      "Kalanjoor", "Enadimangalam", "Pandalam Bus Stand", "Kulanada Junction", "Thumpamon", "Mylapra Junction", "Vallana", "Thiruvalla KSRTC",
-      "Muthooor", "Kuttapuzha Junction", "Niranam Junction", "Kaviyoor Junction", "Kallooppara Junction", "Mallappally Bus Stand", "Keezhvaipur Junction", "Anicadu",
-      "Vennikulam", "Peringara", "Nedumpuram", "Alappuzha Beach", "Punnapra Beach", "Ambalappuzha Temple", "Thakazhy Junction", "Nedumudi Junction",
-      "Champakulam Boat Jetty", "Pulincunnoo Junction", "Moncompu Junction", "Kuttanad Kayal", "Edathua Church", "Veeyapuram Junction", "Haripad Bus Stand", "Karthikappally Junction",
-      "Thrikkunnapuzha Beach", "Pallana Beach", "Kayamkulam KSRTC", "Krishnapuram Palace", "Ochira Parabrahma Temple", "Vallikunnam Junction", "Charummoodu Junction", "Nooranad Junction",
-      "Mavelikkara KSRTC", "Thazhakara Junction", "Mannar Bridge", "Budhanoor Junction", "Pandanad Junction", "Chengannur Railway Station", "Venmony", "Puliyoor",
-      "Ala", "Cherthala KSRTC", "Arthunkal Beach", "Mararikulam Beach", "Kanjikuzhy Alappuzha", "Muhamma Ferry", "Thanneermukkom Bund", "Vayalar",
-      "Pattanakkad Junction", "Ezhupunna", "Kuthiathodu Junction", "Arookutty Ferry", "Panavally Junction", "Perumbalam", "Kottayam KSRTC", "Nagampadam Junction",
-      "Thirunakkara Maidan", "Shastri Road", "Collectorate Kottayam", "Gandhinagar Kottayam", "Medical College Kottayam", "Athirampuzha", "Ettumanoor Temple", "Neendoor Junction",
-      "Kaipuzha", "Aymanam Junction", "Kumarakom Bird Sanctuary", "Thiruvarppu", "Puthuppally", "Manarcad Church", "Pampady Bus Stand", "Kanjirappally Bus Stand",
-      "Koottickal Junction", "Erumely Petta", "Kanamala", "Ponkunnam Bus Stand", "Chirakkadavu Junction", "Nedumkunnam Junction", "Karukachal Bus Stand", "Changanassery KSRTC",
-      "Kurichy Junction", "Madappally Kottayam", "Vakathanam Junction", "Pala KSRTC", "Bharananganam Church", "Ramapuram Bazaar", "Kuravilangad Church", "Monippally",
-      "Kaduthuruthy Junction", "Thalayolaparambu Bus Stand", "Vaikom Bus Stand", "Vaikom Temple", "Ullala Kottayam", "Vechoor Ferry", "Erattupetta Bus Stand", "Poonjar Palace",
-      "Teekoy Junction", "Melukavu", "Painavu Civil Station", "Cheruthoni Dam", "Idukki Arch Dam", "Kulamaavu", "Kattappana Bus Stand", "Pulluparambu Junction",
-      "Upputhara Junction", "Elappara Junction", "Wagamon Meadows", "Kumily Bus Stand", "Thekkady Periyar", "Vandiperiyar Town", "Cumbummettu", "Vandanmedu Town",
-      "Nedumkandam Bus Stand", "Kallar Idukki", "Rajakkad Junction", "Bison Valley", "Adimali Bus Stand", "Valara Waterfalls", "Cheeyappara Waterfalls", "Vellathooval Junction",
-      "Munnar Town Center", "Mattupetty Dam", "Echo Point Munnar", "Top Station", "Marayoor Sandalwood", "Kanthalloor", "Chinnakanal Junction", "Suryanelli Junction",
-      "Mankulam Town", "Thodupuzha KSRTC", "Muttom Idukki", "Karimkunnam Junction", "Kudayathoor Junction", "Velliyamattom Junction", "Kanjar Junction", "Udumbannoor Junction",
-      "Karimannoor Junction", "Vannappuram Junction", "Kaliyar", "Moonnilavu", "Ernakulam South Junction", "Ernakulam North Junction", "MG Road Kochi", "Marine Drive Kochi",
-      "High Court Junction", "Valanjambalam", "Kadavanthra Junction", "Panampilly Nagar Main", "Elamkulam Junction", "Vyttila Mobility Hub", "Ponnurunni Junction", "Maradu Junction",
-      "Kundanoor", "Thevara Ferry", "Willingdon Island Port", "Fort Kochi Ferry", "Mattancherry Bazaar", "Jew Town", "Thoppumpady Junction", "Palluruthy Junction",
-      "Kumbalangi Model Village", "Kumbalam Toll", "Aroor Bypass", "Eramalloor Junction", "Edappally Junction", "Palarivattom Bypass", "Kaloor Stadium", "Kathrikadavu",
-      "Thammanam", "Ponnurunni North", "Kakkanad Infopark Phase 1", "Kakkanad Infopark Phase 2", "SmartCity Kochi", "CSEZ Seaport Airport Road", "Thrikkakara Temple", "CUSAT Junction",
-      "Kalamassery Premier", "HMT Junction", "Pathadipalam Junction", "South Kalamassery Metro", "Eloor Industrial Area", "Udyogamandal Junction", "Cheranalloor Bridge", "Varapuzha Bridge",
-      "North Paravur KSRTC", "Moothakunnam", "Munambam Beach", "Cherai Beach Resort", "Kuzhuppilly", "Njarakkal Junction", "Vypin Ferry", "Palliport",
-      "Pallipuram Cherai", "Aluva Palace", "Aluva Metro", "Companypady", "Edathala Junction", "Choornikkara Junction", "Keezhmad Junction", "Chengamanad Junction",
-      "Nedumbassery Airport Terminal", "Athani Ernakulam", "Angamaly KSRTC", "Kalady Birthplace", "Malayattoor Hill", "Kodanad Elephant Kraal", "Iringole Kavu", "Perumbavoor KSRTC",
-      "Kuruppampady Junction", "Rayamangalam Junction", "Vengola Junction", "Mudakkuzha Junction", "Koovappady Junction", "Kothamangalam KSRTC", "Bhoothathankettu", "Thattekad Bird Sanctuary",
-      "Nellimattom Junction", "Pothanicad Junction", "Oonnukal Junction", "Muvattupuzha KSRTC", "Velloorkunnam", "Marady Junction", "Kalloorkad Junction", "Paipra Junction",
-      "Piravom Bus Stand", "Ramamangalam Junction", "Mulanthuruthy Junction", "Chottanikkara Temple", "Tripunithura Hill Palace", "Petta Metro", "Vadakkekotta Metro", "SN Junction Metro",
-      "Eroor Railway", "Thrissur Swaraj Round", "Thekkinkadu Maidan", "Vadakkunnathan Temple", "Round South", "Round North", "Round East", "Round West",
-      "Poothole", "Ayyanthole Civil Station", "Punkunnam Junction", "Kuriachira Junction", "Viyyur Central Jail", "Chevoor Junction", "Nadathara Junction", "Kuttanellur Junction",
-      "Puthur Zoo", "Mannuthy Junction", "Ollur Junction", "Edakunni", "Marathakkara Junction", "Puthurkkara Junction", "Avinissery Junction", "Cheroor Junction",
-      "Laloor Junction", "Kuttumuck Junction", "Peramangalam Junction", "Mundur Thrissur Junction", "Kaiparambu Junction", "Adat Junction", "Amala Nagar Junction", "Thiroor Junction",
-      "Kechery Junction", "Choondal Junction", "Chowannur Junction", "Kunnamkulam KSRTC", "Guruvayur Railway Station", "Mammiyoor Temple", "Chavakkad KSRTC", "Edakkazhiyur Beach",
-      "Punnayurkulam Junction", "Orumanayur Junction", "Punnayur Beach", "Kadappuram Beach", "Engandiyur Junction", "Vatanappally Beach", "Thalikulam Beach", "Nattika Beach",
-      "Triprayar Temple", "Valapad Beach", "Cherpu Bus Stand", "Arimboor Junction", "Paralam Junction", "Anthikkad Junction", "Manalur Junction", "Kanjany Junction",
-      "Chazhur Junction", "Avittathur Temple", "Nellayi Junction", "Kodakara Junction", "Mattathur Junction", "Vellikkulangara Junction", "Varandarappilly Junction", "Palappilly Junction",
-      "Chimalayam", "Chalakkudy KSRTC", "Potta Ashram", "Muringoor Junction", "Koratty Junction", "Meloor Junction", "Athirappilly Waterfalls", "Vazhachal Waterfalls",
-      "Pariyaram Thrissur", "Mala Bus Stand", "Annamanada Temple", "Kuzhur Junction", "Poyya Junction", "Puthenvelikkara Ferry", "Vellangallur Junction", "Kodungallur KSRTC",
-      "Cheraman Juma Masjid", "Azhikode Munakkal Beach", "Eriyad Junction", "Pullut Junction", "Methala Junction", "Mathilakam Junction", "Kaipamangalam Junction", "Sree Narayanapuram Junction",
-      "Wadakkancherry KSRTC", "Mundathikode Junction", "Erumapetty Junction", "Velur Thrissur", "Desamangalam Junction", "Varavoor Junction", "Mayannur Bridge", "Kondazhy Junction",
-      "Chelakkara Bus Stand", "Pazhayannur Junction", "Thiruvilwamala Temple", "Lakkidi Bridge", "Palakkad KSRTC", "Palakkad Junction Railway", "Palakkad Fort", "Victoria College Palakkad",
-      "Kalpathy Heritage Village", "Sultanpet", "Nurani", "Vadakkanthara", "Kunnathurmedu", "Thirunellayi", "Sekharipuram Junction", "Kinassery Junction",
-      "Kottekkad Junction", "Pirayiri Junction", "Yakkara Junction", "Moothanthara Junction", "Vennakkara Junction", "Puduppariyaram Junction", "Olvakode Junction", "Kallekkad Junction",
-      "Mundur Palakkad", "Akathethara Junction", "Malampuzha Dam", "Malampuzha Garden", "Marutharoad Junction", "Chandranagar Junction", "Pudussery East", "Kanjikode Industrial Estate",
-      "Walayar", "Elappully Junction", "Pudunagaram Junction", "Coyalmannam Junction", "Tarur Junction", "Alathur KSRTC", "Vadakkencherry Palakkad", "Kizhakkencherry Junction",
-      "Ayakkad Junction", "Vandazhy Junction", "Puthucode Junction", "Kannadi Junction", "Kuzhalmannam Junction", "Mathur Junction", "Peruvemba Junction", "Koduvayur Town",
-      "Pallarimangalam Junction", "Vithanassery Junction", "Ozhalapathy Junction", "Meenakshipuram Border", "Govindapuram Palakkad", "Chittur Bus Stand", "Nalleppilly Junction", "Erattayal Junction",
-      "Velanthavalam Junction", "Kozhinjampara Town", "Kollengode Palace", "Nenmara Bus Stand", "Ayiloor Junction", "Pothundi Dam", "Seethargundu Viewpoint", "Ottapalam KSRTC",
-      "Ottapalam Railway", "Lakkidi Perur Junction", "Ambalappara Junction", "Vaniyamkulam Junction", "Mundamuka Junction", "Cheruthuruthy Junction", "Kalamandalam", "Shoranur Railway Junction",
-      "Shoranur KSRTC", "Kavalappara", "Pattambi Bus Stand", "Mezhathur", "Koppam Palakkad", "Thrithala Junction", "Pattithara Junction", "Anakkara Palakkad",
-      "Kappur Junction", "Vallapuzha Junction", "Nellaya Junction", "Chalissery Junction", "Ongallur Junction", "Kallur Palakkad", "Panamanna Junction", "Karakkad Junction",
-      "Cherpulassery Bus Stand", "Sreekrishnapuram Junction", "Karimba Junction", "Kadambazhipuram Junction", "Thiruvegappura", "Mannarkkad KSRTC", "Kumaramputhur Junction", "Tachampara Junction",
-      "Karakurissi Junction", "Thachanattukara Junction", "Kalladikode Junction", "Nellippuzha Junction", "Pottassery Junction", "Kumaranellur Junction", "Vellinezhi Junction", "Agali Bus Stand",
-      "Mukkali Junction", "Anakkatti Border", "Pudur Attappady", "Sholayur Junction", "Silent Valley Buffer", "Malappuram KSRTC", "Up Hill Malappuram", "Down Hill Malappuram",
-      "Kottappadi Malappuram", "Mongam", "Pandikkad Bus Stand", "Wandoor Bus Stand", "Nilambur KSRTC", "Nilambur Teak Museum", "Chungathara Junction", "Edakkara Bus Stand",
-      "Pothukallu Junction", "Kalikavu Bus Stand", "Karuvarakundu Bus Stand", "Mampad Junction", "Melattur Bus Stand", "Karipur International Airport", "Kondotty Bus Stand", "Pulikkal Junction",
-      "Areekode Bus Stand", "Kizhuparamba Junction", "Othukkungal Junction", "Manjeri KSRTC", "Manjeri Medical College", "Muthuvallur Junction", "Kuzhimanna Junction", "Kavanoor Junction",
-      "Urangattiri Junction", "Edavanna Bus Stand", "Perinthalmanna KSRTC", "Angadipuram Railway", "Kolathur Malappuram", "Mankada Bus Stand", "Pattikkad Malappuram", "Kottakkal Arya Vaidya Sala",
-      "Edarikode Junction", "Puthanathani Junction", "Kalpakanchery Junction", "Valanchery KSRTC", "Kuttippuram Bridge", "Edappal Junction", "Changaramkulam Junction", "Ponnani Harbour",
-      "Biyyam Kayal", "Maranchery Junction", "Tirur Railway Station", "Tirur KSRTC", "B.P Angadi Junction", "Tanur Railway Station", "Tanur Beach", "Parappanangadi Railway",
-      "Chemmad Town", "Kakkad Malappuram", "Vengara Bus Stand", "Changuvetty Junction", "Edayur Junction", "Kozhikode KSRTC", "Kozhikode Railway Station", "Palayam Kozhikode",
-      "SM Street Mittai Theruvu", "Kozhikode Beach", "Bhatt Road", "Mavoor Road Junction", "Nadakkavu Junction", "East Hill Kozhikode", "West Hill Kozhikode", "Elathur Junction",
-      "Kakkodi Junction", "Chelannur Junction", "Beypore Port", "Cheruvannur Kozhikode", "Nallalam Junction", "Mankavu Junction", "Thondayad Bypass", "Chevayur Junction",
-      "Kunnamangalam Bus Stand", "Chathamangalam Junction", "NIT Calicut Campus", "Mavoor Town", "Poolacode Junction", "Mukkam Bus Stand", "Koduvally Bus Stand", "Thamarassery Churam",
-      "Engapuzha Junction", "Puduppady Junction", "Kodencheri Junction", "Thiruvambady Bus Stand", "Koodaranhi Junction", "Anakkampoyil Junction", "Omassery Junction", "Balussery Bus Stand",
-      "Ulliyeri Junction", "Perambra Bus Stand", "Kuttiady Bus Stand", "Nadapuram Bus Stand", "Vatakara Railway Station", "Vatakara KSRTC", "Sand Banks Vatakara", "Chorode Junction",
-      "Azhiyur Border", "Payyoli Railway Station", "Payyoli Beach", "Melady Junction", "Koyilandy Railway Station", "Koyilandy KSRTC", "Chemancherry Junction", "Kappad Beach",
-      "Thikkodi", "Kalpetta KSRTC", "Kalpetta New Bus Stand", "Muttil Junction", "Meenangadi Bus Stand", "Sulthan Bathery KSRTC", "Ambalavayal Heritage Museum", "Noolpuzha Junction",
-      "Mullankolly Junction", "Muthanga Wildlife Sanctuary", "Kenichira Junction", "Kambalakkad Junction", "Padinharethara Junction", "Banasura Sagar Dam", "Lakkidi Viewpoint", "Pozhuthana Junction",
-      "Chooralmala Junction", "Soochipara Waterfalls", "Mananthavady KSRTC", "Thondernad Junction", "Vellamunda Junction", "Kattikulam Junction", "Thirunelly Temple", "Payyampally Junction",
-      "Edavaka Junction", "Poothadi Junction", "Kaniyambetta Junction", "Tharuvana Junction", "Kannur KSRTC", "Kannur Railway Station", "Thavakkara Bus Stand", "Payyambalam Beach Park",
-      "Pallikunnu Junction", "Chala Bypass", "Edakkad Kannur", "Muzhappilangad Drive-In Beach", "Dharmadam Island", "Thalassery Railway Station", "Thalassery KSRTC", "Overbury's Folly",
-      "Kodiyeri Junction", "New Mahe Junction", "Mahe River Bridge", "Kuthuparamba Bus Stand", "Mattannur Bus Stand", "Kannur International Airport", "Iritty KSRTC", "Taliparamba Bus Stand",
-      "Rajarajeshwara Temple", "Mayyil Junction", "Chapparapadavu Junction", "Pazhayangadi Railway Station", "Madayi Kavu", "Ezhimala Naval Academy", "Ramanthali Beach", "Payyanur Railway Station",
-      "Payyanur KSRTC", "Peringome Junction", "Panoor Bus Stand", "Peringathur Junction", "Keezhallur Junction", "Anjarakandy Medical College", "Chakkarakkal Junction", "Mundayad Stadium",
-      "Valapattanam Bridge", "Azhikode Kannur Beach", "Chirakkal Kovilakam", "Kalliassery Junction", "Kasaragod Railway Station", "Kasaragod KSRTC", "Vidyanagar Junction", "Cherkala Junction",
-      "Badiadka Bus Stand", "Bandadka Junction", "Muliyar Junction", "Kumbla Town", "Kumble Bridge", "Manjeshwar Railway Station", "Manjeswaram Town", "Uppala Bus Stand",
-      "Bekal Fort Beach", "Pallikkara Beach", "Udma Railway Station", "Kanhangad Railway Station", "Kanhangad KSRTC", "Ajanur Junction", "Hosdurg Fort", "Pullur Junction",
-      "Balal Junction", "Panathur Border", "Nileshwaram Railway Station", "Cheruvathur Railway Station", "Trikaripur Town", "Padanna Junction", "Valiyaparamba Backwaters", "Kallara Kasaragod Junction",
-      "Madhur Temple", "Ananthapura Lake Temple", "Ranipuram Hills"
+      "Thiruvananthapuram", "Neyyattinkara", "Nedumangad", "Attingal", "Varkala", "Kollam", "Karunagappally", "Punalur", "Kottarakkara", "Pathanamthitta", "Thiruvalla", "Adoor", "Ranni", "Kozhencherry", "Alappuzha", "Cherthala", "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara", "Kottayam", "Changanassery", "Pala", "Ettumanoor", "Vaikom", "Erattupetta", "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam", "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupuzha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur", "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad", "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery", "Malappuram", "Manjeri", "Perinthalmanna", "Tirur", "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery", "Kozhikode", "Vatakara", "Koyilandy", "Mukkam", "Koduvally", "Feroke", "Ramanattukara", "Payyoli", "Wayanad", "Kalpetta", "Sultan Bathery", "Mananthavady", "Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty", "Panoor", "Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Kadankode", "Kollengode", "Nenmara", "Ayiloor", "Pudunagaram", "Coyalmannam", "Tarur", "Vadakkencherry", "Elappully", "Pudussery", "Marutharoad", "Chandranagar", "Olvakode", "Kallekkad", "Puthuppariyaram", "Mundur", "Malampuzha", "Akathethara", "Kongad", "Parli", "Mankara", "Keralassery", "Kannadi", "Kuzhalmannam", "Mathur", "Peruvemba", "Puthucode", "Vandazhy", "Kizhakkencherry", "Ayakkad", "Sreekrishnapuram", "Karimba", "Alanallur", "Kottoppadam", "Agali", "Attappady", "Mannarkkad Town", "Tachampara", "Kumaramputhur", "Lakkidi", "Mangalam", "Thiruvilwamala", "Pazhayannur", "Chelakkara", "Vallapuzha", "Nellaya", "Chalissery", "Koppam", "Thrithala", "Pattithara", "Anakkara", "Kappur", "Vaniyamkulam", "Mundamuka", "Ottapalam Town", "Lakkidi Perur", "Ambalappara", "Ollur", "Mannuthy", "Puzhakkal", "Ayyanthole", "Punkunnam", "Kuriachira", "Viyyur", "Chevoor", "Nadathara", "Kuttanellur", "Puthur", "Anthikkad", "Manalur", "Mullassery", "Pavaratty", "Edakkazhiyur", "Chavakkad Beach", "Punnayurkulam", "Engandiyur", "Vatanappally", "Thalikulam", "Nattika", "Triprayar", "Valapad", "Cherpu", "Arimboor", "Paralam", "Pudukkad", "Amballur", "Alagappa Nagar", "Pottore", "Mala", "Annamanada", "Kuzhur", "Vellangallur", "Mathilakam", "Kaipamangalam", "Sree Narayanapuram", "Koratty", "Meloor", "Athirappilly", "Vazhachal", "Pariyaram", "Muringoor", "Mundathikode", "Erumapetty", "Velur", "Desamangalam", "Varavoor", "Thalapilly", "Mayannur", "Kondazhy", "Edappally", "Palarivattom", "Vyttila", "Kaloor", "MG Road", "Fort Kochi", "Mattancherry", "Thoppumpady", "Palluruthy", "Panampilly Nagar", "Kadavanthra", "Elamkulam", "Ponnurunni", "Maradu", "Petta", "Chottanikkara", "Piravom", "Mulanthuruthy", "Udayamperoor", "Kakkanad", "Infopark", "Thrikkakara", "Pukkattupady", "Vadacode", "Cheranalloor", "Eloor", "Udyogamandal", "Kalamassery Town", "Pathadipalam", "South Kalamassery", "Varapuzha", "Cherai", "Munambam", "Njarakkal", "Vypin", "Malippuram", "Kumbalangi", "Kumbalam", "Aroor", "Eramalloor", "Thuravoor", "Kuthiathodu", "Neeleshwaram", "Kalady", "Mattoor", "Nayathode", "Nedumbassery", "AirPort Road", "Mookkannoor", "Karukutty", "Kothamangalam Town", "Oonnukal", "Pothanicad", "Nellimattom", "Kavalangad", "Muvattupuzha Town", "Valakom", "Rayamangalam", "Kuruppampady", "Vengola", "Perumbavoor Town", "Koovappady", "Kazhakuttom", "Technopark", "Pattom", "Kesavadasapuram", "Ulloor", "Sreekaryam", "Medical College", "Kumarapuram", "Thampanoor", "East Fort", "Vazhuthacaud", "Sasthamangalam", "Poojappura", "Jagathy", "Karamana", "Pappanamcode", "Nemom", "Balaramapuram", "Vizhinjam", "Kovalam", "Poovar", "Parassala", "Kattakada", "Malayinkeezhu", "Vellanad", "Kuttichal", "Peringammala", "Palode", "Ponmudi", "Kilimanoor", "Navayikulam", "Kallambalam", "Parippally", "Pothencode", "Menamkulam", "Kaniyapuram", "Murukkumpuzha", "Mangalapuram", "Chinnakada", "Polayathodu", "Kilikollur", "Kadappakada", "Anandavalleswaram", "Kundara", "Perinad", "Kottiyam", "Chathannoor", "Paravur", "Mayyanad", "Neendakara", "Sakthikulangara", "Chavara", "Oachira", "Sasthamcotta", "Sooranad", "Bharanikavu", "Kunnathur", "Anchal", "Kulathupuzha", "Thenmala", "Aryankavu", "Pathanapuram", "Punalur Town", "Ezhukone", "Veliyam", "Pooyappally", "Chadayamangalam", "Ayur", "Nilamel", "Kadakkal", "Thiruvalla Town", "Mallappally", "Kallooppara", "Kaviyoor", "Ezhumattoor", "Konni", "Pathanamthitta Town", "Omalloor", "Elanthoor", "Chittar", "Seethathodu", "Vadasserikkara", "Pamba", "Sabarimala", "Pandalam", "Kulanada", "Mylapra", "Aranmula", "Chengannur Town", "Ambalappuzha", "Punnapra", "Thumpoly", "Kalavoor", "Mararikulam", "Muhamma", "Kanjikuzhy", "Arthinkal", "Pattanakkad", "Arookutty", "Edathua", "Kuttanad", "Pulincunnoo", "Moncompu", "Champakkulam", "Veliyanad", "Champakulam", "Mannar", "Charummoodu", "Nooranad", "Vallikunnam", "Ochira", "Kareelakulangara", "Thrikkunnapuzha", "Pallana", "Nagampadam", "Thirunakkara", "Gandhinagar", "Aymanam", "Kumarakom", "Manarcad", "Pampady", "Kanjirappally", "Ponkunnam", "Mundakayam", "Erumely", "Koruthodu", "Pala Town", "Bharananganam", "Ramapuram", "Kuravilangad", "Kaduthuruthy", "Thalayolaparambu", "Vaikom Town", "Ullala", "Vechoor", "Changanassery Town", "Kurichy", "Madappally", "Karukachal", "Painavu", "Cheruthoni", "Idukki Town", "Kattappana Town", "Pulluparambu", "Upputhara", "Elappara", "Wagamon", "Peermade", "Kumily", "Thekkady", "Vandiperiyar", "Devikulam", "Chinnakanal", "Suryanelli", "Vellathooval", "Adimali Town", "Mankulam", "Kothamangalam Border", "Karimannoor", "Vannappuram", "Muttom", "Thodupuzha Town", "Udumbannoor", "Kanjikuzhy Idukki", "Kottakkal Town", "Edarikode", "Puthanathani", "Kalpakanchery", "Valanchery Town", "Kuttippuram", "Edappal", "Changaramkulam", "Ponnani Town", "Biyyam", "Maranchery", "Tirur Town", "Tanur Town", "Parappanangadi", "Tirurangadi", "Chemmad", "Vengara", "Malappuram Town", "Kottappadi", "Down Hill", "Pandikkad", "Wandoor", "Nilambur Town", "Chungathara", "Edakkara", "Pothukallu", "Kalikavu", "Karuvarakundu", "Mampad", "Melattur", "Karipur", "Calicut Airport", "Kondotty Town", "Pulikkal", "Areacode", "Urangattiri", "Edavanna", "Perinthalmanna Town", "Angadipuram", "Kolathur", "Mankada", "Pattikkad", "Manjeri Town", "Muthuvallur", "Kuzhimanna", "Kavanoor", "Mavoor Road", "Palayam", "SM Street", "Beypore", "Cheruvannur", "Nallalam", "Mankavu", "Thondayad", "Medical College Kozhikode", "Chevayur", "Kunnamangalam", "Chathamangalam", "NIT Calicut", "Koduvally Town", "Thamarassery", "Engapuzha", "Puduppady", "Balussery", "Ulliyeri", "Perambra", "Kuttiady", "Nadapuram", "Vatakara Town", "Chorode", "Azhiyur", "Payyoli Town", "Melady", "Koyilandy Town", "Chemancherry", "Kakkodi", "Chelannur", "Ramanattukara Town", "Faroke College", "Omassery", "Thiruvambady", "Koodaranhi", "Anakkampoyil", "Kalpetta Town", "Muttil", "Meenangadi", "Sultan Bathery Town", "Ambalavayal", "Noolpuzha", "Pulpally", "Muthanga", "Panamaram", "Kambalakkad", "Padinharethara", "Vythiri", "Lakkidi Wayanad", "Pozhuthana", "Meppadi", "Chooralmala", "Mananthavady Town", "Thondernad", "Vellamunda", "Kattikulam", "Thirunelly", "Payyampally", "Edavaka", "Poothadi", "Thavakkara", "Payyambalam", "Pallikunnu", "Chala", "Edakkad", "Muzhappilangad", "Dharmadam", "Thalassery Town", "Mahe", "Kuthuparamba", "Mattannur Town", "Kannur Airport", "Iritty Town", "Ulikkal", "Sreekandapuram", "Taliparamba Town", "Mayyil", "Chapparapadavu", "Pazhayangadi", "Madayi", "Payyanur Town", "Cherupuzha", "Alakode", "Peringome", "Panoor Town", "Chokli", "New Mahe", "Keezhallur", "Anjarakandy", "Chakkarakkal", "Mundayad", "Valapattanam", "Kasaragod Town", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Uppala Town", "Bekal", "Pallikere", "Udma", "Kanhangad Town", "Ajanur", "Hosdurg", "Pullur", "Vellarikundu", "Balal", "Chittarikkal", "Panathur", "Nileshwaram Town", "Cheruvathur", "Trikarpur", "Padanna", "Valiyaparamba", "Kallara Kasaragod", "Kadambazhipuram", "Kanjikuzhy Palakkad", "Alanallur Junction", "Karimpuzha", "Kottayi", "Peringottukurissi", "Thiruvazhiyad", "Pudur", "Sholayur", "Agali Town", "Mukkali", "Anakkatti", "Puduppariyaram Town", "Hemambika Nagar", "Vennakkara", "Pirayiri", "Yakkara", "Moothanthara", "Sekharipuram", "Kinassery", "Kottekkad", "Peruvemba Town", "Koduvayur", "Pallarimangalam", "Vithanassery", "Ozhalapathy", "Meenakshipuram", "Govindapuram", "Velanthavalam", "Kozhinjampara", "Nalleppilly", "Erattayal", "Pudussery West", "Kanjikode Town", "Karakurissi", "Thachanattukara", "Kalladikode", "Nellippuzha", "Pottassery", "Kumaranellur", "Vellinezhi", "Vallappuzha Town", "Koppam Town", "Ongallur", "Kallur", "Panamanna", "Vaniamkulam Town", "Karakkad", "Mayannur Palakkad", "Cheruthuruthy", "Kizhakkumpattukara", "Thonnurkara", "Mullurkara", "Varandarappilly", "Palappilly", "East Fort Thrissur", "West Fort Thrissur", "Swaraj Round", "Koorkenchery", "Kanimangalam", "Nedupuzha", "Chiyyaram", "Panamukkumpilly", "Marathakkara", "Puthurkkara", "Avinissery", "Cheroor", "Laloor", "Thrissur Railway Station", "KSRTC Stand Thrissur", "Kuttumuck", "Peramangalam", "Mundur Thrissur", "Kaiparambu", "Adat", "Amala Nagar", "Thiroor", "Kechery", "Choondal", "Chowannur", "Kunnamkulam Town", "Guruvayur Temple", "Mammiyoor", "Chavakkad Town", "Orumanayur", "Punnayur", "Kadappuram", "Venkitangu", "Mullassery Town", "Manalur Town", "Kanjany", "Chazhur", "Cherpu Town", "Avittathur", "Nellayi", "Kodakara", "Mattathur", "Vellikkulangara", "Chalakkudy Town", "Potta", "Mala Town", "Poyya", "Annamanada Town", "Puthenvelikkara", "Kodungallur Town", "Azhikode", "Eriyad", "Pullut", "Methala", "Iritty Thrissur", "Wadakkancherry Town", "Chelakkara Town", "Pazhayannur Town", "Aluva Town", "Edathala", "Choornikkara", "Keezhmad", "Chengamanad", "Nedumbassery Airport", "Angamaly Town", "Kalady Town", "Malayattoor", "Kodanad", "Iringole", "Vengoor", "Mudakkuzha", "Pindimana", "Varappetty", "Kuttampuzha", "Marady", "Arakuzha", "Avoli", "Kalloorkad", "Paipra", "Piravom Town", "Ramamangalam", "Maneed", "Thiruvaniyoor", "Puthencruz", "Kolenchery", "Tripunithura Town", "Eroor", "Vyttila Hub", "Palarivattom Junction", "Edappally Toll", "Lulu Mall Area", "Kakkanad Civil Station", "CSEZ Kakkanad", "Thrikkakara Town", "CUSAT", "Eloor Ferry", "North Paravur Town", "Kottuvally", "Vadakkekkara", "Chendamangalam", "Pattanam", "Cherai Beach", "Elamkunnapuzha", "Pallipuram Kochi", "Fort Kochi Beach", "Willingdon Island", "Thevara", "Ravipuram", "Ernakulam South", "Ernakulam North", "Kowdiar", "Ambalamukku", "Peroorkada", "Vattiyoorkavu", "Nettayam", "Peyad", "Vilappilsala", "Marayamuttom", "Neyyar Dam", "Balaramapuram Town", "Kanjiramkulam", "Vellarada", "Amboori", "Poovar Beach", "Kovalam Beach", "Pachalloor", "Thiruvallam", "Enchakkal", "Chackai", "Sanghumugham", "Airport Trivandrum", "Pettah", "Kannammoola", "Prasanth Nagar", "Pongumoodu", "Sreekariyam Town", "Karyavattom", "Pothencode Town", "Venjaramoodu", "Attingal Town", "Alamcode", "Chirayinkeezhu", "Anchuthengu", "Varkala Town", "Papanasam", "Janardhanapuram", "Paripally Town", "Madathara", "Kuttichal Town", "Kollam Town", "Cantonment Kollam", "Asramam", "Karicode", "Kottarakkara Town", "Kottara", "Pathanapuram Town", "Piravanthoor", "Kulathupuzha Town", "Anchal Town", "Karavaloor", "Chithara", "Kadakkal Town", "Chadayamangalam Town", "Kundara Town", "Kottiyam Town", "Chathannoor Town", "Paravur Town", "Chavara Town", "Karunagappally Town", "Clappana", "Thodiyur", "Oachira Town", "Sasthamcotta Town", "Kunnathur Town", "Kozhencherry Town", "Ranni Town", "Perunad", "Naranammoozhi", "Konni Town", "Kumbazha", "Adoor Town", "Parakode", "Ezhamkulam", "Kodumon", "Pandalam Town", "Kulanada Town", "Mallappally Town", "Keezhvaipur", "Kuttapuzha", "Niranam", "Alappuzha Town", "Punnapra North", "Ambalappuzha Town", "Thakazhy", "Nedumudi", "Kuttanad Town", "Ramankary", "Veliyanad Town", "Cherthala Town", "Panavally", "Thanneermukkom", "Kanjikuzhy Town", "Mararikulam South", "Arthunkal Town", "Haripad Town", "Veeyapuram", "Karthikappally", "Kayamkulam Town", "Krishnapuram", "Mavelikkara Town", "Thazhakara", "Mannar Town", "Budhanoor", "Pandanad", "Kottayam Town", "Ettumanoor Town", "Neendoor", "Aymanam Town", "Kumarakom Town", "Meenachil", "Bharananganam Town", "Erattupetta Town", "Poonjar", "Teekoy", "Ponkunnam Town", "Chirakkadavu", "Kanjirappally Town", "Mundakayam Town", "Koottickal", "Pampady Town", "Thalayolaparambu Town", "Kaduthuruthy Town", "Kurichy Town", "Vakathanam", "Nedumkunnam", "Karukachal Town", "Muttom Town", "Karimkunnam", "Kudayathoor", "Velliyamattom", "Kanjar", "Cheruthoni Town", "Vandanmedu", "Nedumkandam Town", "Udumbanchola", "Rajakkad", "Vellathooval Town", "Munnar Town", "Marayoor", "Kanathoor", "Devikulam Town", "Kumily Town", "Thekkady Town", "Peermade Town", "Wagamon Town", "Kottappadi Town", "Pandikkad Town", "Areekode", "Kizhuparamba", "Pulikkal Town", "Othukkungal", "Angadipuram Town", "Kolathur Town", "Mankada Town", "Melattur Town", "Karipur Airport", "B.P Angadi", "Vetom", "Parappanangadi Town", "Tirurangadi Town", "Kakkad", "Vengara Town", "Changuvetty", "Edayur", "Kuttippuram Town", "Edappal Town", "Changaramkulam Town", "Edakkara Town", "Chungathara Town", "Kozhikode City", "Nadakkavu", "East Hill", "West Hill", "Elathur", "Kakkodi Town", "Chelannur Town", "Kunnamangalam Town", "Mukkam Town", "Thamarassery Town", "Thiruvambady Town", "Balussery Town", "Ulliyeri Town", "Perambra Town", "Kuttiady Town", "Nadapuram Town", "Chorode Town", "Beypore Beach", "Mavoor", "Poolakode", "Kaniyambetta", "Padinjarathara", "Meppadi Town", "Vythiri Town", "Panamaram Town", "Tharuvana", "Vellamunda Town", "Pulpally Town", "Mullankolly", "Kenichira", "Meenangadi Town", "Ambalavayal Town", "Noolpuzha Town", "Kannur City", "Thavakkara Town", "Payyambalam Beach", "Pallikunnu Town", "Valapattanam Town", "Azhikode Kannur", "Chirakkal", "Kalliassery", "Pazhayangadi Town", "Ezhimala", "Ramanthali", "Cherupuzha Town", "Alakode Town", "Mayyil Town", "Sreekandapuram Town", "Ulikkal Town", "Kuthuparamba Town", "Kodiyeri", "Peringathur", "Chokli Town", "Dharmadam Town", "Kumble", "Bekal Fort", "Udma Town", "Ajanur Town", "Pullur Town", "Vellarikundu Town", "Chittarikkal Town", "Cheruvathur Town", "Padanna Town", "Valiyaparamba Town", "Bandadka", "Muliyar", "Badiadka Town", "Kowdiar Junction", "Pattom Junction", "Kesavadasapuram Junction", "Ulloor Junction", "Sreekaryam Junction", "Pothencode Junction", "Venjaramoodu Junction", "Kilimanoor Town", "Attingal Bus Stand", "Varkala Cliff", "Varkala Beach", "Kappil Beach", "Edava", "Pallickal TVM", "Kallambalam Town", "Parippally Junction", "Chathannoor Junction", "Kadappakkada", "Kollam Beach", "Thirumullavaram", "Sakthikulangara Harbour", "Neendakara Harbour", "Karunagappally Junction", "Ochira Junction", "Sooranad North", "Sooranad South", "Kunnathur Junction", "Sasthamcotta Lake", "Bharanikavu Junction", "Poruvazhy", "Mynagappally", "Thevalakkara", "Chavara Bridge", "Panmana", "Alappad", "Kottarakkara Bus Stand", "Ezhukone Junction", "Veliyam Junction", "Pooyappally Junction", "Jatayu Earth Center", "Nilamel Junction", "Kadakkal Junction", "Chithara Junction", "Madathara Junction", "Thenmala Eco Tourism", "Aryankavu Junction", "Edamon", "Punalur Bus Stand", "Pathanapuram Bus Stand", "Piravanthoor Junction", "Koodal", "Kumbazha Junction", "Vechoochira", "Vadasserikkara Junction", "Perunad Junction", "Angamoozhy", "Gavi", "Ranni Perunad", "Chengaroor", "Kozhencherry Bus Stand", "Aranmula Temple", "Elanthoor Junction", "Omalloor Junction", "Pathanamthitta KSRTC", "Adoor KSRTC", "Parakode Junction", "Ezhamkulam Junction", "Kodumon Junction", "Kalanjoor", "Enadimangalam", "Pandalam Bus Stand", "Kulanada Junction", "Thumpamon", "Mylapra Junction", "Vallana", "Thiruvalla KSRTC", "Muthoore", "Kuttapuzha Junction", "Niranam Junction", "Kaviyoor Junction", "Kallooppara Junction", "Mallappally Bus Stand", "Keezhvaipur Junction", "Anicadu", "Vennikulam", "Peringara", "Nedumpuram", "Alappuzha Beach", "Punnapra Beach", "Ambalappuzha Temple", "Thakazhy Junction", "Nedumudi Junction", "Champakulam Boat Jetty", "Pulincunnoo Junction", "Moncompu Junction", "Kuttanad Kayal", "Edathua Church", "Veeyapuram Junction", "Haripad Bus Stand", "Karthikappally Junction", "Thrikkunnapuzha Beach", "Pallana Beach", "Kayamkulam KSRTC", "Krishnapuram Palace", "Ochira Parabrahma Temple", "Vallikunnam Junction", "Charummoodu Junction", "Nooranad Junction", "Mavelikkara KSRTC", "Thazhakara Junction", "Mannar Bridge", "Budhanoor Junction", "Pandanad Junction", "Chengannur Railway Station", "Venmony", "Puliyoor", "Ala", "Cherthala KSRTC", "Arthunkal Beach", "Mararikulam Beach", "Kanjikuzhy Alappuzha", "Muhamma Ferry", "Thanneermukkom Bund", "Vayalar", "Pattanakkad Junction", "Ezhupunna", "Kuthiathodu Junction", "Arookutty Ferry", "Panavally Junction", "Perumbalam", "Kottayam KSRTC", "Nagampadam Junction", "Thirunakkara Maidan", "Shastri Road", "Collectorate Kottayam", "Gandhinagar Kottayam", "Medical College Kottayam", "Athirampuzha", "Ettumanoor Temple", "Neendoor Junction", "Kaipuzha", "Aymanam Junction", "Kumarakom Bird Sanctuary", "Thiruvarppu", "Puthuppally", "Manarcad Church", "Pampady Bus Stand", "Kanjirappally Bus Stand", "Koottickal Junction", "Erumely Petta", "Kanamala", "Ponkunnam Bus Stand", "Chirakkadavu Junction", "Nedumkunnam Junction", "Karukachal Bus Stand", "Changanassery KSRTC", "Kurichy Junction", "Madappally Kottayam", "Vakathanam Junction", "Pala KSRTC", "Bharananganam Church", "Ramapuram Bazaar", "Kuravilangad Church", "Monippally", "Kaduthuruthy Junction", "Thalayolaparambu Bus Stand", "Vaikom Bus Stand", "Vaikom Temple", "Ullala Kottayam", "Vechoor Ferry", "Erattupetta Bus Stand", "Poonjar Palace", "Teekoy Junction", "Melukavu", "Painavu Civil Station", "Cheruthoni Dam", "Idukki Arch Dam", "Kulamaavu", "Kattappana Bus Stand", "Pulluparambu Junction", "Upputhara Junction", "Elappara Junction", "Wagamon Meadows", "Kumily Bus Stand", "Thekkady Periyar", "Vandiperiyar Town", "Cumbummettu", "Vandanmedu Town", "Nedumkandam Bus Stand", "Kallar Idukki", "Rajakkad Junction", "Bison Valley", "Adimali Bus Stand", "Valara Waterfalls", "Cheeyappara Waterfalls", "Vellathooval Junction", "Munnar Town Center", "Mattupetty Dam", "Echo Point Munnar", "Top Station", "Marayoor Sandalwood", "Kanthalloor", "Chinnakanal Junction", "Suryanelli Junction", "Mankulam Town", "Thodupuzha KSRTC", "Muttom Idukki", "Karimkunnam Junction", "Kudayathoor Junction", "Velliyamattom Junction", "Kanjar Junction", "Udumbannoor Junction", "Karimannoor Junction", "Vannappuram Junction", "Kaliyar", "Moonnilavu", "Ernakulam South Junction", "Ernakulam North Junction", "MG Road Kochi", "Marine Drive Kochi", "High Court Junction", "Valanjambalam", "Kadavanthra Junction", "Panampilly Nagar Main", "Elamkulam Junction", "Vyttila Mobility Hub", "Ponnurunni Junction", "Maradu Junction", "Kundanoor", "Thevara Ferry", "Willingdon Island Port", "Fort Kochi Ferry", "Mattancherry Bazaar", "Jew Town", "Thoppumpady Junction", "Palluruthy Junction", "Kumbalangi Model Village", "Kumbalam Toll", "Aroor Bypass", "Eramalloor Junction", "Edappally Junction", "Palarivattom Bypass", "Kaloor Stadium", "Kathrikadavu", "Thammanam", "Ponnurunni North", "Kakkanad Infopark Phase 1", "Kakkanad Infopark Phase 2", "SmartCity Kochi", "CSEZ Seaport Airport Road", "Thrikkakara Temple", "CUSAT Junction", "Kalamassery Premier", "HMT Junction", "Pathadipalam Junction", "South Kalamassery Metro", "Eloor Industrial Area", "Udyogamandal Junction", "Cheranalloor Bridge", "Varapuzha Bridge", "North Paravur KSRTC", "Moothakunnam", "Munambam Beach", "Cherai Beach Resort", "Kuzhuppilly", "Njarakkal Junction", "Vypin Ferry", "Palliport", "Pallipuram Cherai", "Aluva Palace", "Aluva Metro", "Companypady", "Edathala Junction", "Choornikkara Junction", "Keezhmad Junction", "Chengamanad Junction", "Nedumbassery Airport Terminal", "Athani Ernakulam", "Angamaly KSRTC", "Kalady Birthplace", "Malayattoor Hill", "Kodanad Elephant Kraal", "Iringole Kavu", "Perumbavoor KSRTC", "Kuruppampady Junction", "Rayamangalam Junction", "Vengola Junction", "Mudakkuzha Junction", "Koovappady Junction", "Kothamangalam KSRTC", "Bhoothathankettu", "Thattekad Bird Sanctuary", "Nellimattom Junction", "Pothanicad Junction", "Oonnukal Junction", "Muvattupuzha KSRTC", "Velloorkunnam", "Marady Junction", "Kalloorkad Junction", "Paipra Junction", "Piravom Bus Stand", "Ramamangalam Junction", "Mulanthuruthy Junction", "Chottanikkara Temple", "Tripunithura Hill Palace", "Petta Metro", "Vadakkekotta Metro", "SN Junction Metro", "Eroor Railway", "Thrissur Swaraj Round", "Thekkinkadu Maidan", "Vadakkunnathan Temple", "Round South", "Round North", "Round East", "Round West", "Poothole", "Ayyanthole Civil Station", "Punkunnam Junction", "Kuriachira Junction", "Viyyur Central Jail", "Chevoor Junction", "Nadathara Junction", "Kuttanellur Junction", "Puthur Zoo", "Mannuthy Junction", "Ollur Junction", "Edakunni", "Marathakkara Junction", "Puthurkkara Junction", "Avinissery Junction", "Cheroor Junction", "Laloor Junction", "Kuttumuck Junction", "Peramangalam Junction", "Mundur Thrissur Junction", "Kaiparambu Junction", "Adat Junction", "Amala Nagar Junction", "Thiroor Junction", "Kechery Junction", "Choondal Junction", "Chowannur Junction", "Kunnamkulam KSRTC", "Guruvayur Railway Station", "Mammiyoor Temple", "Chavakkad KSRTC", "Edakkazhiyur Beach", "Punnayurkulam Junction", "Orumanayur Junction", "Punnayur Beach", "Kadappuram Beach", "Engandiyur Junction", "Vatanappally Beach", "Thalikulam Beach", "Nattika Beach", "Triprayar Temple", "Valapad Beach", "Cherpu Bus Stand", "Arimboor Junction", "Paralam Junction", "Anthikkad Junction", "Manalur Junction", "Kanjany Junction", "Chazhur Junction", "Avittathur Temple", "Nellayi Junction", "Kodakara Junction", "Mattathur Junction", "Vellikkulangara Junction", "Varandarappilly Junction", "Palappilly Junction", "Chimalayam", "Chalakkudy KSRTC", "Potta Ashram", "Muringoor Junction", "Koratty Junction", "Meloor Junction", "Athirappilly Waterfalls", "Vazhachal Waterfalls", "Pariyaram Thrissur", "Mala Bus Stand", "Annamanada Temple", "Kuzhur Junction", "Poyya Junction", "Puthenvelikkara Ferry", "Vellangallur Junction", "Kodungallur KSRTC", "Cheraman Juma Masjid", "Azhikode Munakkal Beach", "Eriyad Junction", "Pullut Junction", "Methala Junction", "Mathilakam Junction", "Kaipamangalam Junction", "Sree Narayanapuram Junction", "Wadakkancherry KSRTC", "Mundathikode Junction", "Erumapetty Junction", "Velur Thrissur", "Desamangalam Junction", "Varavoor Junction", "Mayannur Bridge", "Kondazhy Junction", "Chelakkara Bus Stand", "Pazhayannur Junction", "Thiruvilwamala Temple", "Lakkidi Bridge", "Palakkad KSRTC", "Palakkad Junction Railway", "Palakkad Fort", "Victoria College Palakkad", "Kalpathy Heritage Village", "Sultanpet", "Nurani", "Vadakkanthara", "Kunnathurmedu", "Thirunellayi", "Sekharipuram Junction", "Kinassery Junction", "Kottekkad Junction", "Pirayiri Junction", "Yakkara Junction", "Moothanthara Junction", "Vennakkara Junction", "Puduppariyaram Junction", "Olvakode Junction", "Kallekkad Junction", "Mundur Palakkad", "Akathethara Junction", "Malampuzha Dam", "Malampuzha Garden", "Marutharoad Junction", "Chandranagar Junction", "Pudussery East", "Kanjikode Industrial Estate", "Walayar", "Elappully Junction", "Pudunagaram Junction", "Coyalmannam Junction", "Tarur Junction", "Alathur KSRTC", "Vadakkencherry Palakkad", "Kizhakkencherry Junction", "Ayakkad Junction", "Vandazhy Junction", "Puthucode Junction", "Kannadi Junction", "Kuzhalmannam Junction", "Mathur Junction", "Peruvemba Junction", "Koduvayur Town", "Pallarimangalam Junction", "Vithanassery Junction", "Ozhalapathy Junction", "Meenakshipuram Border", "Govindapuram Palakkad", "Chittur Bus Stand", "Nalleppilly Junction", "Erattayal Junction", "Velanthavalam Junction", "Kozhinjampara Town", "Kollengode Palace", "Nenmara Bus Stand", "Ayiloor Junction", "Pothundi Dam", "Seethargundu Viewpoint", "Ottapalam KSRTC", "Ottapalam Railway", "Lakkidi Perur Junction", "Ambalappara Junction", "Vaniyamkulam Junction", "Mundamuka Junction", "Cheruthuruthy Junction", "Kalamandalam", "Shoranur Railway Junction", "Shoranur KSRTC", "Kavalappara", "Pattambi Bus Stand", "Mezhathur", "Koppam Palakkad", "Thrithala Junction", "Pattithara Junction", "Anakkara Palakkad", "Kappur Junction", "Vallapuzha Junction", "Nellaya Junction", "Chalissery Junction", "Ongallur Junction", "Kallur Palakkad", "Panamanna Junction", "Karakkad Junction", "Cherpulassery Bus Stand", "Sreekrishnapuram Junction", "Karimba Junction", "Kadambazhipuram Junction", "Thiruvegappura", "Mannarkkad KSRTC", "Kumaramputhur Junction", "Tachampara Junction", "Karakurissi Junction", "Thachanattukara Junction", "Kalladikode Junction", "Nellippuzha Junction", "Pottassery Junction", "Kumaranellur Junction", "Vellinezhi Junction", "Agali Bus Stand", "Mukkali Junction", "Anakkatti Border", "Pudur Attappady", "Sholayur Junction", "Silent Valley Buffer", "Malappuram KSRTC", "Up Hill Malappuram", "Down Hill Malappuram", "Kottappadi Malappuram", "Mongam", "Pandikkad Bus Stand", "Wandoor Bus Stand", "Nilambur KSRTC", "Nilambur Teak Museum", "Chungathara Junction", "Edakkara Bus Stand", "Pothukallu Junction", "Kalikavu Bus Stand", "Karuvarakundu Bus Stand", "Mampad Junction", "Melattur Bus Stand", "Karipur International Airport", "Kondotty Bus Stand", "Pulikkal Junction", "Areekode Bus Stand", "Kizhuparamba Junction", "Othukkungal Junction", "Manjeri KSRTC", "Manjeri Medical College", "Muthuvallur Junction", "Kuzhimanna Junction", "Kavanoor Junction", "Urangattiri Junction", "Edavanna Bus Stand", "Perinthalmanna KSRTC", "Angadipuram Railway", "Kolathur Malappuram", "Mankada Bus Stand", "Pattikkad Malappuram", "Kottakkal Arya Vaidya Sala", "Edarikode Junction", "Puthanathani Junction", "Kalpakanchery Junction", "Valanchery KSRTC", "Kuttippuram Bridge", "Edappal Junction", "Changaramkulam Junction", "Ponnani Harbour", "Biyyam Kayal", "Maranchery Junction", "Tirur Railway Station", "Tirur KSRTC", "B.P Angadi Junction", "Tanur Railway Station", "Tanur Beach", "Parappanangadi Railway", "Chemmad Town", "Kakkad Malappuram", "Vengara Bus Stand", "Changuvetty Junction", "Edayur Junction", "Kozhikode KSRTC", "Kozhikode Railway Station", "Palayam Kozhikode", "SM Street Mittai Theruvu", "Kozhikode Beach", "Bhatt Road", "Mavoor Road Junction", "Nadakkavu Junction", "East Hill Kozhikode", "West Hill Kozhikode", "Elathur Junction", "Kakkodi Junction", "Chelannur Junction", "Beypore Port", "Cheruvannur Kozhikode", "Nallalam Junction", "Mankavu Junction", "Thondayad Bypass", "Chevayur Junction", "Kunnamangalam Bus Stand", "Chathamangalam Junction", "NIT Calicut Campus", "Mavoor Town", "Poolacode Junction", "Mukkam Bus Stand", "Koduvally Bus Stand", "Thamarassery Churam", "Engapuzha Junction", "Puduppady Junction", "Kodencheri Junction", "Thiruvambady Bus Stand", "Koodaranhi Junction", "Anakkampoyil Junction", "Omassery Junction", "Balussery Bus Stand", "Ulliyeri Junction", "Perambra Bus Stand", "Kuttiady Bus Stand", "Nadapuram Bus Stand", "Vatakara Railway Station", "Vatakara KSRTC", "Sand Banks Vatakara", "Chorode Junction", "Azhiyur Border", "Payyoli Railway Station", "Payyoli Beach", "Melady Junction", "Koyilandy Railway Station", "Koyilandy KSRTC", "Chemancherry Junction", "Kappad Beach", "Thikkodi", "Kalpetta KSRTC", "Kalpetta New Bus Stand", "Muttil Junction", "Meenangadi Bus Stand", "Sulthan Bathery KSRTC", "Ambalavayal Heritage Museum", "Noolpuzha Junction", "Mullankolly Junction", "Muthanga Wildlife Sanctuary", "Kenichira Junction", "Kambalakkad Junction", "Padinharethara Junction", "Banasura Sagar Dam", "Lakkidi Viewpoint", "Pozhuthana Junction", "Chooralmala Junction", "Soochipara Waterfalls", "Mananthavady KSRTC", "Thondernad Junction", "Vellamunda Junction", "Kattikulam Junction", "Thirunelly Temple", "Payyampally Junction", "Edavaka Junction", "Poothadi Junction", "Kaniyambetta Junction", "Tharuvana Junction", "Kannur KSRTC", "Kannur Railway Station", "Thavakkara Bus Stand", "Payyambalam Beach Park", "Pallikunnu Junction", "Chala Bypass", "Edakkad Kannur", "Muzhappilangad Drive-In Beach", "Dharmadam Island", "Thalassery Railway Station", "Thalassery KSRTC", "Overbury's Folly", "Kodiyeri Junction", "New Mahe Junction", "Mahe River Bridge", "Kuthuparamba Bus Stand", "Mattannur Bus Stand", "Kannur International Airport", "Iritty KSRTC", "Taliparamba Bus Stand", "Rajarajeshwara Temple", "Mayyil Junction", "Chapparapadavu Junction", "Pazhayangadi Railway Station", "Madayi Kavu", "Ezhimala Naval Academy", "Ramanthali Beach", "Payyanur Railway Station", "Payyanur KSRTC", "Peringome Junction", "Panoor Bus Stand", "Peringathur Junction", "Keezhallur Junction", "Anjarakandy Medical College", "Chakkarakkal Junction", "Mundayad Stadium", "Valapattanam Bridge", "Azhikode Kannur Beach", "Chirakkal Kovilakam", "Kalliassery Junction", "Kasaragod Railway Station", "Kasaragod KSRTC", "Vidyanagar Junction", "Cherkala Junction", "Badiadka Bus Stand", "Bandadka Junction", "Muliyar Junction", "Kumbla Town", "Kumble Bridge", "Manjeshwar Railway Station", "Manjeswaram Town", "Uppala Bus Stand", "Bekal Fort Beach", "Pallikkara Beach", "Udma Railway Station", "Kanhangad Railway Station", "Kanhangad KSRTC", "Ajanur Junction", "Hosdurg Fort", "Pullur Junction", "Balal Junction", "Panathur Border", "Nileshwaram Railway Station", "Cheruvathur Railway Station", "Trikarpur Town", "Padanna Junction", "Valiyaparamba Backwaters", "Kallara Kasaragod Junction", "Madhur Temple", "Ananthapura Lake Temple", "Ranipuram Hills"
     ];
+    const LOCATION_ALIASES = {
+      "muvattupha": "Muvattupuzha",
+      "tripunithura": "Thrippunithura",
+      "bathery": "Sultan Bathery",
+      "mannarghat": "Mannarkkad",
+      "trikaripur": "Trikarpur",
+      "manjeswaram": "Manjeshwar",
+      "navaikulam": "Navayikulam",
+      "ernakulam": "Ernakulam / Kochi",
+      "kochi": "Ernakulam / Kochi"
+    };
+    function normalizeLocation(val = "") {
+      const cleaned = String(val).toLowerCase().replace(/\s+/g, " ").trim();
+      return (LOCATION_ALIASES[cleaned] || String(val)).trim();
+    }
+    function workerCoversLocation(worker, targetLoc) {
+      if (!worker || !targetLoc) return false;
+      const target = normalizeLocation(targetLoc).toLowerCase();
+      const areas = [
+        ...(Array.isArray(worker.serviceAreas) ? worker.serviceAreas : []),
+        worker.area || ""
+      ].map(a => normalizeLocation(a).toLowerCase());
+      return areas.some(a => a && (a === target || a.includes(target) || target.includes(a)));
+    }
+
 
     let topComboLocations = [...KERALA_LOCATIONS];
 
@@ -5628,7 +5437,7 @@
             </div>
             <span class="status-pill status-accepted">✔ Work Request Accepted</span>
             <div style="margin-top:7px;">
-              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer</a>
+              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Go to customer location</a>
             </div>
             <div class="req-actions-3">
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
@@ -5911,5 +5720,37 @@
 
     updateCategories();
   </script>
+
+    <script>
+    (function() {
+      const getAreas = () => {
+        try { return JSON.parse(document.getElementById('regServiceAreasJson')?.value || '[]'); }
+        catch { return []; }
+      };
+      const setAreas = (arr) => {
+        const unique = [...new Set(arr.map(x => normalizeLocation(x)).filter(Boolean))];
+        const el = document.getElementById('regServiceAreasJson');
+        if (el) el.value = JSON.stringify(unique);
+        const wrap = document.getElementById('regServiceAreaChips');
+        if (wrap) {
+          wrap.innerHTML = unique.map(area =>
+            `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-100 text-emerald-800 font-medium">${area}<button type="button" onclick="removeWorkerServiceArea('${area.replace(/'/g, "\'")}')" class="ml-1 font-bold">×</button></span>`
+          ).join('');
+        }
+      };
+      window.addWorkerServiceArea = function() {
+        const inp = document.getElementById('regExtraAreaInput');
+        if (!inp || !inp.value.trim()) return;
+        const curr = getAreas();
+        curr.push(inp.value.trim());
+        setAreas(curr);
+        inp.value = '';
+      };
+      window.removeWorkerServiceArea = function(area) {
+        setAreas(getAreas().filter(a => a !== area));
+      };
+    })();
+    </script>
+
 </body>
 </html>
