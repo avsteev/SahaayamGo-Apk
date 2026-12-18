@@ -2348,6 +2348,11 @@
         <input type="text" id="custLocation" placeholder="District, town, or exact location" oninput="clearFieldError('custLocation', 'errCustLoc')" />
         <div id="errCustLoc" class="inline-field-error hidden"></div>
       </div>
+      <div class="form-group" id="fgCustAddr">
+        <label>Address<span class="req-star">*</span></label>
+        <textarea id="custAddress" rows="2" placeholder="House name/no., street, landmark, exact address" oninput="clearFieldError('custAddress', 'errCustAddr')"></textarea>
+        <div id="errCustAddr" class="inline-field-error hidden"></div>
+      </div>
       <div class="form-group">
         <label>Work Details</label>
         <textarea id="custWorkNote" rows="2" placeholder="e.g. Switch board repair, pipe leak, fan installation..."></textarea>
@@ -4568,7 +4573,7 @@
                   <span style="font-size:10px;color:#64748b;">🕒 ${r.time || ""}</span>
                 </div>
                 <div style="margin-top:4px;color:#334155;">
-                  <strong>Category:</strong> ${r.workerCat || ""} | <strong>Location:</strong> ${r.location || ""}<br/>
+                  <strong>Category:</strong> ${r.workerCat || ""} | <strong>Location:</strong> ${r.location || ""}${r.address ? ` | <strong>Address:</strong> ${r.address}` : ""}<br/>
                   <strong>Work Request:</strong> ${r.note || ""} | <strong>Status:</strong> ${stDisplay}
                 </div>
                 <div style="margin-top:7px;text-align:right;">
@@ -5030,10 +5035,38 @@
 
       const defaultArea = currentCustomerLocation || document.getElementById("topAreaSelect").value || w.area;
       const modalLoc = document.getElementById("custLocation");
+      const modalAddr = document.getElementById("custAddress");
       if (modalLoc) modalLoc.value = defaultArea;
+      if (modalAddr && !modalAddr.value && currentCustomerLocation && currentCustomerLocation !== w.area) {
+        modalAddr.value = currentCustomerLocation;
+      }
 
       clearRequestFormErrors();
       document.getElementById("requestModal").classList.remove("hidden");
+
+      // Automatically fetch fresh GPS & exact location when the request modal opens
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          async pos => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            currentCoords = { lat, lon };
+            const placeName = await reverseGeocodeCoords(lat, lon);
+            const exactStr = placeName || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+            applyAreaToApp(exactStr, "gps");
+            if (modalLoc && !modalLoc.dataset.userEdited) {
+              modalLoc.value = exactStr;
+              clearFieldError("custLocation", "errCustLoc");
+            }
+            if (modalAddr && !modalAddr.dataset.userEdited && !modalAddr.value.trim()) {
+              modalAddr.value = exactStr;
+              clearFieldError("custAddress", "errCustAddr");
+            }
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 9000, maximumAge: 10000 }
+        );
+      }
     };
 
     window.closeRequestModal = function() {
@@ -5059,6 +5092,7 @@
       clearFieldError("custName", "errCustName");
       clearFieldError("custPhone", "errCustPhone");
       clearFieldError("custLocation", "errCustLoc");
+      clearFieldError("custAddress", "errCustAddr");
     }
 
     document.getElementById("confirmReqBtn").addEventListener("click", () => {
@@ -5068,6 +5102,7 @@
       const custName = document.getElementById("custName").value.trim();
       const custPhone = document.getElementById("custPhone").value.trim().replace(/\D/g, "");
       const typedLoc = document.getElementById("custLocation").value.trim();
+      const custAddress = document.getElementById("custAddress").value.trim();
       const topSelVal = document.getElementById("topAreaSelect").value;
       const custLocation = typedLoc || currentCustomerLocation || topSelVal || "";
       const note = document.getElementById("custWorkNote").value.trim() || "Work needed";
@@ -5090,6 +5125,11 @@
         hasError = true;
         if (!firstInvalidEl) firstInvalidEl = document.getElementById("custLocation");
       }
+      if (!custAddress) {
+        setFieldError("custAddress", "errCustAddr", "Please enter your address");
+        hasError = true;
+        if (!firstInvalidEl) firstInvalidEl = document.getElementById("custAddress");
+      }
 
       if (hasError) {
         if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === "function") {
@@ -5102,7 +5142,7 @@
       const assignedWorker = resolveWorkerForCurrentLocation(targetWorkerForReq, custLocation);
       const formattedCustPhone = custPhone.length === 10 ? "91" + custPhone : custPhone;
 
-      const fallbackCustPt = getCoordsForLocationText(custLocation, currentCoords);
+      const fallbackCustPt = getCoordsForLocationText(custAddress || custLocation, currentCoords);
       const newReq = {
         id: "req_" + Date.now(),
         workerId: assignedWorker.id,
@@ -5111,6 +5151,7 @@
         custName,
         custPhone: formattedCustPhone,
         location: custLocation,
+        address: custAddress,
         coords: currentCoords || { lat: fallbackCustPt[0], lon: fallbackCustPt[1] },
         custTargetLatLng: fallbackCustPt,
         note,
@@ -5124,6 +5165,7 @@
       persist();
       document.getElementById("custName").value = "";
       document.getElementById("custPhone").value = "";
+      document.getElementById("custAddress").value = "";
       document.getElementById("custWorkNote").value = "";
       closeRequestModal();
 
@@ -5247,9 +5289,10 @@
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
 
       if (isAccepted) {
+        const custDestQuery = (r.address && String(r.address).trim()) ? String(r.address).trim() : r.location;
         const custPt = Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2
           ? [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])]
-          : getCoordsForLocationText(r.location, r.coords);
+          : getCoordsForLocationText(custDestQuery, r.coords);
         const startPt = (Array.isArray(r.workerLiveLatLng) && r.workerLiveLatLng.length === 2)
           ? r.workerLiveLatLng
           : ((r.workerCoords && typeof r.workerCoords.lat === "number")
@@ -5259,7 +5302,7 @@
         const distBadgeStr = distToCustKm !== null
           ? (distToCustKm < 1 ? `${Math.max(50, Math.round(distToCustKm * 1000))} m` : `${distToCustKm.toFixed(1)} km`)
           : "GPS Ready";
-        const navHref = buildGoogleMapsNavUrl(startPt, custPt, r.location);
+        const navHref = buildGoogleMapsNavUrl(startPt, custPt, custDestQuery);
 
         return `
           <div class="req-card">
@@ -5269,13 +5312,15 @@
             </div>
             <div class="w-sub" style="margin-top:5px;">
               <strong>Work Request:</strong> ${r.note}<br/>
-              <strong>Customer Destination:</strong> ${r.location} (${custPt[0].toFixed(4)}, ${custPt[1].toFixed(4)})<br/>
+              <strong>Location:</strong> ${r.location}<br/>
+              ${r.address ? `<strong>Address:</strong> ${r.address}<br/>` : ""}
+              <strong>GPS Coords:</strong> ${custPt[0].toFixed(5)}, ${custPt[1].toFixed(5)}<br/>
               <strong>Worker GPS:</strong> ${r.workerLiveLocation || "Live GPS Captured"} • <strong>Distance:</strong> ${distBadgeStr}<br/>
               <strong>Phone:</strong> +${r.custPhone}
             </div>
             <span class="status-pill status-accepted">✔ Work Request Accepted</span>
             <div style="margin-top:7px;">
-              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer (${distBadgeStr})</a>
+              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer</a>
             </div>
             <div class="req-actions-3">
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
