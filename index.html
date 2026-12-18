@@ -2739,6 +2739,16 @@
         typeof pt[1] === "number" && !Number.isNaN(pt[1]) && Math.abs(pt[1]) <= 180;
     }
 
+    function buildAndroidGeoNavUrl(destPt, destAddressText) {
+      const cleanAddr = String(destAddressText || "Palakkad, Kerala").trim() || "Palakkad, Kerala";
+      if (isValidLatLngPair(destPt)) {
+        const lat = Number(destPt[0]).toFixed(6);
+        const lng = Number(destPt[1]).toFixed(6);
+        return `google.navigation:q=${lat},${lng}&mode=d`;
+      }
+      return `google.navigation:q=${encodeURIComponent(cleanAddr)}&mode=d`;
+    }
+
     function buildGoogleMapsNavUrl(originPt, destPt, destAddressText) {
       const hasDestCoords = isValidLatLngPair(destPt);
       const cleanAddr = String(destAddressText || "Palakkad, Kerala").trim() || "Palakkad, Kerala";
@@ -2921,6 +2931,7 @@
       }
 
       const navUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
+      const geoNavUrl = buildAndroidGeoNavUrl(destPt, destText);
 
       try {
         if (window.AndroidBridge) {
@@ -2947,17 +2958,19 @@
       } catch (err) {}
 
       try {
-        const win = window.open(navUrl, "_blank", "noopener,noreferrer");
-        if (win && !win.closed) {
-          return;
-        }
+        const a = document.createElement("a");
+        a.href = navUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
       } catch (err) {}
 
       try {
-        window.location.assign(navUrl);
-      } catch (err) {
-        window.location.href = navUrl;
-      }
+        window.location.href = geoNavUrl;
+      } catch (err) {}
     };
 
     function updateLiveMovementVisuals() {
@@ -5647,7 +5660,7 @@
             </div>
             <span class="status-pill status-accepted">✔ Work Request Accepted</span>
             <div style="margin-top:7px;">
-              <a href="${navHref}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer</a>
+              <button type="button" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Navigate to Customer</button>
             </div>
             <div class="req-actions-3">
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
