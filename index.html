@@ -2353,6 +2353,13 @@
           <div id="custLocSuggestBox" class="custom-select-menu hidden" style="position:relative;margin-top:4px;max-height:190px;overflow-y:auto;"></div>
         </div>
         <div id="errCustLoc" class="inline-field-error hidden"></div>
+        <div id="reqPinPickerWrap" style="margin-top:8px;background:#f8fafc;border:1.5px solid #a7f3d0;border-radius:12px;padding:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;">
+            <span style="font-size:10.5px;font-weight:800;color:#065f46;">📍 Drag pin / Tap map for exact spot</span>
+            <span id="reqPinCoordsBadge" style="font-size:9.5px;font-weight:800;color:#047857;background:#ecfdf5;padding:2px 7px;border-radius:999px;border:1px solid #a7f3d0;">Exact Pin</span>
+          </div>
+          <div id="reqPinPickerMap" style="width:100%;height:175px;border-radius:9px;border:1px solid #cbd5e1;background:#e2e8f0;z-index:1;"></div>
+        </div>
       </div>
       <div class="form-group" id="fgCustAddr">
         <label>Address<span class="req-star">*</span></label>
@@ -2747,6 +2754,83 @@
       return url;
     }
 
+
+    // === Exact Pin Picker Map for Request Modal (Food-Delivery Style) ===
+    let reqPinMap = null;
+    let reqPinMarker = null;
+    let reqSelectedPinLatLng = null;
+
+    function updateReqPinCoordsUi(lat, lon) {
+      reqSelectedPinLatLng = [Number(lat), Number(lon)];
+      currentCoords = { lat: Number(lat), lon: Number(lon) };
+      const badge = document.getElementById("reqPinCoordsBadge");
+      if (badge) badge.textContent = `${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}`;
+    }
+
+    function initOrMoveReqPinMap(lat, lon, zoomLevel = 16) {
+      const mapEl = document.getElementById("reqPinPickerMap");
+      if (!mapEl) return;
+      updateReqPinCoordsUi(lat, lon);
+
+      ensureLeafletLoaded(isReady => {
+        if (!isReady || !window.L) return;
+        const target = [Number(lat), Number(lon)];
+
+        if (!reqPinMap) {
+          reqPinMap = L.map("reqPinPickerMap", { center: target, zoom: zoomLevel, zoomControl: true });
+          const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          });
+          osm.on("tileerror", () => {
+            try { reqPinMap.removeLayer(osm); } catch (e) {}
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+              maxZoom: 19,
+              attribution: "&copy; OSM &copy; CARTO"
+            }).addTo(reqPinMap);
+          });
+          osm.addTo(reqPinMap);
+
+          const pinIcon = L.divIcon({
+            className: "",
+            html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#dc2626;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:12px;">📍</span></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 28]
+          });
+
+          reqPinMarker = L.marker(target, { draggable: true, icon: pinIcon }).addTo(reqPinMap);
+
+          const onPinMoved = async (newLat, newLon) => {
+            updateReqPinCoordsUi(newLat, newLon);
+            const place = await reverseGeocodeCoords(newLat, newLon);
+            const modalLoc = document.getElementById("custLocation");
+            if (modalLoc && place && !isCoordinateString(place)) {
+              modalLoc.value = place;
+              modalLoc.dataset.userEdited = "1";
+              clearFieldError("custLocation", "errCustLoc");
+            }
+          };
+
+          reqPinMarker.on("dragend", () => {
+            const p = reqPinMarker.getLatLng();
+            onPinMoved(p.lat, p.lng);
+          });
+
+          reqPinMap.on("click", ev => {
+            reqPinMarker.setLatLng(ev.latlng);
+            onPinMoved(ev.latlng.lat, ev.latlng.lng);
+          });
+        } else {
+          reqPinMap.setView(target, zoomLevel);
+          if (reqPinMarker) reqPinMarker.setLatLng(target);
+        }
+
+        setTimeout(() => {
+          if (reqPinMap) reqPinMap.invalidateSize();
+        }, 120);
+      });
+    }
+
     window.useCurrentLocationInRequestForm = function() {
       const btn = document.getElementById("useCurrentLocReqBtn");
       const modalLoc = document.getElementById("custLocation");
@@ -2754,7 +2838,10 @@
       if (btn) btn.textContent = "⏳ Fetching...";
 
       const applyResolved = (textVal, coordsObj) => {
-        if (coordsObj) currentCoords = coordsObj;
+        if (coordsObj) {
+          currentCoords = coordsObj;
+          initOrMoveReqPinMap(coordsObj.lat, coordsObj.lon, 17);
+        }
         if (textVal) {
           applyAreaToApp(textVal, "gps");
           if (modalLoc) {
@@ -2915,7 +3002,7 @@
           📍 <strong>Accepted From GPS:</strong> ${acceptedPlaceLabel}${r.acceptedAt ? ` (${r.acceptedAt})` : ""}<br/>
           🏠 <strong>Destination:</strong> ${r.location}<br/>
           🛵 <strong>Live GPS:</strong> ${curWorkerPt[0].toFixed(5)}, ${curWorkerPt[1].toFixed(5)} • <strong>ETA:</strong> ~${etaMins} min<br/>
-          <a href="${gmapsUrl}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'customer')" class="gmaps-link-btn">🧭 Navigate via Google Maps</a>
+          <div style="margin-top:6px;font-size:10.5px;color:#065f46;font-weight:800;">✅ Live tracking active — Worker is on the way to your exact pin</div>
         `;
       }
     }
@@ -5279,6 +5366,8 @@
 
       clearRequestFormErrors();
       document.getElementById("requestModal").classList.remove("hidden");
+      const initPt = getCoordsForLocationText(defaultArea, currentCoords);
+      setTimeout(() => initOrMoveReqPinMap(initPt[0], initPt[1], 16), 80);
 
       // Automatically fetch fresh GPS & exact location when the request modal opens
       if ("geolocation" in navigator) {
@@ -5378,7 +5467,9 @@
       const assignedWorker = resolveWorkerForCurrentLocation(targetWorkerForReq, custLocation);
       const formattedCustPhone = custPhone.length === 10 ? "91" + custPhone : custPhone;
 
-      const fallbackCustPt = getCoordsForLocationText(custAddress || custLocation, currentCoords);
+      const fallbackCustPt = isValidLatLngPair(reqSelectedPinLatLng)
+        ? [reqSelectedPinLatLng[0], reqSelectedPinLatLng[1]]
+        : getCoordsForLocationText(custAddress || custLocation, currentCoords);
       const newReq = {
         id: "req_" + Date.now(),
         workerId: assignedWorker.id,
@@ -5753,6 +5844,9 @@
         box.innerHTML = "";
       }
       applyAreaToApp(placeLabel, "request");
+      geocodeLocationTextToCoords(placeLabel).then(geoPt => {
+        if (geoPt) initOrMoveReqPinMap(geoPt.lat, geoPt.lon, 17);
+      });
     };
 
     window.onCustLocationTypeahead = function() {
