@@ -118,6 +118,17 @@ jobs:
             <uses-permission android:name="android.permission.VIBRATE" />
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+            <queries>
+              <package android:name="com.google.android.apps.maps" />
+              <intent>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="geo" />
+              </intent>
+              <intent>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="google.navigation" />
+              </intent>
+            </queries>
             <application
               android:label="SahaayamGo"
               android:icon="@mipmap/ic_launcher"
@@ -236,6 +247,7 @@ jobs:
           import android.webkit.PermissionRequest;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -288,6 +300,37 @@ jobs:
                 runOnUiThread(() -> {
                   finishAffinity();
                 });
+              }
+            }
+            public class ExternalBridge {
+              @JavascriptInterface
+              public void openExternalUrl(String url) {
+                runOnUiThread(() -> {
+                  if (url == null || url.trim().isEmpty()) return;
+                  openUrlInExternalApp(url.trim());
+                });
+              }
+            }
+            private void openUrlInExternalApp(String url) {
+              try {
+                Uri uri = Uri.parse(url);
+                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                boolean isMaps = url.contains("google.com/maps")
+                    || url.contains("maps.google.com")
+                    || url.startsWith("google.navigation:")
+                    || url.startsWith("geo:");
+                if (isMaps) {
+                  intent.setPackage("com.google.android.apps.maps");
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+              } catch (Exception ignored) {
+                try {
+                  Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                  fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  startActivity(fallback);
+                } catch (Exception ignored2) {
+                }
               }
             }
             public class VibrateBridge {
@@ -558,6 +601,7 @@ jobs:
               webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
               webView.addJavascriptInterface(new TrackerBridge(), "AndroidTracker");
               webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
+              webView.addJavascriptInterface(new ExternalBridge(), "AndroidBridge");
               swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
               swipeRefreshLayout.setOnRefreshListener(() -> {
                 String js = "(function() {" +
@@ -579,6 +623,18 @@ jobs:
                 }, 800);
               });
               webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                  String url = request != null && request.getUrl() != null ? request.getUrl().toString() : "";
+                  if (url.startsWith("https://www.google.com/maps")
+                      || url.startsWith("https://maps.google.com")
+                      || url.startsWith("geo:")
+                      || url.startsWith("google.navigation:")) {
+                    openUrlInExternalApp(url);
+                    return true;
+                  }
+                  return false;
+                }
                 @Override
                 public void onPageFinished(WebView view, String url) {
                   super.onPageFinished(view, url);
