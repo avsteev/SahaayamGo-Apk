@@ -13,9 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Check index.html and logo.png
+      - name: Check index.html, logo.png and google-services.json
         run: |
           test -f index.html
+          test -f google-services.json
           ls -la
 
       - name: Setup Java
@@ -27,6 +28,7 @@ jobs:
       - name: Create SahaayamGo Android WebView project
         run: |
           mkdir -p app/src/main/java/in/sahaayamgo/app app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
+          cp google-services.json app/google-services.json
           cat << 'EOF' > settings.gradle
           include ':app'
           EOF
@@ -42,6 +44,7 @@ jobs:
             }
             dependencies {
               classpath 'com.android.tools.build:gradle:8.5.2'
+              classpath 'com.google.gms:google-services:4.4.2'
             }
           }
           allprojects {
@@ -61,6 +64,7 @@ jobs:
           cat << 'EOF' > app/build.gradle
           plugins {
             id 'com.android.application'
+            id 'com.google.gms.google-services'
           }
           android {
             namespace "in.sahaayamgo.app"
@@ -103,6 +107,8 @@ jobs:
             }
           }
           dependencies {
+            implementation platform('com.google.firebase:firebase-bom:33.7.0')
+            implementation 'com.google.firebase:firebase-firestore'
             implementation 'androidx.appcompat:appcompat:1.7.0'
             implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
             implementation 'androidx.webkit:webkit:1.11.0'
