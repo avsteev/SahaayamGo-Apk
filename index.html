@@ -2312,6 +2312,152 @@
     }
 
   </style>
+
+  <!-- Firebase Realtime Database Integration (Compat SDK v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    // =========================================================================
+    // TODO: നിങ്ങളുടെ Firebase Console -> Project Settings-ൽ നിന്നുള്ള Config ഇവിടെ നൽകുക
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let fbDb = null;
+    let fbReady = false;
+    let fbSyncingFromCloud = false;
+    let lastKnownReqIds = new Set();
+
+    function isFirebaseConfigured() {
+      return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured()) {
+        console.warn("SahaayamGo: Firebase Config ഇതുവരെ സെറ്റ് ചെയ്തിട്ടില്ല. തൽക്കാലം localStorage ഉപയോഗിക്കുന്നു.");
+        return;
+      }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        fbDb = firebase.database();
+        fbReady = true;
+        console.log("SahaayamGo: Firebase Realtime Database കണക്റ്റ് ചെയ്തു ✅");
+
+        // 1) Workers തത്സമയം സിങ്ക് ചെയ്യുന്നു
+        fbDb.ref("sahaayamgo/workers").on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (!val) {
+            // Firebase-ൽ ഡാറ്റ ഇല്ലെങ്കിൽ ഇപ്പോഴുള്ള ഡെമോ/ലോക്കൽ വർക്കേഴ്സിനെ അപ്‌ലോഡ് ചെയ്യുക
+            if (Array.isArray(workers) && workers.length > 0) {
+              const mapObj = {};
+              workers.forEach(w => { if (w && w.id) mapObj[w.id] = w; });
+              fbDb.ref("sahaayamgo/workers").set(mapObj).catch(() => {});
+            }
+            return;
+          }
+          fbSyncingFromCloud = true;
+          const cloudWorkers = Object.values(val).filter(Boolean);
+          if (cloudWorkers.length > 0) {
+            workers = normalizeCategoriesList(cloudWorkers).map(w => ({
+              ...w,
+              isOnline: w.isOnline === undefined ? true : w.isOnline,
+              ratingSum: w.ratingSum || 0,
+              ratingCount: w.ratingCount || 0,
+              lastReview: w.lastReview || ""
+            }));
+            try { localStorage.setItem(KEY_WORKERS, JSON.stringify(workers)); } catch (e) {}
+            if (typeof updateCategories === "function") updateCategories();
+            const listViewEl = document.getElementById("listView");
+            if (listViewEl && !listViewEl.classList.contains("hidden") && typeof renderCategoryWorkers === "function") {
+              renderCategoryWorkers();
+            }
+            if (typeof renderInlineSearch === "function") renderInlineSearch();
+            if (isAdminActive && typeof renderAdminWorkersList === "function") renderAdminWorkersList();
+          }
+          fbSyncingFromCloud = false;
+        });
+
+        // 2) Work Requests തത്സമയം സിങ്ക് ചെയ്യുന്നു (ലൈവ് അലർട്ട് ഉൾപ്പെടെ)
+        fbDb.ref("sahaayamgo/requests").on("value", (snapshot) => {
+          const val = snapshot.val();
+          fbSyncingFromCloud = true;
+          const cloudReqs = val ? Object.values(val).filter(Boolean) : [];
+          // ഏറ്റവും പുതിയത് മുകളിൽ വരാൻ sort ചെയ്യുന്നു
+          cloudReqs.sort((a, b) => {
+            const ta = Number(String(a.id || "").replace(/\D/g, "")) || 0;
+            const tb = Number(String(b.id || "").replace(/\D/g, "")) || 0;
+            return tb - ta;
+          });
+
+          // പുതിയ PENDING റിക്വസ്റ്റ് വന്നാൽ അലർട്ട് കാണിക്കുക (ഇനിഷ്യൽ ലോഡിന് ശേഷം)
+          if (lastKnownReqIds.size > 0 && activeWorkerId) {
+            const newPending = cloudReqs.find(
+              r => r.workerId === activeWorkerId &&
+                   String(r.status || "").toUpperCase() === "PENDING" &&
+                   !lastKnownReqIds.has(r.id)
+            );
+            if (newPending && typeof triggerShockAlert === "function") {
+              triggerShockAlert(
+                `${newPending.workerName} (${newPending.workerCat})`,
+                `Work: ${newPending.note} • Location: ${newPending.location}`,
+                newPending.workerId,
+                newPending.id
+              );
+            }
+          }
+
+          requests = cloudReqs;
+          lastKnownReqIds = new Set(requests.map(r => r.id));
+          try { localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests)); } catch (e) {}
+
+          if (typeof syncWorkerSection === "function") {
+            const regView = document.getElementById("registerView");
+            if (regView && !regView.classList.contains("hidden")) syncWorkerSection();
+          }
+          const trackModal = document.getElementById("customerTrackModal");
+          if (trackModal && !trackModal.classList.contains("hidden") && typeof renderCustomerTrackedOrders === "function") {
+            renderCustomerTrackedOrders();
+          }
+          if (isAdminActive && typeof renderAdminDashboard === "function") {
+            renderAdminDashboard();
+          }
+          fbSyncingFromCloud = false;
+        });
+
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    function pushStateToFirebase() {
+      if (!fbReady || !fbDb || fbSyncingFromCloud) return;
+      try {
+        const workersMap = {};
+        (workers || []).forEach(w => { if (w && w.id) workersMap[w.id] = w; });
+        fbDb.ref("sahaayamgo/workers").set(workersMap).catch(e => console.error("Workers sync err:", e));
+
+        const reqsMap = {};
+        (requests || []).forEach(r => { if (r && r.id) reqsMap[r.id] = r; });
+        fbDb.ref("sahaayamgo/requests").set(reqsMap).catch(e => console.error("Requests sync err:", e));
+      } catch (e) {
+        console.error("Firebase push error:", e);
+      }
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(initFirebaseSync, 600);
+    });
+  </script>
+
 </head>
 <body>
 
@@ -4686,6 +4832,9 @@
           localStorage.removeItem(KEY_ACTIVE_WORKER);
         }
       } catch (e) {}
+      if (typeof pushStateToFirebase === "function") {
+        pushStateToFirebase();
+      }
     }
 
     function getPhotoHtml(w) {
