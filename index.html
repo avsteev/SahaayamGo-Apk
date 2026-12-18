@@ -2344,13 +2344,16 @@
         <div id="errCustPhone" class="inline-field-error hidden"></div>
       </div>
       <div class="form-group" id="fgCustLoc">
-        <label>Your Location<span class="req-star">*</span></label>
-        <input type="text" id="custLocation" placeholder="District, town, or exact location" oninput="clearFieldError('custLocation', 'errCustLoc')" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+          <label style="margin:0;">Your Location<span class="req-star">*</span></label>
+          <button type="button" id="useCurrentLocReqBtn" onclick="useCurrentLocationInRequestForm()" style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;border-radius:7px;padding:3px 8px;font-size:10px;font-weight:800;cursor:pointer;">📍 Use Current Location</button>
+        </div>
+        <input type="text" id="custLocation" placeholder="District, town, or exact location" oninput="this.dataset.userEdited='1'; clearFieldError('custLocation', 'errCustLoc')" />
         <div id="errCustLoc" class="inline-field-error hidden"></div>
       </div>
       <div class="form-group" id="fgCustAddr">
         <label>Address<span class="req-star">*</span></label>
-        <textarea id="custAddress" rows="2" placeholder="House name/no., street, landmark, exact address" oninput="clearFieldError('custAddress', 'errCustAddr')"></textarea>
+        <textarea id="custAddress" rows="2" placeholder="House name/no., street, landmark, exact address" oninput="this.dataset.userEdited='1'; clearFieldError('custAddress', 'errCustAddr')"></textarea>
         <div id="errCustAddr" class="inline-field-error hidden"></div>
       </div>
       <div class="form-group">
@@ -2732,65 +2735,128 @@
       return url;
     }
 
+    window.useCurrentLocationInRequestForm = function() {
+      const btn = document.getElementById("useCurrentLocReqBtn");
+      const modalLoc = document.getElementById("custLocation");
+      const modalAddr = document.getElementById("custAddress");
+      if (btn) btn.textContent = "⏳ Fetching...";
+
+      const applyResolved = (textVal, coordsObj) => {
+        if (coordsObj) currentCoords = coordsObj;
+        if (textVal) {
+          applyAreaToApp(textVal, "gps");
+          if (modalLoc) {
+            modalLoc.value = textVal;
+            modalLoc.dataset.userEdited = "";
+            clearFieldError("custLocation", "errCustLoc");
+          }
+          if (modalAddr && !String(modalAddr.value || "").trim()) {
+            modalAddr.value = textVal;
+            modalAddr.dataset.userEdited = "";
+            clearFieldError("custAddress", "errCustAddr");
+          }
+        }
+        if (btn) btn.textContent = "📍 Use Current Location";
+      };
+
+      if (!("geolocation" in navigator)) {
+        applyResolved(currentCustomerLocation || "Palakkad, Kerala", currentCoords);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const placeName = await reverseGeocodeCoords(lat, lon);
+          const exactStr = placeName || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          applyResolved(exactStr, { lat, lon });
+        },
+        () => {
+          applyResolved(currentCustomerLocation || "Palakkad, Kerala", currentCoords);
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 10000 }
+      );
+    };
+
     window.openGoogleMapsNavigation = function(e, reqId, mode) {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
       }
       const r = requests.find(x => x.id === reqId);
-      let destPt = isValidLatLngPair(customerTargetLatLng) ? customerTargetLatLng : null;
-      let originPt = isValidLatLngPair(activeBikeLatLng) ? activeBikeLatLng : (isValidLatLngPair(workerStartLatLng) ? workerStartLatLng : null);
-      let destText = (r && (r.address || r.location)) ? String(r.address || r.location).trim() : "Palakkad, Kerala";
+      let destPt = null;
+      let originPt = null;
+      let destText = "Palakkad, Kerala";
 
       if (r) {
-        if (!destPt && isValidLatLngPair(r.custTargetLatLng)) {
+        destText = (r.address && String(r.address).trim())
+          ? String(r.address).trim()
+          : (r.location && String(r.location).trim() ? String(r.location).trim() : "Palakkad, Kerala");
+
+        if (isValidLatLngPair(r.custTargetLatLng)) {
           destPt = [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])];
-        }
-        if (!destPt && r.coords && typeof r.coords.lat === "number" && typeof r.coords.lon === "number") {
+        } else if (r.coords && typeof r.coords.lat === "number" && typeof r.coords.lon === "number") {
           destPt = [Number(r.coords.lat), Number(r.coords.lon)];
-        }
-        if (!destPt) {
+        } else {
           destPt = getCoordsForLocationText(destText, r.coords);
         }
-        if (!originPt) {
-          if (isValidLatLngPair(r.workerLiveLatLng)) {
-            originPt = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
-          } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
-            originPt = [Number(r.workerCoords.lat), Number(r.workerCoords.lon)];
-          } else if (currentCoords && typeof currentCoords.lat === "number" && typeof currentCoords.lon === "number") {
-            originPt = [Number(currentCoords.lat), Number(currentCoords.lon)];
-          }
+
+        if (isValidLatLngPair(activeBikeLatLng) && currentTrackedReqId === reqId) {
+          originPt = [Number(activeBikeLatLng[0]), Number(activeBikeLatLng[1])];
+        } else if (isValidLatLngPair(r.workerLiveLatLng)) {
+          originPt = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
+        } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
+          originPt = [Number(r.workerCoords.lat), Number(r.workerCoords.lon)];
+        } else if (isValidLatLngPair(workerStartLatLng) && currentTrackedReqId === reqId) {
+          originPt = [Number(workerStartLatLng[0]), Number(workerStartLatLng[1])];
+        } else if (currentCoords && typeof currentCoords.lat === "number" && typeof currentCoords.lon === "number") {
+          originPt = [Number(currentCoords.lat), Number(currentCoords.lon)];
         }
+      }
+
+      if (!isValidLatLngPair(destPt)) {
+        destPt = isValidLatLngPair(customerTargetLatLng)
+          ? [Number(customerTargetLatLng[0]), Number(customerTargetLatLng[1])]
+          : getCoordsForLocationText(destText, currentCoords);
       }
 
       const navUrl = buildGoogleMapsNavUrl(originPt, destPt, destText);
 
-      // 1. Custom Android/WebView bridges if present
       try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
-          window.AndroidBridge.openExternalUrl(navUrl);
-          return;
+        if (window.AndroidBridge) {
+          if (typeof window.AndroidBridge.openExternalUrl === "function") {
+            window.AndroidBridge.openExternalUrl(navUrl);
+            return;
+          }
+          if (typeof window.AndroidBridge.openUrl === "function") {
+            window.AndroidBridge.openUrl(navUrl);
+            return;
+          }
+          if (typeof window.AndroidBridge.openMaps === "function" && isValidLatLngPair(destPt)) {
+            window.AndroidBridge.openMaps(Number(destPt[0]), Number(destPt[1]), destText);
+            return;
+          }
         }
-        if (window.AndroidBridge && typeof window.AndroidBridge.openMaps === "function" && isValidLatLngPair(destPt)) {
-          window.AndroidBridge.openMaps(Number(destPt[0]), Number(destPt[1]), destText);
+      } catch (err) {}
+
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternalUrl) {
+          window.webkit.messageHandlers.openExternalUrl.postMessage(navUrl);
           return;
         }
       } catch (err) {}
 
-      // 2. On Android/mobile browsers, native scheme / intent launches Google Maps directly without WebView errors
-      const ua = navigator.userAgent || "";
-      const isAndroid = /Android/i.test(ua);
-      if (isAndroid && isValidLatLngPair(destPt)) {
-        const latStr = Number(destPt[0]).toFixed(6);
-        const lngStr = Number(destPt[1]).toFixed(6);
-        const intentUrl = `intent://maps.google.com/maps?daddr=${latStr},${lngStr}&directionsmode=driving#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url=${encodeURIComponent(navUrl)};end`;
-        window.location.href = intentUrl;
-        return;
-      }
+      try {
+        const win = window.open(navUrl, "_blank", "noopener,noreferrer");
+        if (win && !win.closed) {
+          return;
+        }
+      } catch (err) {}
 
-      // 3. Standard browser / iOS / desktop fallback
-      const win = window.open(navUrl, "_blank", "noopener,noreferrer");
-      if (!win) {
+      try {
+        window.location.assign(navUrl);
+      } catch (err) {
         window.location.href = navUrl;
       }
     };
@@ -3579,30 +3645,93 @@
       }
     }
 
-    window.renderTopAreaDropdownList = function() {
-      const listEl = document.getElementById("topDdList");
-      const searchInp = document.getElementById("topDdSearchInput");
-      if (!listEl) return;
+    let remoteAreaFetchTimer = null;
+    let fetchedRemoteAreas = [];
 
-      const q = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
-      const currentVal = document.getElementById("topAreaSelect").value;
+    async function fetchRemoteAreaSuggestions(queryText) {
+      const cleanQ = String(queryText || "").trim();
+      if (cleanQ.length < 2) {
+        fetchedRemoteAreas = [];
+        return;
+      }
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&q=${encodeURIComponent(cleanQ + ", Kerala, India")}`,
+          { headers: { "Accept": "application/json" }, signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const arr = await res.json();
+        if (!Array.isArray(arr)) return;
+        const names = [];
+        arr.forEach(item => {
+          const a = item.address || {};
+          const shortPlace = a.suburb || a.neighbourhood || a.village || a.town || a.city || a.county || (item.display_name ? String(item.display_name).split(",")[0] : "");
+          const dist = a.state_district || a.county || "";
+          if (shortPlace && !isCoordinateString(shortPlace)) {
+            const label = dist && !String(shortPlace).toLowerCase().includes(String(dist).toLowerCase())
+              ? `${String(shortPlace).trim()}, ${String(dist).trim()}`
+              : String(shortPlace).trim();
+            if (!names.some(x => x.toLowerCase() === label.toLowerCase())) {
+              names.push(label);
+            }
+          }
+        });
+        fetchedRemoteAreas = names;
+        const searchInp = document.getElementById("topDdSearchInput");
+        if (searchInp && searchInp.value.trim().toLowerCase() === cleanQ.toLowerCase()) {
+          paintTopAreaDropdownRows(cleanQ.toLowerCase());
+        }
+      } catch (e) {}
+    }
+
+    function paintTopAreaDropdownRows(q) {
+      const listEl = document.getElementById("topDdList");
+      if (!listEl) return;
+      const currentVal = document.getElementById("topAreaSelect").value || "";
+
+      const combinedLocs = [...topComboLocations];
+      fetchedRemoteAreas.forEach(loc => {
+        if (!combinedLocs.some(existing => existing.toLowerCase() === loc.toLowerCase())) {
+          combinedLocs.unshift(loc);
+        }
+      });
 
       const items = [{ value: "", label: "📍 All Kerala" }].concat(
-        topComboLocations.map(loc => ({ value: loc, label: loc }))
+        combinedLocs.map(loc => ({ value: loc, label: loc }))
       );
 
       const filtered = q
         ? items.filter(item => item.label.toLowerCase().includes(q))
         : items;
 
+      const safeCurLoc = currentCustomerLocation ? String(currentCustomerLocation).replace(/'/g, "\'") : "";
+      const currentAreaSuggestionHtml = (!q)
+        ? `<div class="top-area-option active" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="${safeCurLoc ? `selectTopAreaFromDropdown('${safeCurLoc}')` : `fetchLiveCurrentLocation(false); closeAllCustomMenus();`}">
+             <span>🎯 ${safeCurLoc ? `Use Current Location: ${currentCustomerLocation}` : "Use Current Location (GPS)"}</span>
+             <span>${safeCurLoc ? "Tap" : "GPS"}</span>
+           </div>`
+        : `<div class="top-area-option" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="fetchLiveCurrentLocation(false); closeAllCustomMenus();">
+             <span>🎯 Use Current Location (GPS)</span>
+             <span>GPS</span>
+           </div>`;
+
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="top-area-empty">No matching location</div>`;
+        const customSelectHtml = q
+          ? `<div class="top-area-option" onclick="selectTopAreaFromDropdown('${String(document.getElementById("topDdSearchInput").value || "").trim().replace(/'/g, "\'")}')">
+               <span>📍 Use "${String(document.getElementById("topDdSearchInput").value || "").trim()}"</span>
+               <span>+</span>
+             </div>`
+          : "";
+        listEl.innerHTML = currentAreaSuggestionHtml + customSelectHtml + `<div class="top-area-empty">No matching location</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
+      listEl.innerHTML = currentAreaSuggestionHtml + filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
-        const escapedVal = item.value.replace(/'/g, "\\'");
+        const escapedVal = item.value.replace(/'/g, "\'");
         return `
           <div class="top-area-option ${isSel ? "active" : ""}" onclick="selectTopAreaFromDropdown('${escapedVal}')">
             <span>${item.label}</span>
@@ -3610,6 +3739,27 @@
           </div>
         `;
       }).join("");
+    }
+
+    window.renderTopAreaDropdownList = function() {
+      const searchInp = document.getElementById("topDdSearchInput");
+      const rawQ = searchInp ? String(searchInp.value || "").trim() : "";
+      const q = rawQ.toLowerCase();
+
+      if (rawQ.length >= 1 && !currentCustomerLocation && !userManuallySelectedArea) {
+        fetchLiveCurrentLocation(true);
+      }
+
+      paintTopAreaDropdownRows(q);
+
+      if (remoteAreaFetchTimer) clearTimeout(remoteAreaFetchTimer);
+      if (rawQ.length >= 2) {
+        remoteAreaFetchTimer = setTimeout(() => {
+          fetchRemoteAreaSuggestions(rawQ);
+        }, 280);
+      } else {
+        fetchedRemoteAreas = [];
+      }
     };
 
     window.toggleTopAreaDropdown = function(e) {
@@ -5062,8 +5212,11 @@
       const defaultArea = currentCustomerLocation || document.getElementById("topAreaSelect").value || w.area;
       const modalLoc = document.getElementById("custLocation");
       const modalAddr = document.getElementById("custAddress");
-      if (modalLoc) modalLoc.value = defaultArea;
-      if (modalAddr && !modalAddr.value && currentCustomerLocation && currentCustomerLocation !== w.area) {
+      if (modalLoc) {
+        modalLoc.value = defaultArea;
+        modalLoc.dataset.userEdited = "";
+      }
+      if (modalAddr && (!modalAddr.value || !modalAddr.dataset.userEdited) && currentCustomerLocation && currentCustomerLocation !== w.area) {
         modalAddr.value = currentCustomerLocation;
       }
 
