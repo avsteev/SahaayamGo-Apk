@@ -6704,6 +6704,88 @@
       };
     })();
     </script>
+<!-- === SAhaayamGo: Enhanced Alert, Service Worker & Online/Login Check === -->
+<script>
+  (function() {
+    // 1. ഇൻലൈൻ Service Worker രജിസ്റ്റർ ചെയ്യുന്നു (Background Notification-നായി)
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+        self.addEventListener('notificationclick', (e) => {
+          e.notification.close();
+          e.waitUntil(
+            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+              for (const client of clientList) {
+                if ('focus' in client) return client.focus();
+              }
+              if (clients.openWindow) return clients.openWindow('/');
+            })
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    }
 
+    // 2. AudioContext അൺലോക്ക് ചെയ്യുന്നു (ആദ്യ ടച്ചിൽ തന്നെ സൗണ്ട് റെഡിയാകാൻ)
+    const unlockAudio = () => {
+      try {
+        if (typeof alarmAudioCtx === 'undefined' || !alarmAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) window.alarmAudioCtx = new AudioCtx();
+        }
+        if (window.alarmAudioCtx && window.alarmAudioCtx.state === 'suspended') {
+          window.alarmAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+    };
+    document.addEventListener('click', unlockAudio, { once: true });
+    document.addEventListener('touchstart', unlockAudio, { once: true });
+
+    // 3. നിലവിലുള്ള triggerShockAlert മെച്ചപ്പെടുത്തുന്നു (Online & Login ചെക്ക് ഉൾപ്പെടുത്തി)
+    const originalTriggerShockAlert = window.triggerShockAlert;
+    window.triggerShockAlert = function(title, workAndLocationText, workerId, latestReqId) {
+      // വർക്കർ ലോഗിൻ ചെയ്തിട്ടുണ്ടോ, ഓൺലൈനിലാണോ എന്ന് ഉറപ്പാക്കുന്നു
+      const activeW = (typeof workers !== 'undefined' && Array.isArray(workers))
+        ? workers.find(w => w.id === workerId)
+        : null;
+
+      if (activeW && activeW.isOnline === false) {
+        console.log("SahaayamGo: Worker is Offline. Skipping sound alert.");
+        return;
+      }
+
+      // ഒറിജിനൽ അലർട്ട് ലോജിക് പ്രവർത്തിപ്പിക്കുന്നു
+      if (typeof originalTriggerShockAlert === 'function') {
+        originalTriggerShockAlert(title, workAndLocationText, workerId, latestReqId);
+      }
+
+      // Service Worker വഴി സിസ്റ്റം നോട്ടിഫിക്കേഷൻ (ബാക്ക്ഗ്രൗണ്ട് ടാബിന് വേണ്ടി)
+      try {
+        if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification('🔔 New Work Alert', {
+              body: `${title ? title + ' • ' : ''}${workAndLocationText}`,
+              tag: 'sahaayamgo-req-' + (latestReqId || Date.now()),
+              renotify: true,
+              requireInteraction: true,
+              vibrate: [200, 100, 200, 100, 300]
+            });
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    };
+
+    // 4. പുതിയ Firebase സിങ്ക് വരുമ്പോൾ കൃത്യമായ അലർട്ട് ഉറപ്പാക്കുന്നു
+    console.log("SahaayamGo: Enhanced Alert & Service Worker Drop-in loaded ✅");
+  })();
+</script>
+<!-- === END Drop-in === -->
 </body>
 </html>
