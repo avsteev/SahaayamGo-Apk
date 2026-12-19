@@ -5615,15 +5615,18 @@
       }, 2200);
     }
 
-        function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
+            function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
       startContinuousAlarm();
 
       try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.wakeAndOpenApp === "function") {
-          window.AndroidBridge.wakeAndOpenApp(
-            "New Work Alert",
-            `${title ? title + " • " : ""}${workAndLocationText}`
-          );
+        const alertTitle = "New Work Alert";
+        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "പുതിയ work request വന്നിട്ടുണ്ട്"}`;
+        if (window.AndroidBridge) {
+          if (typeof window.AndroidBridge.wakeAndOpenApp === "function") {
+            window.AndroidBridge.wakeAndOpenApp(alertTitle, alertBody);
+          } else if (typeof window.AndroidBridge.showNotification === "function") {
+            window.AndroidBridge.showNotification(alertTitle, alertBody);
+          }
         }
       } catch (e) {}
 
