@@ -8,13 +8,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
-import android.webkit.JavascriptInterface
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.WindowManager
+import android.webkit.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationCompat
@@ -23,69 +25,77 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private val channelId = "sahaayamgo_work_alerts"
+    private var mediaPlayer: MediaPlayer? = null
 
-    private val notifPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { _ -> }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Screen lock ആയിരിക്കുമ്പോഴും ആപ്പ് കാണാൻ
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            )
+        }
+
         createAlertChannel()
-        requestNotificationPermissionIfNeeded()
+        requestNeededPermissions()
 
-        webView = WebView(this)
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.setGeolocationEnabled(true)
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+
+            webViewClient = WebViewClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onGeolocationPermissionsShowPrompt(
+                    origin: String?,
+                    callback: GeolocationPermissions.Callback?
+                ) {
+                    callback?.invoke(origin, true, false)
+                }
+
+                override fun onPermissionRequest(request: PermissionRequest?) {
+                    request?.grant(request.resources)
+                }
+            }
+
+            addJavascriptInterface(WebAppBridge(this@MainActivity), "AndroidBridge")
+            addJavascriptInterface(WebAppVibrator(this@MainActivity), "AndroidVibrator")
+
+            loadUrl("file:///android_asset/index.html")
+        }
+
         setContentView(webView)
+    }
 
-        with(webView.settings) {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+    private fun requestNeededPermissions() {
+        val needed = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
-
-        webView.webViewClient = WebViewClient()
-        webView.addJavascriptInterface(WebAppBridge(this), "AndroidBridge")
-
-        webView.loadUrl("https://avsteev.github.io/SahaayamGo-Apk/")
-        handleAlertIntent(intent)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::webView.isInitialized) {
-            webView.onResume()
-            webView.resumeTimers()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
         }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleAlertIntent(intent)
-    }
-
-    private fun handleAlertIntent(intent: Intent?) {
-        val openWorker = intent?.getBooleanExtra("OPEN_WORKER_PORTAL", false) == true
-        if (openWorker && ::webView.isInitialized) {
-            webView.post {
-                webView.evaluateJavascript(
-                    "if (typeof switchMainSpace === 'function') switchMainSpace('register');",
-                    null
-                )
-            }
-        }
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+        if (needed.isNotEmpty()) {
+            permissionLauncher.launch(needed.toTypedArray())
         }
     }
 
@@ -93,73 +103,151 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            val attrs = AudioAttributes.Builder()
+
+            val audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
 
             val channel = NotificationChannel(
-                channelId,
+                "sahaayamgo_alerts",
                 "SahaayamGo Work Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "പുതിയ work request വരുമ്പോൾ ഉള്ള അലർട്ട്"
+                description = "Incoming work requests and customer alerts"
                 enableVibration(true)
-                vibrationPattern = longArrayOf(0, 250, 150, 250, 150, 400)
-                setSound(soundUri, attrs)
+                vibrationPattern = longArrayOf(0, 600, 250, 600, 250, 800)
+                setSound(soundUri, audioAttributes)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(channel)
+
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
         }
     }
 
-    fun showWorkAlertNotification(title: String, message: String) {
-        val launchIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("OPEN_WORKER_PORTAL", true)
-        }
+    inner class WebAppBridge(private val context: Context) {
 
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            1001,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val builder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
-
-        val canUseFsi = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            nm.canUseFullScreenIntent()
-        } else {
-            true
-        }
-        if (canUseFsi) {
-            builder.setFullScreenIntent(pendingIntent, true)
-        }
-
-        nm.notify(2001, builder.build())
-
-        try {
-            startActivity(launchIntent)
-        } catch (_: Exception) {
-        }
-    }
-
-    inner class WebAppBridge(private val activity: MainActivity) {
         @JavascriptInterface
-        fun wakeAndOpenApp(title: String, body: String) {
-            activity.runOnUiThread {
-                activity.showWorkAlertNotification(title, body)
+        fun showNotification(title: String?, message: String?) {
+            showAlert(title, message)
+        }
+
+        @JavascriptInterface
+        fun showAlert(title: String?, message: String?) {
+            val safeTitle = title?.ifBlank { "SahaayamGo Alert" } ?: "SahaayamGo Alert"
+            val safeMsg = message?.ifBlank { "New update on SahaayamGo" } ?: "New update on SahaayamGo"
+
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+
+            val builder = NotificationCompat.Builder(context, "sahaayamgo_alerts")
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(safeTitle)
+                .setContentText(safeMsg)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setSound(soundUri)
+                .setVibrate(longArrayOf(0, 600, 250, 600, 250, 800))
+                .setFullScreenIntent(pendingIntent, true)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify((System.currentTimeMillis() % 100000).toInt(), builder.build())
+        }
+
+        @JavascriptInterface
+        fun wakeAndOpenApp(title: String?, message: String?) {
+            showAlert(title, message)
+            runOnUiThread {
+                val intent = Intent(context, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                context.startActivity(intent)
             }
         }
+    }
+
+    inner class WebAppVibrator(private val context: Context) {
+        private val vibrator: Vibrator by lazy {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+                vm.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+        }
+
+        @JavascriptInterface
+        fun startContinuousSiren() {
+            start(10000)
+            try {
+                if (mediaPlayer == null) {
+                    val alertUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                    mediaPlayer = MediaPlayer().apply {
+                        setDataSource(context, alertUri)
+                        setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        isLooping = true
+                        prepare()
+                        start()
+                    }
+                } else if (mediaPlayer?.isPlaying == false) {
+                    mediaPlayer?.start()
+                }
+            } catch (_: Exception) { }
+        }
+
+        @JavascriptInterface
+        fun stopContinuousSiren() {
+            stop()
+            try {
+                mediaPlayer?.stop()
+                mediaPlayer?.release()
+                mediaPlayer = null
+            } catch (_: Exception) { }
+        }
+
+        @JavascriptInterface
+        fun start(patternMs: Long = 1000) {
+            val pattern = longArrayOf(0, 600, 300, 600, 300)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(pattern, 0)
+            }
+        }
+
+        @JavascriptInterface
+        fun stop() {
+            vibrator.cancel()
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+            mediaPlayer = null
+        } catch (_: Exception) { }
+        super.onDestroy()
     }
 }
