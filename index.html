@@ -3586,13 +3586,43 @@
       const workerObjMeta = workers.find(w => w.id === r.workerId);
       const acceptedPlaceLabel = r.workerLiveLocation || (workerObjMeta ? workerObjMeta.area : "Worker GPS");
       const gmapsUrl = buildGoogleMapsNavUrl(curWorkerPt, customerTargetLatLng, r.location);
+      const reqStUpper = String(r.status || "PENDING").toUpperCase();
+      if (moveStatusEl) {
+        if (reqStUpper === "PENDING") {
+          moveStatusEl.textContent = "⏳ Waiting for worker to accept request";
+        } else if (reqStUpper === "COMPLETED") {
+          moveStatusEl.textContent = "🏁 Work Completed";
+        } else if (moveProgressT >= 0.99) {
+          moveStatusEl.textContent = `Reached near ${r.location}`;
+        } else {
+          moveStatusEl.textContent = usingRealGpsSignal
+            ? `🛵 Real GPS Active (${Math.round(moveProgressT * 100)}%)`
+            : `🛵 Worker is on the way (${Math.round(moveProgressT * 100)}%)`;
+        }
+      }
+      if (distEl && reqStUpper === "PENDING") {
+        distEl.textContent = "Waiting for acceptance";
+      }
       if (metaEl) {
-        metaEl.innerHTML = `
-          📍 <strong>Accepted From GPS:</strong> ${acceptedPlaceLabel}${r.acceptedAt ? ` (${r.acceptedAt})` : ""}<br/>
-          🏠 <strong>Destination:</strong> ${r.location}<br/>
-          🛵 <strong>Live GPS:</strong> ${curWorkerPt[0].toFixed(5)}, ${curWorkerPt[1].toFixed(5)} • <strong>ETA:</strong> ~${etaMins} min<br/>
-          <div style="margin-top:6px;font-size:10.5px;color:#065f46;font-weight:800;">✅ Live tracking active — Worker is on the way to your exact pin</div>
-        `;
+        if (reqStUpper === "PENDING") {
+          metaEl.innerHTML = `
+            ⏳ <strong>Status:</strong> Waiting for worker to accept request<br/>
+            🏠 <strong>Destination:</strong> ${r.location}<br/>
+            <div style="margin-top:6px;font-size:10.5px;color:#92400e;font-weight:800;">⏳ Live GPS tracking starts only after the worker accepts your request.</div>
+          `;
+        } else if (reqStUpper === "COMPLETED") {
+          metaEl.innerHTML = `
+            🏁 <strong>Status:</strong> Work Completed<br/>
+            🏠 <strong>Destination:</strong> ${r.location}
+          `;
+        } else {
+          metaEl.innerHTML = `
+            📍 <strong>Accepted From GPS:</strong> ${acceptedPlaceLabel}${r.acceptedAt ? ` (${r.acceptedAt})` : ""}<br/>
+            🏠 <strong>Destination:</strong> ${r.location}<br/>
+            🛵 <strong>Live GPS:</strong> ${curWorkerPt[0].toFixed(5)}, ${curWorkerPt[1].toFixed(5)} • <strong>ETA:</strong> ~${etaMins} min<br/>
+            <div style="margin-top:6px;font-size:10.5px;color:#065f46;font-weight:800;">✅ Worker is on the way to your location</div>
+          `;
+        }
       }
     }
 
@@ -5208,7 +5238,7 @@
             ? "🚫 Work Request Dismissed"
             : "⏳ New Work Alert Pending";
 
-      const canRate = st === "ACCEPTED" || st === "COMPLETED";
+      const canRate = st === "COMPLETED";
       const currentStars = Number(draftRatings[r.id] || r.ratingGiven || 5);
       const alreadyRated = Number(r.ratingGiven || 0) > 0;
       const isMapOpenHere = !isOldSection && currentTrackedReqId === r.id;
@@ -5249,6 +5279,16 @@
                 : `<span style="font-size:10px;font-weight:800;color:#64748b;">Old Work History</span>`
             }
           </div>
+          ${
+            st === "ACCEPTED"
+              ? `
+                <div style="margin-top:8px;background:#ecfdf5;border:1.5px dashed #10b981;border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;font-weight:800;color:#065f46;">🔐 Completion OTP (Share after work):</span>
+                  <span style="font-size:15px;font-weight:900;letter-spacing:2px;color:#022c22;background:#d1fae5;padding:2px 9px;border-radius:7px;">${r.completionOtp || "----"}</span>
+                </div>
+              `
+              : ""
+          }
           ${
             canRate
               ? `
@@ -6108,6 +6148,7 @@
         custTargetLatLng: fallbackCustPt,
         note,
         status: "PENDING",
+        completionOtp: String(Math.floor(1000 + Math.random() * 9000)),
         ratingGiven: 0,
         reviewText: "",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -6190,6 +6231,7 @@
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
       r.status = "ACCEPTED";
+      if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
       r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       persist();
       if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
@@ -6204,9 +6246,31 @@
     window.completeRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() === "DISMISSED") return;
+      if (!r.completionOtp) {
+        r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        persist();
+      }
+      const enteredOtp = window.prompt("Enter 4-digit Completion OTP from customer to finish this work:");
+      if (enteredOtp === null) return;
+      if (String(enteredOtp).trim() !== String(r.completionOtp).trim()) {
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ INVALID OTP",
+          title: "Wrong Completion OTP",
+          message: "Please ask the customer for the correct 4-digit Completion OTP shown in their Track Request card."
+        });
+        return;
+      }
       r.status = "COMPLETED";
+      r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       persist();
       syncWorkerSection();
+      showNicePopup({
+        type: "success",
+        badge: "🏁 WORK COMPLETED",
+        title: "Work Marked Completed!",
+        message: "OTP verified successfully. The customer can now rate your service."
+      });
     };
 
     window.dismissRequestItem = function(reqId) {
