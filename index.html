@@ -5615,8 +5615,17 @@
       }, 2200);
     }
 
-    function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
+        function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
       startContinuousAlarm();
+
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.wakeAndOpenApp === "function") {
+          window.AndroidBridge.wakeAndOpenApp(
+            "New Work Alert",
+            `${title ? title + " • " : ""}${workAndLocationText}`
+          );
+        }
+      } catch (e) {}
 
       const box = document.getElementById("urgentPopupBox");
       box.classList.remove("accepted-alert");
