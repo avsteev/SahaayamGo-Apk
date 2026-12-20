@@ -2346,7 +2346,9 @@
     let fbSyncingFromCloud = false;
     let lastKnownReqIds = new Set();
     let lastKnownReqStatuses = {};
+    let lastKnownReqQueuePositions = {};
     const KEY_LAST_CUST_PHONE = "sahaayamgo_last_cust_phone_v1";
+    const KEY_CUSTOMER_ALERT_EVENTS = "sahaayamgo_customer_alert_events_v1";
 
     function isFirebaseConfigured() {
       return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
@@ -2428,26 +2430,61 @@
             }
           }
 
-          // കസ്റ്റമറുടെ റിക്വസ്റ്റ് വർക്കർ ACCEPTED ആക്കിയാൽ കസ്റ്റമർക്ക് ലൈവ് അലർട്ട് കാണിക്കുക
+          // Notify the matching customer about every meaningful request/queue transition.
           const myCustPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/\D/g, "");
           if (myCustPhone && Object.keys(lastKnownReqStatuses).length > 0) {
-            const newlyAccepted = cloudReqs.find(r => {
-              const rPhone = String(r.custPhone || "").replace(/\D/g, "");
-              const prevSt = String(lastKnownReqStatuses[r.id] || "").toUpperCase();
-              const curSt = String(r.status || "").toUpperCase();
-              return rPhone && (rPhone === myCustPhone || rPhone.endsWith(myCustPhone) || myCustPhone.endsWith(rPhone)) &&
-                     prevSt === "PENDING" && curSt === "ACCEPTED" &&
-                     activeWorkerId !== r.workerId;
+            const changedForCustomer = cloudReqs
+              .map(r => {
+                const rPhone = String(r.custPhone || "").replace(/\D/g, "");
+                const phoneMatches = rPhone && (
+                  rPhone === myCustPhone ||
+                  rPhone.endsWith(myCustPhone) ||
+                  myCustPhone.endsWith(rPhone)
+                );
+                if (!phoneMatches || activeWorkerId === r.workerId) return null;
+
+                const prevStatus = String(lastKnownReqStatuses[r.id] || "").toUpperCase();
+                const currentStatus = String(r.status || "").toUpperCase();
+                const previousPosition = Number(lastKnownReqQueuePositions[r.id] || 0);
+                const currentPosition = currentStatus === "QUEUED"
+                  ? Number(r.queuePosition || 0)
+                  : 0;
+
+                let eventType = "";
+                if (prevStatus === "PENDING" && currentStatus === "QUEUED") eventType = "QUEUED";
+                else if (prevStatus === "PENDING" && currentStatus === "ACCEPTED") eventType = "ACCEPTED";
+                else if (prevStatus === "QUEUED" && currentStatus === "ACCEPTED") eventType = "STARTED";
+                else if (prevStatus === "QUEUED" && currentStatus === "QUEUED" &&
+                         previousPosition > 0 && currentPosition > 0 &&
+                         previousPosition !== currentPosition) eventType = "POSITION";
+                else if (prevStatus === "ACCEPTED" && currentStatus === "COMPLETED") eventType = "COMPLETED";
+                else if (prevStatus === "PENDING" && currentStatus === "DISMISSED") eventType = "DECLINED";
+                else if (prevStatus === "QUEUED" && currentStatus === "DISMISSED") eventType = "REMOVED";
+                if (!eventType) return null;
+                return { request: r, eventType, queuePosition: currentPosition };
+              })
+              .filter(Boolean);
+
+            changedForCustomer.forEach(change => {
+              if (typeof triggerCustomerWorkUpdateAlert === "function") {
+                triggerCustomerWorkUpdateAlert(
+                  change.request,
+                  change.eventType,
+                  change.queuePosition
+                );
+              }
             });
-            if (newlyAccepted && typeof triggerCustomerAcceptedAlert === "function") {
-              triggerCustomerAcceptedAlert(newlyAccepted);
-            }
           }
 
           requests = cloudReqs;
           lastKnownReqIds = new Set(requests.map(r => r.id));
           lastKnownReqStatuses = {};
-          requests.forEach(r => { if (r && r.id) lastKnownReqStatuses[r.id] = String(r.status || "PENDING").toUpperCase(); });
+          lastKnownReqQueuePositions = {};
+          requests.forEach(r => {
+            if (!r || !r.id) return;
+            lastKnownReqStatuses[r.id] = String(r.status || "PENDING").toUpperCase();
+            lastKnownReqQueuePositions[r.id] = Number(r.queuePosition || 0);
+          });
           try { localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests)); } catch (e) {}
 
           if (typeof syncWorkerSection === "function") {
@@ -2562,7 +2599,7 @@
       <h3 class="alert-title" id="popupAlertTitle">New Work Alert</h3>
       <div class="alert-desc" id="popupAlertBody"></div>
       <div class="req-actions-2" id="popupActionRow">
-        <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
+        <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ View Request</button>
         <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Dismiss</button>
       </div>
     </div>
@@ -3092,6 +3129,72 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+
+    // WORK QUEUE CORE — one active job and up to three FIFO queued jobs per worker.
+    function getWorkerQueue(workerId) {
+      return requests
+        .filter(x => x.workerId === workerId && String(x.status || "").toUpperCase() === "QUEUED")
+        .sort((a, b) => {
+          const ao = Number(a.queueSequence || a.queuedOrder || a.createdAtMs || 0);
+          const bo = Number(b.queueSequence || b.queuedOrder || b.createdAtMs || 0);
+          return ao - bo || String(a.id).localeCompare(String(b.id));
+        });
+    }
+
+    function getQueuePosition(req) {
+      if (!req || String(req.status || "").toUpperCase() !== "QUEUED") return 0;
+      const queue = getWorkerQueue(req.workerId);
+      return queue.findIndex(x => x.id === req.id) + 1;
+    }
+
+    function refreshWorkerQueuePositions(workerId) {
+      const queue = getWorkerQueue(workerId);
+      queue.forEach((item, index) => {
+        item.queuePosition = index + 1;
+        item.queueSequence = Number(item.queueSequence || item.queuedOrder || item.createdAtMs || Date.now());
+      });
+      return queue;
+    }
+
+    function getWorkerActiveJob(workerId) {
+      const activeJobs = requests
+        .filter(x => x.workerId === workerId && String(x.status || "").toUpperCase() === "ACCEPTED")
+        .sort((a, b) => {
+          const at = Date.parse(a.acceptedAtIso || a.createdAtIso || "") || 0;
+          const bt = Date.parse(b.acceptedAtIso || b.createdAtIso || "") || 0;
+          return at - bt || String(a.id).localeCompare(String(b.id));
+        });
+
+      // Repair legacy/inconsistent data: keep one active job and move extras into FIFO queue.
+      activeJobs.slice(1).forEach((item, index) => {
+        item.status = "QUEUED";
+        item.queueSequence = Number(item.queueSequence || item.queuedOrder || Date.now() + index);
+        item.queuedOrder = item.queueSequence;
+        item.liveTrackingReady = false;
+      });
+      if (activeJobs.length > 1) refreshWorkerQueuePositions(workerId);
+      return activeJobs[0] || null;
+    }
+
+    function promoteNextQueuedJob(workerId) {
+      if (getWorkerActiveJob(workerId)) return null;
+      const queue = refreshWorkerQueuePositions(workerId);
+      const next = queue[0] || null;
+      if (!next) return null;
+
+      next.status = "ACCEPTED";
+      next.queuePosition = 0;
+      next.activatedAt = new Date().toISOString();
+      next.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      next.liveTrackingReady = true;
+      next.customerNotified = true;
+      if (!next.completionOtp) {
+        next.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+      }
+      refreshWorkerQueuePositions(workerId);
+      return next;
     }
 
     function isOldHistoryStatus(statusVal) {
@@ -5268,27 +5371,32 @@
         ? "status-completed"
         : st === "ACCEPTED"
           ? "status-accepted"
-          : st === "DISMISSED"
-            ? "status-dismissed"
-            : "status-pending";
+          : st === "QUEUED"
+            ? "status-pending"
+            : st === "DISMISSED"
+              ? "status-dismissed"
+              : "status-pending";
+      const queuePosition = st === "QUEUED" ? getQueuePosition(r) : 0;
       const badgeText = st === "COMPLETED"
         ? "🏁 Work Completed"
         : st === "ACCEPTED"
-          ? "✔ Work Request Accepted"
-          : st === "DISMISSED"
-            ? "🚫 Work Request Dismissed"
-            : "⏳ New Work Alert Pending";
+          ? "✔ Worker On The Way"
+          : st === "QUEUED"
+            ? `🕒 Queued • Position #${queuePosition}`
+            : st === "DISMISSED"
+              ? "🚫 Work Request Dismissed"
+              : "⏳ Waiting for Worker";
 
       const canRate = st === "COMPLETED";
       const currentStars = Number(draftRatings[r.id] || r.ratingGiven || 5);
       const alreadyRated = Number(r.ratingGiven || 0) > 0;
-      const isMapOpenHere = !isOldSection && currentTrackedReqId === r.id;
+      const isMapOpenHere = !isOldSection && st === "ACCEPTED" && currentTrackedReqId === r.id;
 
       const starsHtml = [1, 2, 3, 4, 5].map(num => `
         <button type="button" class="star-btn ${num <= currentStars ? "active" : ""}" onclick="setDraftStarRating('${r.id}', ${num})">★</button>
       `).join("");
 
-      const inlineMapHtml = !isOldSection
+      const inlineMapHtml = (!isOldSection && st === "ACCEPTED")
         ? `
           <div id="liveWorkerMapBox_${r.id}" class="live-map-panel ${isMapOpenHere ? "" : "hidden"}">
             <div class="live-map-header">
@@ -5315,11 +5423,20 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
             <span class="status-pill ${badgeClass}" style="margin-top:0;">${badgeText}</span>
             ${
-              !isOldSection
+              (!isOldSection && st === "ACCEPTED")
                 ? `<button type="button" class="btn btn-map" style="padding:5px 9px;font-size:10.5px;" onclick="trackWorkerOnMap('${r.id}')">${isMapOpenHere ? "✕ Hide Map" : "🛵 Track Live GPS"}</button>`
-                : `<span style="font-size:10px;font-weight:800;color:#64748b;">Old Work History</span>`
+                : isOldSection
+                  ? `<span style="font-size:10px;font-weight:800;color:#64748b;">Old Work History</span>`
+                  : st === "QUEUED"
+                    ? `<span style="font-size:10px;font-weight:900;color:#92400e;">Tracking starts when active</span>`
+                    : `<span style="font-size:10px;font-weight:800;color:#64748b;">Waiting for acceptance</span>`
             }
           </div>
+          ${
+            st === "QUEUED"
+              ? `<div style="margin-top:8px;padding:9px 10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:11px;font-weight:800;">Your request is accepted and waiting in queue at position #${queuePosition}. Live tracking starts when the worker becomes available.</div>`
+              : ""
+          }
           ${
             st === "ACCEPTED"
               ? `
@@ -5703,7 +5820,10 @@
 
       try {
         const alertTitle = "New Work Alert";
-        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "പുതിയ work request വന്നിട്ടുണ്ട്"}`;
+        const workerBusy = requests.some(x =>
+        x.workerId === workerId && String(x.status || "").toUpperCase() === "ACCEPTED"
+      );
+      const alertBody = `${workerBusy ? "You have an active job. Accept this request to add it to your queue. " : ""}${title ? title + " • " : ""}${workAndLocationText || "New work request received."}`;
         if (window.AndroidBridge) {
           if (typeof window.AndroidBridge.wakeAndOpenApp === "function") {
             window.AndroidBridge.wakeAndOpenApp(alertTitle, alertBody);
@@ -5717,7 +5837,8 @@
       box.classList.remove("accepted-alert");
       document.getElementById("popupBadgeText").textContent = "🔔 New Work Alert";
       document.getElementById("popupAlertTitle").textContent = "New Work Alert";
-      document.getElementById("popupAlertBody").textContent = `${title ? title + " • " : ""}${workAndLocationText}`;
+      document.getElementById("popupAlertBody").textContent =
+        `${workerBusy ? "You have an active job. Accept this request to add it to your queue. " : ""}${title ? title + " • " : ""}${workAndLocationText}`;
       document.getElementById("popupActionRow").innerHTML = `
         <button class="btn btn-accept" id="popupOpenWorkerBtn">🛠️ Open &amp; Accept</button>
         <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Dismiss</button>
@@ -5772,22 +5893,114 @@
       } catch (e) {}
     }
 
-    function triggerCustomerAcceptedAlert(reqObj) {
-      startContinuousAlarm();
-      try { window.focus(); } catch (e) {}
+    function triggerCustomerWorkUpdateAlert(reqObj, eventType, queuePosition) {
+      if (!reqObj) return;
 
-      const box = document.getElementById("urgentPopupBox");
-      box.classList.add("accepted-alert");
-      document.getElementById("popupBadgeText").textContent = "✅ Work Request Accepted";
-      document.getElementById("popupAlertTitle").textContent = "Work Request Accepted";
-      document.getElementById("popupAlertBody").textContent =
-        `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
-      document.getElementById("popupActionRow").innerHTML = `
-        <button class="btn btn-accept" onclick="openTrackAfterAccept('${reqObj.custPhone}')">📋 Track Request</button>
-        <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Close</button>
-      `;
-      document.getElementById("urgentPopupAlert").dataset.latestReqId = "";
-      document.getElementById("urgentPopupAlert").classList.remove("hidden");
+      const eventKey = `${reqObj.id}:${eventType}:${queuePosition || 0}`;
+      let seenEvents = {};
+      try {
+        seenEvents = JSON.parse(localStorage.getItem(KEY_CUSTOMER_ALERT_EVENTS) || "{}") || {};
+      } catch (e) {}
+      if (seenEvents[eventKey]) return;
+
+      // Keep the event ledger bounded and mark it before displaying the alert.
+      seenEvents[eventKey] = Date.now();
+      const eventKeys = Object.keys(seenEvents);
+      if (eventKeys.length > 100) {
+        eventKeys.sort((a, b) => Number(seenEvents[a]) - Number(seenEvents[b]));
+        eventKeys.slice(0, eventKeys.length - 100).forEach(k => delete seenEvents[k]);
+      }
+      try { localStorage.setItem(KEY_CUSTOMER_ALERT_EVENTS, JSON.stringify(seenEvents)); } catch (e) {}
+
+      const messages = {
+        QUEUED: {
+          badge: "REQUEST ACCEPTED",
+          title: `Queue Position #${queuePosition || 1}`,
+          body: "Your request has been accepted. The worker is completing another job. Live tracking will start when the worker becomes available."
+        },
+        ACCEPTED: {
+          badge: "REQUEST ACCEPTED",
+          title: "Worker Accepted Your Request",
+          body: `${reqObj.workerName || "Your worker"} has accepted your request. Live tracking is being prepared.`
+        },
+        STARTED: {
+          badge: "WORK STARTED",
+          title: "Your Worker Is On The Way",
+          body: `${reqObj.workerName || "Your worker"} is now available and has started your job. Live tracking is active.`
+        },
+        POSITION: {
+          badge: "QUEUE UPDATED",
+          title: `New Queue Position #${queuePosition}`,
+          body: "Your position in the worker's queue has changed. Live tracking will start when the worker becomes available."
+        },
+        COMPLETED: {
+          badge: "WORK COMPLETED",
+          title: "Your Work Is Completed",
+          body: "The worker has marked your request as completed. Thank you for using SahaayamGo."
+        },
+        DECLINED: {
+          badge: "REQUEST UPDATE",
+          title: "Worker Could Not Accept",
+          body: "The worker is unable to take this request. Please choose another available worker."
+        },
+        REMOVED: {
+          badge: "QUEUE UPDATE",
+          title: "Request Removed From Queue",
+          body: "Your request is no longer in the worker's queue. Please choose another available worker."
+        }
+      };
+      const info = messages[eventType];
+      if (!info) return;
+
+      // In-app alert.
+      try {
+        const box = document.getElementById("urgentPopupBox");
+        const badge = document.getElementById("popupBadgeText");
+        const title = document.getElementById("popupAlertTitle");
+        const body = document.getElementById("popupAlertBody");
+        const actions = document.getElementById("popupActionRow");
+        const popup = document.getElementById("urgentPopupAlert");
+        if (box && badge && title && body && actions && popup) {
+          box.classList.add("accepted-alert");
+          badge.textContent = info.badge;
+          title.textContent = info.title;
+          body.textContent = info.body;
+          actions.innerHTML = `
+            <button class="btn btn-accept" onclick="openTrackAfterAccept('${String(reqObj.custPhone || "").replace(/'/g, "")}')">View Request</button>
+            <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">Close</button>
+          `;
+          popup.dataset.latestReqId = "";
+          popup.classList.remove("hidden");
+          startContinuousAlarm();
+        }
+      } catch (e) {}
+
+      // Device/browser notification while the page is in the background.
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(`SahaayamGo • ${info.title}`, {
+            body: info.body,
+            tag: `sahaayamgo-${eventKey}`,
+            renotify: false
+          });
+        }
+      } catch (e) {}
+
+      // Android wrapper notification, if the app shell exposes this bridge.
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === "function") {
+          window.AndroidBridge.showNotification(`SahaayamGo • ${info.title}`, info.body);
+        }
+      } catch (e) {}
+    }
+
+    function triggerCustomerAcceptedAlert(reqObj) {
+      const status = String(reqObj && reqObj.status || "").toUpperCase();
+      triggerCustomerWorkUpdateAlert(
+        reqObj,
+        status === "QUEUED" ? "QUEUED" : "ACCEPTED",
+        status === "QUEUED" ? getQueuePosition(reqObj) : 0
+      );
     }
 
     window.openTrackAfterAccept = function(custPhone) {
@@ -6294,49 +6507,44 @@
       const r = requests.find(x => x.id === pendingOtpReqId);
       const inp = document.getElementById("otpModalInput");
       const err = document.getElementById("otpModalError");
-      if (!r || !inp) return;
+      if (!r || !inp || String(r.status || "").toUpperCase() !== "ACCEPTED") return;
 
       const entered = String(inp.value || "").trim();
       if (entered.length !== 4 || entered !== String(r.completionOtp).trim()) {
         if (err) {
-          err.textContent = "⚠️ Wrong 4-digit OTP. Please check with the customer.";
+          err.textContent = "Incorrect 4-digit OTP. Please check with the customer.";
           err.style.display = "block";
         }
         return;
       }
 
+      const workerId = r.workerId;
       r.status = "COMPLETED";
       r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      r.completedAtIso = new Date().toISOString();
+      r.liveTrackingReady = false;
       closeOtpVerifyModal();
 
-      // Promote next QUEUED job for the same worker to ACTIVE (ACCEPTED)
-      const nextQueued = requests
-        .filter(x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED")
-        .sort((a, b) => (a.queuedOrder || 0) - (b.queuedOrder || 0))[0];
+      // Promote exactly the oldest queued request after the active job is completed.
+      const nextQueued = promoteNextQueuedJob(workerId);
+      persist();
+      syncWorkerSection();
 
       if (nextQueued) {
-        nextQueued.status = "ACCEPTED";
-        nextQueued.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!nextQueued.completionOtp) nextQueued.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
-        nextQueued.customerNotified = true;
-        nextQueued.liveTrackingReady = true;
         captureLiveWorkerGpsForAccept(nextQueued, () => syncWorkerSection());
-
         if ("Notification" in window && Notification.permission === "granted") {
           new Notification("SahaayamGo: Worker is on the way!", {
-            body: `${nextQueued.workerName} finished the previous job and started heading to ${nextQueued.location}. Live tracking is now active.`
+            body: `${nextQueued.workerName || "Your worker"} has started the next job. Live tracking is now active.`
           });
         }
       }
 
-      persist();
-      syncWorkerSection();
       showNicePopup({
         type: "success",
-        badge: "🏁 WORK COMPLETED",
-        title: "Work Marked Completed!",
+        badge: "WORK COMPLETED",
+        title: "Work Marked Completed",
         message: nextQueued
-          ? `OTP verified! Next queued job (${nextQueued.custName}) is now Active and customer has been notified for Live Tracking.`
+          ? `OTP verified. The next queued request (${nextQueued.custName || "Customer"}) is now active.`
           : "OTP verified successfully. The customer can now rate your service."
       });
     };
@@ -6345,6 +6553,20 @@
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
 
+      const workerId = r.workerId;
+      const activeJob = getWorkerActiveJob(workerId);
+      const queue = refreshWorkerQueuePositions(workerId);
+
+      if (activeJob && queue.length >= 3) {
+        showNicePopup({
+          type: "warn",
+          badge: "QUEUE FULL",
+          title: "Queue Is Full",
+          message: "This worker already has one active job and three queued jobs. Please try another worker or wait."
+        });
+        return;
+      }
+
       stopContinuousAlarm();
       const popup = document.getElementById("urgentPopupAlert");
       if (popup) {
@@ -6352,56 +6574,43 @@
         popup.dataset.latestReqId = "";
       }
 
-      const activeJobs = requests.filter(
-        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "ACCEPTED"
-      );
-      const queuedJobs = requests.filter(
-        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED"
-      );
+      r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      r.acceptedAtIso = new Date().toISOString();
+      if (!r.completionOtp) {
+        r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+      }
 
-      if (activeJobs.length >= 1) {
-        if (queuedJobs.length >= 3) {
-          showNicePopup({
-            type: "warn",
-            badge: "⚠️ QUEUE FULL",
-            title: "Maximum 3 Queued Jobs",
-            message: "ഒരേസമയം 1 Active ജോലിയും പരമാവധി 3 Queued Pending ജോലികളും മാത്രമേ സ്വീകരിക്കാനാകൂ."
-          });
-          return;
-        }
+      if (activeJob) {
         r.status = "QUEUED";
-        r.queuedOrder = Date.now();
-        r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        r.queueSequence = Date.now();
+        r.queuedOrder = r.queueSequence;
+        refreshWorkerQueuePositions(workerId);
         persist();
-        if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
         syncWorkerSection();
+
+        const position = getQueuePosition(r);
         showNicePopup({
           type: "success",
-          badge: "🕒 ADDED TO QUEUE",
-          title: `Added as Queued #${queuedJobs.length + 1}`,
-          message: "നിലവിലെ ജോലി Completed ആകുമ്പോൾ അടുത്ത കസ്റ്റമർക്ക് നോട്ടിഫിക്കേഷൻ പോയി Live Tracking ആരംഭിക്കും."
+          badge: "ADDED TO QUEUE",
+          title: `Queue Position #${position}`,
+          message: "Your request has been accepted and added to the worker's queue. Live tracking will start when the worker finishes the current job."
         });
         return;
       }
 
       r.status = "ACCEPTED";
-      if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
-      r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      r.queuePosition = 0;
       r.liveTrackingReady = true;
+      r.customerNotified = true;
       persist();
-      if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
 
-      captureLiveWorkerGpsForAccept(r, () => {
-        syncWorkerSection();
-      });
-
+      captureLiveWorkerGpsForAccept(r, () => syncWorkerSection());
       syncWorkerSection();
     };
 
     window.completeRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
-      if (!r || String(r.status || "").toUpperCase() === "DISMISSED") return;
+      if (!r || String(r.status || "").toUpperCase() !== "ACCEPTED") return;
       if (!r.completionOtp) {
         r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
         persist();
@@ -6411,10 +6620,17 @@
 
     window.dismissRequestItem = function(reqId) {
       const r = requests.find(x => x.id === reqId);
-      if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
+      const status = String(r?.status || "").toUpperCase();
+      if (!r || (status !== "PENDING" && status !== "QUEUED")) return;
+
+      const wasQueued = status === "QUEUED";
       r.status = "DISMISSED";
+      r.dismissedAt = new Date().toISOString();
+      r.queuePosition = 0;
+      if (wasQueued) refreshWorkerQueuePositions(r.workerId);
+
       persist();
-      stopContinuousAlarm();
+      if (status === "PENDING") stopContinuousAlarm();
       syncWorkerSection();
     };
 
@@ -6422,6 +6638,7 @@
       const st = String(r.status || "PENDING").toUpperCase();
       const isDismissed = st === "DISMISSED";
       const isAccepted = st === "ACCEPTED";
+      const isQueued = st === "QUEUED";
       const isCompleted = st === "COMPLETED";
 
       if (isDismissed || isOldSection) {
@@ -6481,6 +6698,33 @@
               <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
               <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
               <button type="button" class="btn btn-wa" onclick="openWhatsApp('${r.custPhone}', '${waMsg}')">💬 WA</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (isQueued) {
+        const queuePosition = getQueuePosition(r);
+        return `
+          <div class="req-card" style="border:1.5px solid #fcd34d;background:#fffbeb;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>🕒 Customer: ${r.custName}</strong>
+              <span style="font-size:10.5px;color:#64748b;">${r.time || ""}</span>
+            </div>
+            <div class="w-sub" style="margin-top:5px;">
+              <strong>Work Request:</strong> ${r.note}<br/>
+              <strong>Location:</strong> ${r.location}<br/>
+              <strong>Phone:</strong> +${r.custPhone}
+            </div>
+            <div style="margin-top:8px;padding:9px 10px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:900;">
+              QUEUED • POSITION #${queuePosition}
+            </div>
+            <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.4;">
+              This request will become active automatically after the current job is completed.
+            </div>
+            <div class="req-actions-3" style="margin-top:8px;">
+              <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">Remove from Queue</button>
+              <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
             </div>
           </div>
         `;
