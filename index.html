@@ -2417,8 +2417,7 @@
             }
           }
 
-          // Customer-side accepted alert removed as requested
-
+          // കസ്റ്റമറുടെ റിക്വസ്റ്റ് വർക്കർ ACCEPTED ആക്കിയാൽ കസ്റ്റമർക്ക് ലൈവ് അലർട്ട് കാണിക്കുക
           const myCustPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/\D/g, "");
           if (myCustPhone && Object.keys(lastKnownReqStatuses).length > 0) {
             const newlyAccepted = cloudReqs.find(r => {
@@ -2777,7 +2776,6 @@
           </div>
         </div>
         <div id="workerOwnIdCardBox"></div>
-        <button type="button" class="btn" style="margin-top:8px;width:100%;" onclick="openDeviceBatterySettings()">🔋 Battery / Lock Screen Settings</button>
       </div>
 
       <div class="dashboard-panel">
@@ -3015,7 +3013,6 @@
         </div>
       </div>
 
-      <div id="previousWorkerConnectBox" style="margin-bottom:10px;"></div>
       <div id="customerTrackResults"></div>
     </div>
   </div>
@@ -5299,19 +5296,11 @@
             }
           </div>
           ${
-            (st === "ACCEPTED" || st === "QUEUED")
+            st === "ACCEPTED"
               ? `
-                <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-                  <div style="background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:10px;padding:7px 9px;">
-                    <div style="font-size:10px;font-weight:800;color:#1e40af;">▶️ Start Work OTP</div>
-                    <div style="font-size:10px;color:#3b82f6;font-weight:700;">Share before starting</div>
-                    <div style="margin-top:3px;font-size:15px;font-weight:900;letter-spacing:2px;color:#1e3a8a;background:#dbeafe;padding:2px 8px;border-radius:7px;display:inline-block;">${r.startOtp || "----"}</div>
-                  </div>
-                  <div style="background:#ecfdf5;border:1.5px dashed #10b981;border-radius:10px;padding:7px 9px;">
-                    <div style="font-size:10px;font-weight:800;color:#065f46;">🔐 Completion OTP</div>
-                    <div style="font-size:10px;color:#059669;font-weight:700;">Share after work</div>
-                    <div style="margin-top:3px;font-size:15px;font-weight:900;letter-spacing:2px;color:#022c22;background:#d1fae5;padding:2px 8px;border-radius:7px;display:inline-block;">${r.completionOtp || "----"}</div>
-                  </div>
+                <div style="margin-top:8px;background:#ecfdf5;border:1.5px dashed #10b981;border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;font-weight:800;color:#065f46;">🔐 Completion OTP (Share after work):</span>
+                  <span style="font-size:15px;font-weight:900;letter-spacing:2px;color:#022c22;background:#d1fae5;padding:2px 9px;border-radius:7px;">${r.completionOtp || "----"}</span>
                 </div>
               `
               : ""
@@ -5334,55 +5323,6 @@
         ${inlineMapHtml}
       `;
     }
-
-
-    window.renderPreviousWorkerOption = function(phoneDigits) {
-      const box = document.getElementById("previousWorkerConnectBox");
-      if (!box) return;
-      const cleanPhone = String(phoneDigits || "").replace(/\D/g, "");
-      const pastReqs = requests.filter(r => {
-        const rp = String(r.custPhone || "").replace(/\D/g, "");
-        const st = String(r.status || "").toUpperCase();
-        const matchP = !cleanPhone || cleanPhone.length < 4 || rp.includes(cleanPhone) || cleanPhone.includes(rp);
-        return matchP && r.workerId && (st === "COMPLETED" || st === "ACCEPTED" || st === "QUEUED");
-      });
-      if (!pastReqs.length) {
-        box.innerHTML = "";
-        return;
-      }
-      const latestPast = pastReqs[0];
-      const prevWorker = workers.find(w => w.id === latestPast.workerId);
-      if (!prevWorker) {
-        box.innerHTML = "";
-        return;
-      }
-      const isAvail = prevWorker.isOnline !== false;
-      const availBadge = isAvail
-        ? `<span style="background:#dcfce7;color:#065f46;border:1px solid #86efac;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">🟢 Available</span>`
-        : `<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">⚪ Offline</span>`;
-      const statusNote = isAvail
-        ? "Previous worker is available — contact / send request directly to this worker."
-        : "Previous worker is currently offline.";
-
-      box.innerHTML = `
-        <div class="req-card" style="background:#f0fdf4;border:1.5px solid #6ee7b7;margin-bottom:0;padding:10px 12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <strong style="font-size:12.5px;color:#064e3b;">🔁 Previous Worker: ${escapeHtml(prevWorker.name)} (${escapeHtml(prevWorker.cat)})</strong>
-            ${availBadge}
-          </div>
-          <div class="w-sub" style="margin-top:4px;color:#065f46;">${statusNote} • Area: ${escapeHtml(prevWorker.area)}</div>
-          <div class="req-actions-2" style="margin-top:8px;">
-            <button type="button" class="btn btn-request" onclick="connectPreviousWorker('${prevWorker.id}')">🔁 Connect Previous Worker</button>
-            <a class="btn btn-call" href="tel:+${prevWorker.phone}">📞 Contact Worker</a>
-          </div>
-        </div>
-      `;
-    };
-
-    window.connectPreviousWorker = function(workerId) {
-      closeCustomerTrackModal();
-      openRequestModal(workerId);
-    };
 
     window.renderCustomerTrackedOrders = function() {
       const raw = (document.getElementById("trackPhoneInput").value || "").replace(/\D/g, "");
@@ -5428,7 +5368,6 @@
         }
       `;
 
-      renderPreviousWorkerOption(raw);
       box.innerHTML = liveHtml + oldHtml;
     };
 
@@ -5698,23 +5637,6 @@
       } catch (e) {}
     }
 
-    window.openDeviceBatterySettings = function() {
-      try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.openBatterySettings === "function") {
-          window.AndroidBridge.openBatterySettings();
-          return;
-        }
-      } catch (e) {}
-      if (typeof showNicePopup === "function") {
-        showNicePopup({
-          type: "info",
-          badge: "🔋 DEVICE SETTINGS",
-          title: "Battery & Lock Screen Permissions",
-          message: "Please allow Unrestricted Battery usage and Lock Screen alerts for SahaayamGo in your Android Settings so work alerts work reliably."
-        });
-      }
-    };
-
     function stopContinuousAlarm() {
       if (alarmTimer) {
         clearInterval(alarmTimer);
@@ -5749,45 +5671,18 @@
       }, 2200);
     }
 
-      window.pendingWorkerAlertPayload = { title, workAndLocationText, workerId, latestReqId };
-      document.addEventListener("visibilitychange", function onVisWake() {
-        if (!document.hidden && window.pendingWorkerAlertPayload) {
-          const p = window.pendingWorkerAlertPayload;
-          window.pendingWorkerAlertPayload = null;
-          document.removeEventListener("visibilitychange", onVisWake);
-          startContinuousAlarm();
-          document.getElementById("urgentPopupAlert")?.classList.remove("hidden");
-        }
-      });
-
-      function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
+            function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
       startContinuousAlarm();
-      window.pendingWorkerAlertPayload = { title, workAndLocationText, workerId, latestReqId };
 
       try {
         const alertTitle = "New Work Alert";
-        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "New work request received"}`;
+        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "പുതിയ work request വന്നിട്ടുണ്ട്"}`;
         if (window.AndroidBridge) {
           if (typeof window.AndroidBridge.wakeAndOpenApp === "function") {
             window.AndroidBridge.wakeAndOpenApp(alertTitle, alertBody);
-          }
-          if (typeof window.AndroidBridge.showAlert === "function") {
-            window.AndroidBridge.showAlert(alertTitle, alertBody);
-          } else if (typeof window.AndroidBridge.showFullScreenAlert === "function") {
-            window.AndroidBridge.showFullScreenAlert(alertTitle, alertBody);
           } else if (typeof window.AndroidBridge.showNotification === "function") {
             window.AndroidBridge.showNotification(alertTitle, alertBody);
           }
-        }
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-          window.Capacitor.Plugins.LocalNotifications.schedule({
-            notifications: [{
-              title: alertTitle,
-              body: alertBody,
-              id: Math.floor(Date.now() % 2147483647),
-              sound: "default"
-            }]
-          }).catch(() => {});
         }
       } catch (e) {}
 
@@ -5854,27 +5749,17 @@
       try { window.focus(); } catch (e) {}
 
       const box = document.getElementById("urgentPopupBox");
-      if (box) box.classList.add("accepted-alert");
-      const badgeEl = document.getElementById("popupBadgeText");
-      if (badgeEl) badgeEl.textContent = "✅ Work Request Accepted";
-      const titleEl = document.getElementById("popupAlertTitle");
-      if (titleEl) titleEl.textContent = "Work Request Accepted";
-      const bodyEl = document.getElementById("popupAlertBody");
-      if (bodyEl) {
-        bodyEl.textContent = `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
-      }
-      const actionEl = document.getElementById("popupActionRow");
-      if (actionEl) {
-        actionEl.innerHTML = `
-          <button class="btn btn-accept" onclick="openTrackAfterAccept('${reqObj.custPhone}')">📋 Track Request</button>
-          <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Close</button>
-        `;
-      }
-      const alertEl = document.getElementById("urgentPopupAlert");
-      if (alertEl) {
-        alertEl.dataset.latestReqId = "";
-        alertEl.classList.remove("hidden");
-      }
+      box.classList.add("accepted-alert");
+      document.getElementById("popupBadgeText").textContent = "✅ Work Request Accepted";
+      document.getElementById("popupAlertTitle").textContent = "Work Request Accepted";
+      document.getElementById("popupAlertBody").textContent =
+        `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
+      document.getElementById("popupActionRow").innerHTML = `
+        <button class="btn btn-accept" onclick="openTrackAfterAccept('${reqObj.custPhone}')">📋 Track Request</button>
+        <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Close</button>
+      `;
+      document.getElementById("urgentPopupAlert").dataset.latestReqId = "";
+      document.getElementById("urgentPopupAlert").classList.remove("hidden");
     }
 
     window.openTrackAfterAccept = function(custPhone) {
@@ -6279,8 +6164,6 @@
         custTargetLatLng: fallbackCustPt,
         note,
         status: "PENDING",
-        startOtp: String(Math.floor(1000 + Math.random() * 9000)),
-        workStarted: false,
         completionOtp: String(Math.floor(1000 + Math.random() * 9000)),
         ratingGiven: 0,
         reviewText: "",
@@ -6361,31 +6244,12 @@
     }
 
     let pendingOtpReqId = "";
-    let pendingOtpMode = "COMPLETE"; // "START" or "COMPLETE"
 
-    window.openOtpVerifyModal = function(reqId, mode = "COMPLETE") {
+    window.openOtpVerifyModal = function(reqId) {
       pendingOtpReqId = reqId;
-      pendingOtpMode = mode === "START" ? "START" : "COMPLETE";
       const modal = document.getElementById("otpVerifyModal");
       const inp = document.getElementById("otpModalInput");
       const err = document.getElementById("otpModalError");
-      const badgeEl = document.getElementById("otpModalBadge");
-      const titleEl = document.getElementById("otpModalTitle");
-      const descEl = document.getElementById("otpModalDesc");
-      const subBtn = document.getElementById("otpModalSubmitBtn");
-
-      if (pendingOtpMode === "START") {
-        if (badgeEl) badgeEl.textContent = "▶️ START WORK OTP";
-        if (titleEl) titleEl.textContent = "Verify Start Work OTP";
-        if (descEl) descEl.textContent = "Enter the 4-digit Start Work OTP from the customer before starting work.";
-        if (subBtn) subBtn.textContent = "▶️ Start Work";
-      } else {
-        if (badgeEl) badgeEl.textContent = "🔐 COMPLETION OTP";
-        if (titleEl) titleEl.textContent = "Verify Completion OTP";
-        if (descEl) descEl.textContent = "Enter the 4-digit Completion OTP from the customer after finishing work.";
-        if (subBtn) subBtn.textContent = "✔ Verify & Complete";
-      }
-
       if (err) { err.style.display = "none"; err.textContent = ""; }
       if (inp) inp.value = "";
       if (modal) modal.style.display = "flex";
@@ -6394,19 +6258,8 @@
 
     window.closeOtpVerifyModal = function() {
       pendingOtpReqId = "";
-      pendingOtpMode = "COMPLETE";
       const modal = document.getElementById("otpVerifyModal");
       if (modal) modal.style.display = "none";
-    };
-
-    window.startWorkWithOtp = function(reqId) {
-      const r = requests.find(x => x.id === reqId);
-      if (!r) return;
-      if (!r.startOtp) {
-        r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
-        persist();
-      }
-      openOtpVerifyModal(reqId, "START");
     };
 
     window.submitOtpVerifyModal = function() {
@@ -6416,33 +6269,9 @@
       if (!r || !inp) return;
 
       const entered = String(inp.value || "").trim();
-      if (pendingOtpMode === "START") {
-        const expectedStart = String(r.startOtp || "").trim();
-        if (entered.length !== 4 || entered !== expectedStart) {
-          if (err) {
-            err.textContent = "Wrong 4-digit Start Work OTP. Check with the customer.";
-            err.style.display = "block";
-          }
-          return;
-        }
-        r.workStarted = true;
-        r.startedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
-        closeOtpVerifyModal();
-        persist();
-        syncWorkerSection();
-        showNicePopup({
-          type: "success",
-          badge: "▶️ WORK STARTED",
-          title: "Start Work OTP Verified!",
-          message: "Work access granted. You can now proceed with the work and verify Completion OTP when done."
-        });
-        return;
-      }
-
       if (entered.length !== 4 || entered !== String(r.completionOtp).trim()) {
         if (err) {
-          err.textContent = "Wrong 4-digit Completion OTP. Check with the customer.";
+          err.textContent = "⚠️ Wrong 4-digit OTP. Please check with the customer.";
           err.style.display = "block";
         }
         return;
@@ -6460,10 +6289,16 @@
       if (nextQueued) {
         nextQueued.status = "ACCEPTED";
         nextQueued.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!nextQueued.startOtp) nextQueued.startOtp = String(Math.floor(1000 + Math.random() * 9000));
         if (!nextQueued.completionOtp) nextQueued.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        nextQueued.customerNotified = true;
         nextQueued.liveTrackingReady = true;
         captureLiveWorkerGpsForAccept(nextQueued, () => syncWorkerSection());
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("SahaayamGo: Worker is on the way!", {
+            body: `${nextQueued.workerName} finished the previous job and started heading to ${nextQueued.location}. Live tracking is now active.`
+          });
+        }
       }
 
       persist();
@@ -6473,8 +6308,8 @@
         badge: "🏁 WORK COMPLETED",
         title: "Work Marked Completed!",
         message: nextQueued
-          ? `Completion OTP verified! Next queued request (${nextQueued.custName}) is now Active.`
-          : "Completion OTP verified successfully. Customer can now rate your service."
+          ? `OTP verified! Next queued job (${nextQueued.custName}) is now Active and customer has been notified for Live Tracking.`
+          : "OTP verified successfully. The customer can now rate your service."
       });
     };
 
@@ -6495,14 +6330,13 @@
             type: "warn",
             badge: "⚠️ QUEUE FULL",
             title: "Maximum 3 Queued Jobs",
-            message: "You can keep 1 active job and up to 3 queued requests at a time."
+            message: "ഒരേസമയം 1 Active ജോലിയും പരമാവധി 3 Queued Pending ജോലികളും മാത്രമേ സ്വീകരിക്കാനാകൂ."
           });
           return;
         }
         r.status = "QUEUED";
         r.queuedOrder = Date.now();
         r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!r.startOtp) r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
         if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
         persist();
         if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
@@ -6511,13 +6345,12 @@
           type: "success",
           badge: "🕒 ADDED TO QUEUE",
           title: `Added as Queued #${queuedJobs.length + 1}`,
-          message: `Added to your queue (#${queuedJobs.length + 1}). It will move to Active once your current job is completed.`
+          message: "നിലവിലെ ജോലി Completed ആകുമ്പോൾ അടുത്ത കസ്റ്റമർക്ക് നോട്ടിഫിക്കേഷൻ പോയി Live Tracking ആരംഭിക്കും."
         });
         return;
       }
 
       r.status = "ACCEPTED";
-      if (!r.startOtp) r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
       if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
       r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       r.liveTrackingReady = true;
@@ -6609,16 +6442,8 @@
             <div style="margin-top:7px;">
               <a href="${navHref}" data-auto-map-req="${r.id}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Go to customer location</a>
             </div>
-            <div class="req-actions-2" style="margin-top:8px;">
-              ${
-                !r.workStarted
-                  ? `<button type="button" class="btn btn-accept" onclick="startWorkWithOtp('${r.id}')">▶️ Start Work (OTP)</button>
-                     <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>`
-                  : `<span class="status-pill status-accepted" style="margin-top:0;display:flex;align-items:center;justify-content:center;">▶ Work Started</span>
-                     <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete Work</button>`
-              }
-            </div>
-            <div class="req-actions-2" style="margin-top:6px;">
+            <div class="req-actions-3">
+              <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
               <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
               <button type="button" class="btn btn-wa" onclick="openWhatsApp('${r.custPhone}', '${waMsg}')">💬 WA</button>
             </div>
@@ -6637,13 +6462,9 @@
             <strong>Location:</strong> ${r.location}<br/>
             <strong>Phone:</strong> +${r.custPhone}
           </div>
-          <span class="status-pill ${st === "QUEUED" ? "status-accepted" : "status-pending"}">${st === "QUEUED" ? "🕒 Queued Request" : "⏳ New Work Alert"}</span>
+          <span class="status-pill status-pending">⏳ New Work Alert</span>
           <div class="req-actions-3">
-            ${
-              st === "QUEUED"
-                ? `<button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>`
-                : `<button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>`
-            }
+            <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
             <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
             <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
           </div>
@@ -7062,20 +6883,20 @@
     </script>
 
 
-<!-- SahaayamGo 4-Digit Start & Completion OTP Modal -->
+<!-- SahaayamGo 4-Digit Completion OTP Modal -->
 <div id="otpVerifyModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#ffffff;width:100%;max-width:340px;border-radius:18px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);text-align:center;border:1.5px solid #e2e8f0;">
-    <div id="otpModalBadge" style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid #a7f3d0;">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid #a7f3d0;">
       🔐 COMPLETION OTP
     </div>
-    <h3 id="otpModalTitle" style="margin:10px 0 4px;font-size:18px;color:#0f172a;font-weight:900;">Verify 4-Digit OTP</h3>
-    <p id="otpModalDesc" style="margin:0 0 14px;font-size:12px;color:#475569;">Enter the 4-digit OTP shown on the customer's Track Request card.</p>
+    <h3 style="margin:10px 0 4px;font-size:18px;color:#0f172a;font-weight:900;">Verify 4-Digit OTP</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:#475569;">കസ്റ്റമറുടെ Track Request കാർഡിൽ കാണുന്ന 4-digit OTP നൽകുക.</p>
     <input id="otpModalInput" type="tel" maxlength="4" inputmode="numeric" placeholder="••••"
       style="width:180px;text-align:center;font-size:28px;font-weight:900;letter-spacing:10px;padding:10px 12px;border:2px solid #10b981;border-radius:12px;outline:none;color:#022c22;background:#f0fdf4;" />
     <div id="otpModalError" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#b91c1c;"></div>
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button type="button" onclick="closeOtpVerifyModal()" style="flex:1;padding:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;font-weight:800;cursor:pointer;">Cancel</button>
-      <button id="otpModalSubmitBtn" type="button" onclick="submitOtpVerifyModal()" style="flex:1;padding:11px;border:none;background:#10b981;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;">✔ Verify & Complete</button>
+      <button type="button" onclick="submitOtpVerifyModal()" style="flex:1;padding:11px;border:none;background:#10b981;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;">✔ Verify & Complete</button>
     </div>
   </div>
 </div>
