@@ -2259,6 +2259,17 @@
       max-height: 180px;
       overflow-y: auto;
     }
+    #extraAreaOptions {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      background: #fff;
+      padding: 4px;
+    }
+    #extraAreaOptions .top-area-option { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; }
+    #extraAreaOptions .top-area-option:last-child { border-bottom: 0; }
+    #extraAreaDdTriggerBtn:disabled { opacity: .55; cursor: not-allowed; }
 
     /* Admin Control Panel Tabs & Bulk Actions */
     .admin-tabs {
@@ -2866,7 +2877,7 @@
               onclick="toggleExtraAreasPanel()"
               style="width:100%;text-align:left;background:#ecfdf5;color:#065f46;border:1.5px dashed #6ee7b7;border-radius:10px;padding:8px 11px;font-size:11.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;"
             >
-              <span>+ Additional Service Areas (Dropdown, Optional)</span>
+              <span>＋ Add more service areas (Optional)</span>
               <span id="toggleExtraAreasArrow">▼</span>
             </button>
             <div id="extraAreasPanel" class="hidden" style="margin-top:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:9px;">
@@ -2877,7 +2888,7 @@
                 class="custom-select-trigger"
                 style="margin-bottom:6px;"
               >
-                <span id="extraAreaDdTriggerLabel">📍 Select service area from dropdown</span>
+                <span id="extraAreaDdTriggerLabel">📍 Select your main area first</span>
                 <span>▼</span>
               </button>
               <div id="extraAreaDropdownMenu" class="custom-select-menu hidden" style="margin-top:0;margin-bottom:6px;">
@@ -2886,13 +2897,14 @@
                     type="text"
                     id="extraAreaSearch"
                     class="top-dd-search-input"
-                    placeholder="🔍 Search town / district..."
+                    placeholder="🔍 Search areas in your district..."
                     autocomplete="off"
                     oninput="renderExtraAreaDropdown()"
                   />
                 </div>
                 <div id="extraAreaOptions" class="top-dd-list"></div>
               </div>
+              <div id="extraAreaHint" style="font-size:11px;color:#64748b;font-weight:600;line-height:1.4;margin:2px 1px 8px;">Choose your main service area above. You can then add other places from the same district.</div>
               <div id="regServiceAreaChips" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
               <input type="hidden" id="regServiceAreasJson" value="[]" />
             </div>
@@ -4188,6 +4200,8 @@
     window.selectRegAreaOption = function(val) {
       setRegAreaSelection(val);
       closeAllCustomMenus();
+      if (typeof window.syncExtraAreasToDistrict === 'function') window.syncExtraAreasToDistrict();
+      if (typeof window.renderExtraAreaDropdown === 'function') window.renderExtraAreaDropdown();
     };
 
     function populateLocationDropdowns() {
@@ -4429,6 +4443,17 @@
       if (extraMenu) extraMenu.classList.add("hidden");
       if (extraSearch) extraSearch.value = "";
       if (extraArrow) extraArrow.textContent = "▼";
+      // Keep Additional Service Areas in sync with the normal form refresh/reset.
+      // Clear any stale search/selection and restore the disabled default state.
+      const extraLabel = document.getElementById("extraAreaDdTriggerLabel");
+      const extraTrigger = document.getElementById("extraAreaDdTriggerBtn");
+      const extraOptions = document.getElementById("extraAreaOptions");
+      if (extraLabel) extraLabel.textContent = "📍 Select your main area first";
+      if (extraTrigger) extraTrigger.disabled = true;
+      if (extraOptions) extraOptions.innerHTML = "";
+      if (typeof window.syncExtraAreasToDistrict === "function") {
+        window.syncExtraAreasToDistrict();
+      }
       clearAllRegistrationErrors();
     }
 
@@ -6804,77 +6829,76 @@
         "Kannur": ["Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty", "Panoor", "Thavakkara", "Payyambalam", "Kuthuparamba", "Mahe", "Valapattanam"],
         "Kasaragod": ["Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Bekal", "Udma", "Cheruvathur", "Trikarpur"]
       };
-      const openDistricts = new Set(["Palakkad"]);
-
-      window.toggleDistAccordion = function(dist) {
-        if (openDistricts.has(dist)) openDistricts.delete(dist);
-        else openDistricts.add(dist);
-        window.renderExtraAreaDropdown();
-      };
-
-      window.selectAllInDistrict = function(e, dist) {
-        e.stopPropagation();
-        const places = DISTRICT_WISE_AREAS[dist] || [];
-        const current = getAreas();
-        const allSelected = places.every(p => current.some(c => c.toLowerCase() === p.toLowerCase()));
-        let next;
-        if (allSelected) {
-          const rem = new Set(places.map(p => p.toLowerCase()));
-          next = current.filter(c => !rem.has(c.toLowerCase()));
-        } else {
-          next = current.concat(places);
+      function getSelectedDistrict() {
+        const selected = String(document.getElementById('regAreaSelect')?.value || document.getElementById('regArea')?.value || '').trim().toLowerCase();
+        if (!selected) return '';
+        for (const [district, places] of Object.entries(DISTRICT_WISE_AREAS)) {
+          if (places.some(place => String(place).toLowerCase() === selected)) return district;
         }
-        setAreas(next);
-        window.renderExtraAreaDropdown();
+        return '';
+      }
+
+      window.syncExtraAreasToDistrict = function syncExtraAreasToDistrict() {
+        const district = getSelectedDistrict();
+        const allowed = (DISTRICT_WISE_AREAS[district] || []).map(x => x.toLowerCase());
+        const kept = getAreas().filter(area => allowed.includes(String(area).toLowerCase()) && String(area).toLowerCase() !== String(document.getElementById('regAreaSelect')?.value || '').toLowerCase());
+        setAreas(kept);
+        const label = document.getElementById('extraAreaDdTriggerLabel');
+        const hint = document.getElementById('extraAreaHint');
+        const trigger = document.getElementById('extraAreaDdTriggerBtn');
+        if (label) label.textContent = district ? `📍 Add areas in ${district}` : '📍 Select your main area first';
+        if (hint) hint.textContent = district
+          ? `Only places in ${district} are shown. Select the areas where you can provide service.`
+          : 'Choose your main service area from the dropdown above. Additional areas will then appear from that same district.';
+        if (trigger) trigger.disabled = !district;
+        const menu = document.getElementById('extraAreaDropdownMenu');
+        if (!district && menu) menu.classList.add('hidden');
+        return district;
       };
+
+      window.toggleDistAccordion = function() {};
+      window.selectAllInDistrict = function(e) { if (e) e.stopPropagation(); };
 
       window.renderExtraAreaDropdown = function() {
         const box = document.getElementById('extraAreaOptions');
         const inp = document.getElementById('extraAreaSearch');
         if (!box) return;
+        const district = syncExtraAreasToDistrict();
+        if (!district) {
+          box.innerHTML = '<div class="top-area-empty">Please select your main service area first.</div>';
+          return;
+        }
         const q = inp ? String(inp.value || '').trim().toLowerCase() : '';
+        const places = (DISTRICT_WISE_AREAS[district] || []).filter(place => place.toLowerCase() !== String(document.getElementById('regAreaSelect')?.value || '').toLowerCase());
         const selected = getAreas().map(a => a.toLowerCase());
-
-        let outHtml = '';
-        Object.keys(DISTRICT_WISE_AREAS).forEach(dist => {
-          const places = DISTRICT_WISE_AREAS[dist];
-          const filtered = q ? places.filter(p => p.toLowerCase().includes(q) || dist.toLowerCase().includes(q)) : places;
-          if (!filtered.length) return;
-          const isOpen = q ? true : openDistricts.has(dist);
-          const selCount = places.filter(p => selected.includes(p.toLowerCase())).length;
-          const escDist = dist.replace(/'/g, "\\'");
-          outHtml += `
-            <div class="dist-acc-group">
-              <div class="dist-acc-head" onclick="toggleDistAccordion('${escDist}')">
-                <span>${isOpen ? '▼' : '▶'} ${dist} (${selCount}/${places.length})</span>
-                <button type="button" class="dist-select-all-btn" onclick="selectAllInDistrict(event, '${escDist}')">${selCount === places.length ? 'Clear' : 'Select All'}</button>
-              </div>
-              ${isOpen ? `<div class="dist-acc-body">` + filtered.map(loc => {
-                const active = selected.includes(loc.toLowerCase());
-                const esc = String(loc).replace(/'/g, "\\'");
-                return `<div class="top-area-option ${active ? 'active' : ''}" onclick="selectExtraServiceArea('${esc}')"><span>📍 ${loc}</span><span>${active ? '✓' : '+'}</span></div>`;
-              }).join('') + `</div>` : ''}
-            </div>
-          `;
-        });
-        box.innerHTML = outHtml || `<div class="top-area-empty">No matching district or location</div>`;
+        const filtered = places.filter(place => !q || place.toLowerCase().includes(q));
+        box.innerHTML = filtered.length ? filtered.map(place => {
+          const active = selected.includes(place.toLowerCase());
+          const esc = String(place).replace(/'/g, "\\'");
+          return `<div class="top-area-option ${active ? 'active' : ''}" onclick="selectExtraServiceArea('${esc}')"><span>📍 ${place}</span><span>${active ? '✓ Selected' : '+ Add'}</span></div>`;
+        }).join('') : '<div class="top-area-empty">No matching areas in this district.</div>';
       };
 
       window.selectExtraServiceArea = function(area) {
+        const district = getSelectedDistrict();
+        const allowed = DISTRICT_WISE_AREAS[district] || [];
+        if (!allowed.some(x => x.toLowerCase() === String(area).toLowerCase())) return;
         const current = getAreas();
         const exists = current.some(a => a.toLowerCase() === String(area).toLowerCase());
-        const next = exists
-          ? current.filter(a => a.toLowerCase() !== String(area).toLowerCase())
-          : current.concat([area]);
+        const next = exists ? current.filter(a => a.toLowerCase() !== String(area).toLowerCase()) : current.concat([area]);
         setAreas(next);
         window.renderExtraAreaDropdown();
       };
 
       window.removeWorkerServiceArea = function(area) {
-        const next = getAreas().filter(a => a !== area);
-        setAreas(next);
+        setAreas(getAreas().filter(a => a !== area));
         window.renderExtraAreaDropdown();
       };
+
+      document.getElementById('regAreaSelect')?.addEventListener('change', window.syncExtraAreasToDistrict);
+      document.getElementById('regArea')?.addEventListener('input', () => {
+        if (!document.getElementById('regAreaSelect')?.value) window.syncExtraAreasToDistrict();
+      });
 
       window.autoRunGoToCustomerMap = function(reqId) {
         if (!reqId || typeof requests === 'undefined') return;
