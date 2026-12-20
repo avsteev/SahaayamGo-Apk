@@ -10,9 +10,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Show SHA fingerprints
-        run: |
-          ./gradlew signingReport
       - name: Checkout repository
         uses: actions/checkout@v5
 
@@ -932,6 +929,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           gradle wrapper --gradle-version 8.7
           chmod +x ./gradlew
+          ./gradlew signingReport
           ./gradlew assembleDebug --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
 
