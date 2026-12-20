@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Show SHA fingerprints
+        run: |
+          ./gradlew signingReport
       - name: Checkout repository
         uses: actions/checkout@v5
 
