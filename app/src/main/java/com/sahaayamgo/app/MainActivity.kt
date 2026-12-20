@@ -10,11 +10,13 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.Settings
 import android.view.WindowManager
 import android.webkit.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,10 +28,21 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var mediaPlayer: MediaPlayer? = null
+    private var isVibrating: Boolean = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ -> }
+
+    private val vibrator: Vibrator by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+            vm.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,8 +55,8 @@ class MainActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             window.addFlags(
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
 
@@ -126,6 +139,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun stopSirenAndVibrationInternal() {
+        if (isVibrating) {
+            vibrator.cancel()
+            isVibrating = false
+        }
+        try {
+            mediaPlayer?.let {
+                if (it.isPlaying) it.stop()
+                it.release()
+            }
+            mediaPlayer = null
+        } catch (_: Exception) { }
+    }
+
     inner class WebAppBridge(private val context: Context) {
 
         @JavascriptInterface
@@ -143,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
-                0,
+                (System.currentTimeMillis() % 100000).toInt(),
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -157,6 +184,7 @@ class MainActivity : AppCompatActivity() {
                 .setContentText(safeMsg)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setSound(soundUri)
                 .setVibrate(longArrayOf(0, 600, 250, 600, 250, 800))
                 .setFullScreenIntent(pendingIntent, true)
@@ -170,25 +198,31 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun wakeAndOpenApp(title: String?, message: String?) {
             showAlert(title, message)
-            runOnUiThread {
+            try {
                 val intent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }
                 context.startActivity(intent)
-            }
+            } catch (_: Exception) { }
+        }
+
+        @JavascriptInterface
+        fun openBatterySettings() {
+            try {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                } else {
+                    Intent(Settings.ACTION_SETTINGS)
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            } catch (_: Exception) { }
         }
     }
 
     inner class WebAppVibrator(private val context: Context) {
-        private val vibrator: Vibrator by lazy {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-                vm.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            }
-        }
 
         @JavascriptInterface
         fun startContinuousSiren() {
@@ -218,16 +252,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun stopContinuousSiren() {
             stop()
-            try {
-                mediaPlayer?.stop()
-                mediaPlayer?.release()
-                mediaPlayer = null
-            } catch (_: Exception) { }
+            stopSirenAndVibrationInternal()
         }
 
         @JavascriptInterface
         fun start(patternMs: Long = 1000) {
             val pattern = longArrayOf(0, 600, 300, 600, 300)
+            isVibrating = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0))
             } else {
@@ -238,16 +269,13 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun stop() {
+            isVibrating = false
             vibrator.cancel()
         }
     }
 
     override fun onDestroy() {
-        try {
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
-            mediaPlayer = null
-        } catch (_: Exception) { }
+        stopSirenAndVibrationInternal()
         super.onDestroy()
     }
 }
