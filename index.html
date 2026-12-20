@@ -3626,8 +3626,6 @@
       }
     }
 
-    let lastRecordedWorkerLatLng = null;
-
     function startLiveWorkerMovementLoop() {
       stopLiveWorkerMovementTimer();
       if (!liveMovePlaying) return;
@@ -3638,37 +3636,12 @@
           liveGpsWatchId = navigator.geolocation.watchPosition(
             pos => {
               if (!liveMovePlaying || !isValidLatLngPair(customerTargetLatLng) || !isValidLatLngPair(workerStartLatLng)) return;
-              const gpsPt = [pos.coords.latitude, pos.coords.longitude];
-
-              // Update map ONLY when worker actually moves >= 15 meters (0.015 km)
-              if (lastRecordedWorkerLatLng) {
-                const movedKm = haversineKm(lastRecordedWorkerLatLng[0], lastRecordedWorkerLatLng[1], gpsPt[0], gpsPt[1]);
-                if (movedKm < 0.015) return;
-              }
-              lastRecordedWorkerLatLng = gpsPt;
               usingRealGpsSignal = true;
+              const gpsPt = [pos.coords.latitude, pos.coords.longitude];
               activeBikeLatLng = gpsPt;
-
               const initialDist = Math.max(0.2, haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], workerStartLatLng[0], workerStartLatLng[1]));
               const curDist = haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], gpsPt[0], gpsPt[1]);
               moveProgressT = Math.max(0.05, Math.min(1, 1 - curDist / initialDist));
-
-              // Trigger Reached Location when within 50m (0.05 km)
-              const r = requests.find(x => x.id === currentTrackedReqId);
-              if (r && curDist <= 0.05 && !r.reachedLocationNotified) {
-                r.reachedLocationNotified = true;
-                r.reachedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                moveProgressT = 1;
-                persist();
-                const moveStatusEl = document.getElementById(`liveMoveStatusText_${r.id}`);
-                if (moveStatusEl) moveStatusEl.textContent = `📍 Reached Location (${r.location})`;
-                if ("Notification" in window && Notification.permission === "granted") {
-                  new Notification("SahaayamGo: Worker Reached!", {
-                    body: `${r.workerName} has reached your location (${r.location}).`
-                  });
-                }
-              }
-
               updateLiveMovementVisuals();
             },
             () => {},
@@ -3676,6 +3649,17 @@
           );
         } catch (e) {}
       }
+
+      liveMoveTimer = setInterval(() => {
+        if (!liveMovePlaying) return;
+        if (moveProgressT < 1) {
+          moveProgressT = Math.min(1, moveProgressT + 0.06);
+        } else {
+          moveProgressT = 0.2;
+        }
+        activeBikeLatLng = interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
+        updateLiveMovementVisuals();
+      }, 1200);
     }
 
     window.toggleLiveWorkerMovement = function() {
@@ -6243,117 +6227,12 @@
       );
     }
 
-    let pendingOtpReqId = "";
-
-    window.openOtpVerifyModal = function(reqId) {
-      pendingOtpReqId = reqId;
-      const modal = document.getElementById("otpVerifyModal");
-      const inp = document.getElementById("otpModalInput");
-      const err = document.getElementById("otpModalError");
-      if (err) { err.style.display = "none"; err.textContent = ""; }
-      if (inp) inp.value = "";
-      if (modal) modal.style.display = "flex";
-      setTimeout(() => { if (inp) inp.focus(); }, 120);
-    };
-
-    window.closeOtpVerifyModal = function() {
-      pendingOtpReqId = "";
-      const modal = document.getElementById("otpVerifyModal");
-      if (modal) modal.style.display = "none";
-    };
-
-    window.submitOtpVerifyModal = function() {
-      const r = requests.find(x => x.id === pendingOtpReqId);
-      const inp = document.getElementById("otpModalInput");
-      const err = document.getElementById("otpModalError");
-      if (!r || !inp) return;
-
-      const entered = String(inp.value || "").trim();
-      if (entered.length !== 4 || entered !== String(r.completionOtp).trim()) {
-        if (err) {
-          err.textContent = "⚠️ Wrong 4-digit OTP. Please check with the customer.";
-          err.style.display = "block";
-        }
-        return;
-      }
-
-      r.status = "COMPLETED";
-      r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      closeOtpVerifyModal();
-
-      // Promote next QUEUED job for the same worker to ACTIVE (ACCEPTED)
-      const nextQueued = requests
-        .filter(x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED")
-        .sort((a, b) => (a.queuedOrder || 0) - (b.queuedOrder || 0))[0];
-
-      if (nextQueued) {
-        nextQueued.status = "ACCEPTED";
-        nextQueued.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!nextQueued.completionOtp) nextQueued.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
-        nextQueued.customerNotified = true;
-        nextQueued.liveTrackingReady = true;
-        captureLiveWorkerGpsForAccept(nextQueued, () => syncWorkerSection());
-
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("SahaayamGo: Worker is on the way!", {
-            body: `${nextQueued.workerName} finished the previous job and started heading to ${nextQueued.location}. Live tracking is now active.`
-          });
-        }
-      }
-
-      persist();
-      syncWorkerSection();
-      showNicePopup({
-        type: "success",
-        badge: "🏁 WORK COMPLETED",
-        title: "Work Marked Completed!",
-        message: nextQueued
-          ? `OTP verified! Next queued job (${nextQueued.custName}) is now Active and customer has been notified for Live Tracking.`
-          : "OTP verified successfully. The customer can now rate your service."
-      });
-    };
-
     window.acceptRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
-
-      const activeJobs = requests.filter(
-        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "ACCEPTED"
-      );
-      const queuedJobs = requests.filter(
-        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED"
-      );
-
-      if (activeJobs.length >= 1) {
-        if (queuedJobs.length >= 3) {
-          showNicePopup({
-            type: "warn",
-            badge: "⚠️ QUEUE FULL",
-            title: "Maximum 3 Queued Jobs",
-            message: "ഒരേസമയം 1 Active ജോലിയും പരമാവധി 3 Queued Pending ജോലികളും മാത്രമേ സ്വീകരിക്കാനാകൂ."
-          });
-          return;
-        }
-        r.status = "QUEUED";
-        r.queuedOrder = Date.now();
-        r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
-        persist();
-        if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
-        syncWorkerSection();
-        showNicePopup({
-          type: "success",
-          badge: "🕒 ADDED TO QUEUE",
-          title: `Added as Queued #${queuedJobs.length + 1}`,
-          message: "നിലവിലെ ജോലി Completed ആകുമ്പോൾ അടുത്ത കസ്റ്റമർക്ക് നോട്ടിഫിക്കേഷൻ പോയി Live Tracking ആരംഭിക്കും."
-        });
-        return;
-      }
-
       r.status = "ACCEPTED";
       if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
       r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      r.liveTrackingReady = true;
       persist();
       if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
 
@@ -6371,7 +6250,27 @@
         r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
         persist();
       }
-      openOtpVerifyModal(reqId);
+      const enteredOtp = window.prompt("Enter 4-digit Completion OTP from customer to finish this work:");
+      if (enteredOtp === null) return;
+      if (String(enteredOtp).trim() !== String(r.completionOtp).trim()) {
+        showNicePopup({
+          type: "warn",
+          badge: "⚠️ INVALID OTP",
+          title: "Wrong Completion OTP",
+          message: "Please ask the customer for the correct 4-digit Completion OTP shown in their Track Request card."
+        });
+        return;
+      }
+      r.status = "COMPLETED";
+      r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      persist();
+      syncWorkerSection();
+      showNicePopup({
+        type: "success",
+        badge: "🏁 WORK COMPLETED",
+        title: "Work Marked Completed!",
+        message: "OTP verified successfully. The customer can now rate your service."
+      });
     };
 
     window.dismissRequestItem = function(reqId) {
@@ -6881,25 +6780,6 @@
       };
     })();
     </script>
-
-
-<!-- SahaayamGo 4-Digit Completion OTP Modal -->
-<div id="otpVerifyModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#ffffff;width:100%;max-width:340px;border-radius:18px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);text-align:center;border:1.5px solid #e2e8f0;">
-    <div style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid #a7f3d0;">
-      🔐 COMPLETION OTP
-    </div>
-    <h3 style="margin:10px 0 4px;font-size:18px;color:#0f172a;font-weight:900;">Verify 4-Digit OTP</h3>
-    <p style="margin:0 0 14px;font-size:12px;color:#475569;">കസ്റ്റമറുടെ Track Request കാർഡിൽ കാണുന്ന 4-digit OTP നൽകുക.</p>
-    <input id="otpModalInput" type="tel" maxlength="4" inputmode="numeric" placeholder="••••"
-      style="width:180px;text-align:center;font-size:28px;font-weight:900;letter-spacing:10px;padding:10px 12px;border:2px solid #10b981;border-radius:12px;outline:none;color:#022c22;background:#f0fdf4;" />
-    <div id="otpModalError" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#b91c1c;"></div>
-    <div style="display:flex;gap:10px;margin-top:16px;">
-      <button type="button" onclick="closeOtpVerifyModal()" style="flex:1;padding:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;font-weight:800;cursor:pointer;">Cancel</button>
-      <button type="button" onclick="submitOtpVerifyModal()" style="flex:1;padding:11px;border:none;background:#10b981;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;">✔ Verify & Complete</button>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>
