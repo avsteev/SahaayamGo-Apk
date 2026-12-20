@@ -597,7 +597,7 @@ jobs:
               swipeRefreshLayout = findViewById(R.id.swipe_refresh);
               webView = findViewById(R.id.webview);
               List<String> neededPermissions = new ArrayList<>();
-              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
               }
               if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -605,13 +605,10 @@ jobs:
               }
               if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.CAMERA);
-                if (Build.VERSION.SDK_INT >= 33 &&
-    ContextCompat.checkSelfPermission(
-        this,
-        Manifest.permission.POST_NOTIFICATIONS
-    ) != PackageManager.PERMISSION_GRANTED) {
-    neededPermissions.add(Manifest.permission.POST_NOTIFICATIONS);
-}
+              }
+              if (Build.VERSION.SDK_INT >= 33 &&
+                  ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                neededPermissions.add(Manifest.permission.POST_NOTIFICATIONS);
               }
               if (!neededPermissions.isEmpty()) {
                 ActivityCompat.requestPermissions(this, neededPermissions.toArray(new String[0]), PERMISSION_REQUEST_CODE);
