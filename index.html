@@ -30,11 +30,13 @@
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
       --shadow-card: 0 8px 20px rgba(15, 23, 42, 0.05);
     }
+
     * {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -44,6 +46,7 @@
       background: var(--bg);
       color: var(--text-main);
     }
+
     /* Pre-Splash Logo Zoom Intro */
     #preSplashIntro {
       position: fixed;
@@ -94,6 +97,7 @@
       object-fit: cover;
       border-radius: 24px;
     }
+
     /* Splash Screen */
     #splash {
       position: fixed;
@@ -220,6 +224,7 @@
       color: rgba(236, 253, 245, 0.85);
       margin-top: 1.5px;
     }
+
     /* Popups */
     .app-info-overlay {
       position: fixed;
@@ -358,6 +363,7 @@
       color: var(--text-main);
       margin-top: 1px;
     }
+
     /* Inline Error Marking */
     .field-error-border {
       border-color: var(--danger) !important;
@@ -371,6 +377,7 @@
       margin-top: 4px;
       line-height: 1.3;
     }
+
     /* Top Bar */
     .topbar {
       background: rgba(255, 255, 255, 0.98);
@@ -555,6 +562,7 @@
       white-space: nowrap;
       line-height: 1.1;
     }
+
     /* Custom Select & Popups */
     .custom-select-wrap {
       position: relative;
@@ -597,6 +605,7 @@
       z-index: 120;
       color: var(--text-main);
     }
+
     .popup-alert-overlay {
       position: fixed;
       inset: 0;
@@ -655,12 +664,14 @@
       line-height: 1.45;
       margin-bottom: 16px;
     }
+
     /* Main Container */
     .container {
       padding: 10px 10px 76px;
       max-width: 680px;
       margin: 0 auto;
     }
+
     /* Sleek & Compact Hero Banner */
     .hero-banner {
       position: relative;
@@ -764,6 +775,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
     /* Simple Trust Strip */
     .mini-trust-grid {
       display: grid;
@@ -791,6 +803,7 @@
       color: var(--text-sub);
       margin-top: 2px;
     }
+
     /* Track Strip */
     .track-strip {
       background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
@@ -852,6 +865,7 @@
       gap: 4px;
       box-shadow: 0 3px 8px rgba(29, 78, 216, 0.2);
     }
+
     /* Live Map Box directly below clicked request */
     .live-map-panel {
       background: #f8fafc;
@@ -976,6 +990,7 @@
       font-size: 11px;
       font-weight: 800;
     }
+
     /* Collapsible Live Active & Old History Sections */
     .collapsible-section-btn {
       width: 100%;
@@ -1030,6 +1045,7 @@
       color: #ffffff;
       border-color: #064e3b;
     }
+
     /* Star Rating Box inside Track Modal */
     .rating-box {
       margin-top: 9px;
@@ -1070,6 +1086,7 @@
       outline: none;
       margin-bottom: 6px;
     }
+
     /* Compact Dashboard & Categories */
     .dashboard-panel {
       background: var(--card);
@@ -1101,6 +1118,7 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1148,7 +1166,9 @@
       line-height: 1.2;
       color: var(--text-main);
     }
+
     .hidden { display: none !important; }
+
     .view-header {
       display: flex;
       align-items: center;
@@ -1178,6 +1198,7 @@
       flex: 1;
       text-align: right;
     }
+
     .cat-group-label {
       font-size: 11.5px;
       font-weight: 800;
@@ -1188,6 +1209,7 @@
       border-radius: 10px;
       margin: 10px 0 8px;
     }
+
     /* Worker Login & Enhanced Register Form */
     .login-box {
       background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
@@ -1272,6 +1294,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
     .reg-hero-strip {
       background: linear-gradient(125deg, #022c22 0%, #064e3b 55%, #059669 100%);
       color: #ffffff;
@@ -1335,6 +1358,7 @@
       font-weight: 800;
       color: var(--text-main);
     }
+
     /* Admin & Cards */
     .admin-box {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -1409,6 +1433,7 @@
       margin-bottom: 8px;
       font-size: 11.5px;
     }
+
     .id-card {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid #cbd5e1;
@@ -1565,6 +1590,7 @@
       color: var(--text-main);
       line-height: 1.38;
     }
+
     .id-card.compact-self-id .id-card-banner {
       padding: 6px 11px;
     }
@@ -1576,6 +1602,7 @@
       height: 54px;
       font-size: 18px;
     }
+
     .req-card, .form-card {
       background: var(--card);
       border: 1px solid #cbd5e1;
@@ -1689,6 +1716,7 @@
       color: #475569;
       border-color: #cbd5e1;
     }
+
     .status-pill {
       display: inline-block;
       padding: 2.5px 8px;
@@ -1713,6 +1741,7 @@
       background: var(--danger-soft);
       color: var(--danger);
     }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1732,6 +1761,7 @@
       max-height: 90vh;
       overflow-y: auto;
     }
+
     /* Pull-down drawer tracker sheet */
     #customerTrackModal {
       align-items: flex-end;
@@ -1792,6 +1822,7 @@
       margin-bottom: 10px;
       touch-action: none;
     }
+
     .form-group {
       margin-bottom: 10px;
     }
@@ -1857,6 +1888,7 @@
     .submit-btn:active {
       transform: scale(0.99);
     }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
@@ -1900,6 +1932,7 @@
       font-weight: 800;
       line-height: 1.15;
     }
+
     /* === Enhanced SahaayamGo Verified Worker ID Card (Matches Live Demo) === */
     .sg-id-card {
       background: #ffffff;
@@ -2186,6 +2219,7 @@
       border-color: #fecaca;
       color: #dc2626;
     }
+
     /* District-wise Accordion in Additional Service Areas */
     .dist-acc-group {
       border: 1px solid #e2e8f0;
@@ -2225,6 +2259,7 @@
       max-height: 180px;
       overflow-y: auto;
     }
+
     /* Admin Control Panel Tabs & Bulk Actions */
     .admin-tabs {
       display: grid;
@@ -2275,7 +2310,9 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
   </style>
+
   <!-- Firebase Realtime Database Integration (Compat SDK v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2299,9 +2336,11 @@
     let lastKnownReqIds = new Set();
     let lastKnownReqStatuses = {};
     const KEY_LAST_CUST_PHONE = "sahaayamgo_last_cust_phone_v1";
+
     function isFirebaseConfigured() {
       return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
     }
+
     function initFirebaseSync() {
       if (!isFirebaseConfigured()) {
         console.warn("SahaayamGo: Firebase Config ഇതുവരെ സെറ്റ് ചെയ്തിട്ടില്ല. തൽക്കാലം localStorage ഉപയോഗിക്കുന്നു.");
@@ -2314,6 +2353,7 @@
         fbDb = firebase.database();
         fbReady = true;
         console.log("SahaayamGo: Firebase Realtime Database കണക്റ്റ് ചെയ്തു ✅");
+
         // 1) Workers തത്സമയം സിങ്ക് ചെയ്യുന്നു
         fbDb.ref("sahaayamgo/workers").on("value", (snapshot) => {
           const val = snapshot.val();
@@ -2347,6 +2387,7 @@
           }
           fbSyncingFromCloud = false;
         });
+
         // 2) Work Requests തത്സമയം സിങ്ക് ചെയ്യുന്നു (ലൈവ് അലർട്ട് ഉൾപ്പെടെ)
         fbDb.ref("sahaayamgo/requests").on("value", (snapshot) => {
           const val = snapshot.val();
@@ -2358,6 +2399,7 @@
             const tb = Number(String(b.id || "").replace(/\D/g, "")) || 0;
             return tb - ta;
           });
+
           // പുതിയ PENDING റിക്വസ്റ്റ് വന്നാൽ അലർട്ട് കാണിക്കുക (ഇനിഷ്യൽ ലോഡിന് ശേഷം)
           if (lastKnownReqIds.size > 0 && activeWorkerId) {
             const newPending = cloudReqs.find(
@@ -2374,7 +2416,9 @@
               );
             }
           }
-          // കസ്റ്റമറുടെ റിക്വസ്റ്റ് വർക്കർ ACCEPTED ആക്കിയാൽ കസ്റ്റമർക്ക് ലൈവ് അലർട്ട് കാണിക്കുക
+
+          // Customer-side accepted alert removed as requested
+
           const myCustPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/\D/g, "");
           if (myCustPhone && Object.keys(lastKnownReqStatuses).length > 0) {
             const newlyAccepted = cloudReqs.find(r => {
@@ -2389,11 +2433,13 @@
               triggerCustomerAcceptedAlert(newlyAccepted);
             }
           }
+
           requests = cloudReqs;
           lastKnownReqIds = new Set(requests.map(r => r.id));
           lastKnownReqStatuses = {};
           requests.forEach(r => { if (r && r.id) lastKnownReqStatuses[r.id] = String(r.status || "PENDING").toUpperCase(); });
           try { localStorage.setItem(KEY_REQUESTS, JSON.stringify(requests)); } catch (e) {}
+
           if (typeof syncWorkerSection === "function") {
             const regView = document.getElementById("registerView");
             if (regView && !regView.classList.contains("hidden")) syncWorkerSection();
@@ -2407,16 +2453,19 @@
           }
           fbSyncingFromCloud = false;
         });
+
       } catch (err) {
         console.error("Firebase init error:", err);
       }
     }
+
     function pushStateToFirebase() {
       if (!fbReady || !fbDb || fbSyncingFromCloud) return;
       try {
         const workersMap = {};
         (workers || []).forEach(w => { if (w && w.id) workersMap[w.id] = w; });
         fbDb.ref("sahaayamgo/workers").set(workersMap).catch(e => console.error("Workers sync err:", e));
+
         const reqsMap = {};
         (requests || []).forEach(r => { if (r && r.id) reqsMap[r.id] = r; });
         fbDb.ref("sahaayamgo/requests").set(reqsMap).catch(e => console.error("Requests sync err:", e));
@@ -2424,18 +2473,22 @@
         console.error("Firebase push error:", e);
       }
     }
+
     window.addEventListener("load", () => {
       setTimeout(initFirebaseSync, 600);
     });
   </script>
+
 </head>
 <body>
+
   <!-- Pre-Splash Zoom Logo Screen -->
   <div id="preSplashIntro">
     <div class="pre-splash-logo-box">
       <img src="./logo.png?v=2" alt="SahaayamGo Logo" />
     </div>
   </div>
+
   <!-- Splash Screen -->
   <div id="splash">
     <div class="splash-ring">
@@ -2452,11 +2505,13 @@
       </div>
       <div id="splashCountdownTxt" class="splash-countdown-txt">6s</div>
     </div>
+
     <div class="splash-bottom-credit">
       <div class="splash-ver-heart">Version 1.0.1 • Crafted with ❤️</div>
       <div class="splash-by-line">by STEEVIN</div>
     </div>
   </div>
+
   <!-- App Welcome Popup Box (Matches Uploaded Screenshot) -->
   <div id="appInfoPopup" class="app-info-overlay hidden" onclick="closeAppInfoPopup()">
     <div class="app-info-box" onclick="event.stopPropagation()">
@@ -2476,6 +2531,7 @@
       <button type="button" class="submit-btn" onclick="closeAppInfoPopup()">Close and continue</button>
     </div>
   </div>
+
   <!-- Stylish Custom Popup Modal -->
   <div id="niceAlertModal" class="app-info-overlay hidden" onclick="closeNiceAlert()">
     <div class="app-info-box" id="niceAlertBox" onclick="event.stopPropagation()">
@@ -2489,6 +2545,7 @@
       <button type="button" class="submit-btn" id="niceAlertOkBtn" onclick="closeNiceAlert()">OK</button>
     </div>
   </div>
+
   <div id="urgentPopupAlert" class="popup-alert-overlay hidden" onclick="dismissPopupAndStopAlarm()">
     <div class="popup-alert-box" id="urgentPopupBox" onclick="event.stopPropagation()">
       <div class="alert-top-badge" id="popupBadgeText">🔔 New Work Alert</div>
@@ -2500,6 +2557,7 @@
       </div>
     </div>
   </div>
+
   <!-- Top Bar -->
   <div class="topbar">
     <div class="brand-wrap">
@@ -2511,6 +2569,7 @@
         <div class="top-title-ml">Trusted Local Workers, Just a Tap Away</div>
       </div>
     </div>
+
     <div class="top-loc-controls" id="topLocControls">
       <button
         type="button"
@@ -2526,6 +2585,7 @@
       <button type="button" id="topGpsBtn" class="top-gps-btn" onclick="fetchLiveCurrentLocation(false)">📡 GPS</button>
     </div>
   </div>
+
   <div id="topAreaDropdown" class="top-area-dropdown hidden" onclick="event.stopPropagation()">
     <div class="top-dd-search-wrap">
       <input
@@ -2539,6 +2599,7 @@
     </div>
     <div id="topDdList" class="top-dd-list"></div>
   </div>
+
   <!-- Customer Space -->
   <div id="customerSpace" class="container">
     <div class="hero-banner">
@@ -2553,6 +2614,7 @@
         <button type="button" id="clearSearchBtn" class="clear-search-btn hidden">Clear</button>
       </div>
     </div>
+
     <div class="mini-trust-grid">
       <div class="mini-trust-card">
         <div class="mini-trust-top">500+ Workers</div>
@@ -2567,6 +2629,7 @@
         <div class="mini-trust-sub">Transparent Info</div>
       </div>
     </div>
+
     <div class="track-strip">
       <div class="track-left-group">
         <div class="track-icon-badge">
@@ -2585,6 +2648,7 @@
         <span>Track →</span>
       </button>
     </div>
+
     <div id="inlineSearchResults" class="hidden">
       <div class="sec-head">
         <h3 id="searchResultHeading">Matching Workers</h3>
@@ -2592,6 +2656,7 @@
       </div>
       <div id="searchResultsList"></div>
     </div>
+
     <div id="homeCategoriesSection" class="dashboard-panel">
       <div class="sec-head">
         <h3>Service Categories</h3>
@@ -2600,12 +2665,14 @@
       <div class="cat-grid" id="categoryGrid"></div>
     </div>
   </div>
+
   <!-- Category Workers List View -->
   <div id="listView" class="container hidden">
     <div class="view-header">
       <button class="back-btn" id="backHomeBtn">← Back</button>
       <div class="view-title" id="selectedCatTitle">Electrician</div>
     </div>
+
     <div class="custom-select-wrap" onclick="event.stopPropagation()">
       <button type="button" id="listAreaTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('listAreaMenu', 'listAreaSearch')">
         <span id="listAreaTriggerLabel">📍 All Locations</span>
@@ -2619,8 +2686,10 @@
         <div id="listAreaOptions" class="top-dd-list"></div>
       </div>
     </div>
+
     <div id="workerList"></div>
   </div>
+
   <!-- Register / Worker Portal View -->
   <div id="registerView" class="container hidden">
     <div id="adminTrackingPanel" class="admin-box hidden">
@@ -2631,10 +2700,13 @@
         </div>
         <button type="button" class="btn-logout" onclick="closeAdminPanel()">Exit Admin</button>
       </div>
+
       <div class="admin-stats-grid" id="adminStatsBox"></div>
+
       <div class="admin-note-box">
         <strong>Customer Details &amp; Permission Note:</strong> Customer name, phone number, location, and work note are logged on request. Allow Location permission for GPS accuracy and handle privacy responsibly.
       </div>
+
       <div class="admin-filter-row" onclick="event.stopPropagation()">
         <button
           type="button"
@@ -2648,14 +2720,17 @@
         <input type="hidden" id="adminStatusFilter" value="ALL" />
         <input type="text" id="adminSearchInput" class="login-input" style="font-size:11.5px;padding:7.5px 10px;" placeholder="Filter location / customer / worker..." oninput="renderAdminDashboard()" />
       </div>
+
       <div id="adminStatusMenu" class="custom-select-menu hidden" onclick="event.stopPropagation()">
         <div id="adminStatusOptions" class="top-dd-list"></div>
       </div>
+
       <div class="admin-tabs">
         <button type="button" id="adminTabRequests" class="admin-tab-btn active" onclick="setAdminTab('REQUESTS')">📋 Requests</button>
         <button type="button" id="adminTabWorkers" class="admin-tab-btn" onclick="setAdminTab('WORKERS')">👷 Workers</button>
         <button type="button" id="adminTabTools" class="admin-tab-btn" onclick="setAdminTab('TOOLS')">⚙️ Export / Clear</button>
       </div>
+
       <div id="adminRequestsSection">
         <div class="admin-bulk-bar">
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
@@ -2668,6 +2743,7 @@
         <div style="font-size:11.5px;font-weight:800;margin-bottom:8px;color:#fde68a;">📋 All Tracked Work Requests</div>
         <div id="adminOrdersList"></div>
       </div>
+
       <div id="adminWorkersSection" class="hidden">
         <div class="admin-bulk-bar">
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
@@ -2678,6 +2754,7 @@
         <div style="font-size:11.5px;font-weight:800;margin-bottom:8px;color:#fde68a;">👷 Registered Workers Control</div>
         <div id="adminWorkersList"></div>
       </div>
+
       <div id="adminToolsSection" class="hidden">
         <div class="admin-log-item" style="display:grid;gap:8px;">
           <button type="button" class="btn btn-complete" onclick="exportAdminRequestsCsv()">📥 Export Requests as CSV</button>
@@ -2686,6 +2763,7 @@
         </div>
       </div>
     </div>
+
     <div id="registeredWorkerPanel" class="hidden">
       <div class="dashboard-panel" style="margin-bottom:10px;">
         <div class="sec-head">
@@ -2700,17 +2778,21 @@
         </div>
         <div id="workerOwnIdCardBox"></div>
       </div>
+
       <div class="dashboard-panel">
         <div class="sec-head">
           <h3>Live Work Requests &amp; Old Work Histories</h3>
         </div>
+
         <div class="history-tab-bar">
           <button type="button" id="workerTabLiveBtn" class="history-tab-btn active" onclick="setWorkerHistoryView('LIVE')">🟢 Live Requests</button>
           <button type="button" id="workerTabOldBtn" class="history-tab-btn" onclick="setWorkerHistoryView('OLD')">🗂️ Old Work Histories</button>
         </div>
+
         <div id="workerRequestsList"></div>
       </div>
     </div>
+
     <div id="workerRegFormBox">
       <div class="login-box">
         <div class="auth-card-head">
@@ -2723,6 +2805,7 @@
           <button type="button" class="login-btn" id="workerLoginBtn">Login</button>
         </div>
       </div>
+
       <div class="form-card" id="workerRegisterCard">
         <div class="reg-hero-strip">
           <div>
@@ -2731,17 +2814,21 @@
           </div>
           <span class="reg-free-pill">100% FREE</span>
         </div>
+
         <div class="reg-perks-strip">
           <div class="reg-perk-chip">🪪 Instant ID Card</div>
           <div class="reg-perk-chip">📍 Local Alerts</div>
           <div class="reg-perk-chip">⭐ Build Rating</div>
         </div>
+
         <div class="reg-section-tag">1. Basic &amp; Service Details</div>
+
         <div class="form-group" id="fgName">
           <label>Full Name<span class="req-star">*</span></label>
           <input type="text" id="regName" placeholder="Enter your full name" oninput="clearFieldError('regName', 'errRegName')" />
           <div id="errRegName" class="inline-field-error hidden"></div>
         </div>
+
         <div class="form-group" id="fgCat" onclick="event.stopPropagation()">
           <label>Work Category<span class="req-star">*</span></label>
           <button type="button" id="regCatTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regCatMenu', 'regCatSearch')">
@@ -2757,6 +2844,7 @@
           </div>
           <div id="errRegCat" class="inline-field-error hidden"></div>
         </div>
+
         <div class="form-group" id="fgArea" onclick="event.stopPropagation()">
           <label>Service Area / District or Town<span class="req-star">*</span></label>
           <button type="button" id="regAreaTriggerBtn" class="custom-select-trigger" onclick="toggleCustomMenu('regAreaMenu', 'regAreaSearch')">
@@ -2811,7 +2899,9 @@
             </div>
           </div>
         </div>
+
         <div class="reg-section-tag">2. Charge, Experience &amp; Works</div>
+
         <div class="form-group" id="fgCharge">
           <label>Labour Charge on ID Card<span class="req-star">*</span></label>
           <input type="text" id="regCharge" inputmode="numeric" pattern="[0-9]*" placeholder="Enter amount or range (e.g. 300 - 700 or 500)" oninput="handleChargeRangeInput('regCharge', 'errRegCharge')" />
@@ -2826,7 +2916,9 @@
           <label>Works You Offer (Optional)</label>
           <textarea id="regSkills" rows="2" placeholder="e.g. House wiring, inverter setup, pipe leak repair..."></textarea>
         </div>
+
         <div class="reg-section-tag">3. Photo &amp; Contact</div>
+
         <div class="form-group">
           <label>Selfie Photo (Optional)</label>
           <input type="file" id="regPhotoFile" accept="image/*" capture="user" />
@@ -2844,6 +2936,7 @@
       </div>
     </div>
   </div>
+
   <!-- Modals -->
   <div id="workerDetailModal" class="modal-backdrop hidden" onclick="closeWorkerDetailModal()">
     <div class="modal-sheet" onclick="event.stopPropagation()">
@@ -2852,6 +2945,7 @@
       <button type="button" class="btn btn-dismiss" style="margin-top:8px;width:100%;" onclick="closeWorkerDetailModal()">Close</button>
     </div>
   </div>
+
   <div id="requestModal" class="modal-backdrop hidden" onclick="closeRequestModal()">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <h3 id="reqModalTitle" style="margin:0 0 8px;font-size:15.5px;">Send Work Request</h3>
@@ -2899,12 +2993,14 @@
       <button type="button" class="btn btn-dismiss" style="margin-top:8px;width:100%;" onclick="closeRequestModal()">Cancel</button>
     </div>
   </div>
+
   <div id="customerTrackModal" class="modal-backdrop hidden" onclick="closeCustomerTrackModal()">
     <div id="customerTrackSheet" class="modal-sheet" onclick="event.stopPropagation()">
       <div id="trackPullHandle" class="pull-down-handle-zone" title="Pull down to close">
         <div class="pull-down-pill"></div>
         <div class="pull-down-hint">↓ Pull down to close</div>
       </div>
+
       <div id="trackSheetTopHeader" class="track-modal-sticky-head">
         <div style="margin-bottom:8px;">
           <h3 style="margin:0;font-size:15px;">🔍 Track My Work Request &amp; Worker</h3>
@@ -2917,9 +3013,12 @@
           </div>
         </div>
       </div>
+
+      <div id="previousWorkerConnectBox" style="margin-bottom:10px;"></div>
       <div id="customerTrackResults"></div>
     </div>
   </div>
+
   <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <button class="nav-btn active" id="navCustomer" onclick="switchMainSpace('customer')">
@@ -2931,6 +3030,7 @@
       <span class="nav-en" id="navRegEn">Worker Portal</span>
     </button>
   </div>
+
   <script>
     const APP_NAME = "SahaayamGo";
     const SPLASH_DURATION_MS = 3000;
@@ -2938,6 +3038,7 @@
     const KEY_REQUESTS = "sahaayamgo_requests_kerala_v1_0_1_worker_v1";
     const KEY_ACTIVE_WORKER = "sahaayamgo_active_worker_kerala_v1_0_1_worker_v1";
     const ADMIN_SECRET_CODE = "SGADMIN";
+
     let niceAlertCallback = null;
     let leafletMapInstance = null;
     let leafletMapLayerGroup = null;
@@ -2956,6 +3057,7 @@
     let workerHistoryTab = "LIVE";
     let isLiveRequestsOpen = true;
     let isOldHistoriesOpen = false;
+
     const AREA_COORDS = {
       "Thiruvananthapuram": [8.5241, 76.9366],
       "Kollam": [8.8932, 76.6141],
@@ -2972,6 +3074,7 @@
       "Kannur": [11.8745, 75.3704],
       "Kasaragod": [12.4996, 74.9869]
     };
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -2980,10 +3083,12 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+
     function isOldHistoryStatus(statusVal) {
       const s = String(statusVal || "PENDING").toUpperCase();
       return s === "COMPLETED" || s === "DISMISSED";
     }
+
     function setFieldError(inputId, errId, message) {
       const inp = document.getElementById(inputId);
       const errEl = document.getElementById(errId);
@@ -2993,6 +3098,7 @@
         errEl.classList.remove("hidden");
       }
     }
+
     window.clearFieldError = function(inputId, errId) {
       const inp = document.getElementById(inputId);
       const errEl = document.getElementById(errId);
@@ -3002,6 +3108,7 @@
         errEl.classList.add("hidden");
       }
     };
+
     window.handleNumericOnlyInput = function(inputId, errId, errMsg) {
       const el = document.getElementById(inputId);
       if (!el) return;
@@ -3014,6 +3121,7 @@
         clearFieldError(inputId, errId);
       }
     };
+
     window.formatChargeRange = function(rawVal, catId) {
       const str = String(rawVal || "").trim();
       if (!str) return { formatted: "", valid: false, reason: "Please enter labour charge (e.g. 400 or 500)" };
@@ -3024,6 +3132,7 @@
       const parts = normalized.split("-").map(p => p.trim()).filter(Boolean);
       const catMeta = catId ? categories.find(c => c.id === catId) : null;
       const catRateStr = catMeta && catMeta.rate ? String(catMeta.rate) : "";
+
       if (parts.length === 1) {
         const num = parseInt(parts[0], 10);
         if (isNaN(num) || num <= 0) {
@@ -3032,6 +3141,7 @@
         // Lower bound below entered amount so worker has flexibility based on work
         const stepDown = num >= 1000 ? 300 : num >= 500 ? 200 : Math.min(150, Math.max(50, Math.round(num * 0.35 / 50) * 50));
         const lowVal = Math.max(50, num - stepDown);
+
         // Upper bound: if category has a higher upper rate, use it; otherwise step up smoothly
         let highVal = Math.max(num + 200, Math.round((num * 1.4) / 50) * 50);
         const rateMatches = [...catRateStr.matchAll(/(\d+)/g)].map(m => parseInt(m[1], 10));
@@ -3040,6 +3150,7 @@
           if (catMax > num) highVal = catMax;
         }
         if (highVal <= lowVal) highVal = lowVal + 200;
+
         return { formatted: `₹${lowVal} - ₹${highVal}`, valid: true, reason: "" };
       }
       if (parts.length === 2) {
@@ -3055,6 +3166,7 @@
       }
       return { formatted: "", valid: false, reason: "Enter an amount like 400, 500, or 600" };
     };
+
     window.handleChargeRangeInput = function(inputId, errId) {
       const el = document.getElementById(inputId);
       if (!el) return;
@@ -3072,6 +3184,7 @@
         clearFieldError(inputId, errId);
       }
     };
+
     window.handleRegPhoneInput = function() {
       const phoneEl = document.getElementById("regPhone");
       if (!phoneEl) return;
@@ -3085,6 +3198,7 @@
         clearFieldError("regPhone", "errRegPhone");
       }
     };
+
     function clearAllRegistrationErrors() {
       clearFieldError("regName", "errRegName");
       clearFieldError("regCatTriggerBtn", "errRegCat");
@@ -3094,6 +3208,7 @@
       clearFieldError("regExp", "errRegExp");
       clearFieldError("regPhone", "errRegPhone");
     }
+
     const LOCAL_PLACE_COORDS_CACHE = {
       "kodumba": [10.7465, 76.6642],
       "palakkad town": [10.7758, 76.6536],
@@ -3107,6 +3222,7 @@
       "cherpulassery": [10.8794, 76.3145],
       "malampuzha": [10.8312, 76.6838]
     };
+
     function deterministicPlaceOffset(placeStr) {
       let hash = 0;
       const s = String(placeStr || "").toLowerCase().trim();
@@ -3118,6 +3234,7 @@
       const dLon = (((Math.abs(hash >> 4) % 90) - 45) / 1000);
       return [dLat, dLon];
     }
+
     function getCoordsForLocationText(locText, fallbackCoords) {
       if (fallbackCoords && typeof fallbackCoords.lat === "number" && typeof fallbackCoords.lon === "number") {
         return [Number(fallbackCoords.lat), Number(fallbackCoords.lon)];
@@ -3151,6 +3268,7 @@
       }
       return [10.7867, 76.6548];
     }
+
     async function geocodeLocationTextToCoords(locText) {
       const query = String(locText || "").trim();
       if (!query || isCoordinateString(query)) return null;
@@ -3182,6 +3300,7 @@
       } catch (e) {}
       return null;
     }
+
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -3195,6 +3314,7 @@
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
     }
+
     function ensureLeafletLoaded(cb) {
       if (window.L && typeof window.L.map === "function") {
         cb(true);
@@ -3213,6 +3333,7 @@
       s.onerror = () => cb(false);
       document.head.appendChild(s);
     }
+
     function stopLiveWorkerMovementTimer() {
       if (liveMoveTimer) {
         clearInterval(liveMoveTimer);
@@ -3223,6 +3344,7 @@
         liveGpsWatchId = null;
       }
     }
+
     function interpolateLatLng(startPt, endPt, t) {
       const clamped = Math.max(0, Math.min(1, t));
       const curveOffset = Math.sin(clamped * Math.PI) * 0.004;
@@ -3230,11 +3352,13 @@
       const lng = startPt[1] + (endPt[1] - startPt[1]) * clamped - curveOffset * 0.6;
       return [lat, lng];
     }
+
     function isValidLatLngPair(pt) {
       return Array.isArray(pt) && pt.length === 2 &&
         typeof pt[0] === "number" && !Number.isNaN(pt[0]) && Math.abs(pt[0]) <= 90 &&
         typeof pt[1] === "number" && !Number.isNaN(pt[1]) && Math.abs(pt[1]) <= 180;
     }
+
     function buildGoogleMapsNavUrl(originPt, destPt, destAddressText) {
       const hasDestCoords = isValidLatLngPair(destPt);
       const cleanAddr = String(destAddressText || "Palakkad, Kerala").trim() || "Palakkad, Kerala";
@@ -3243,23 +3367,29 @@
         : encodeURIComponent(cleanAddr);
       return `https://www.google.com/maps/dir/?api=1&destination=${destParam}&travelmode=driving`;
     }
+
+
     // === Exact Pin Picker Map for Request Modal (Food-Delivery Style) ===
     let reqPinMap = null;
     let reqPinMarker = null;
     let reqSelectedPinLatLng = null;
+
     function updateReqPinCoordsUi(lat, lon) {
       reqSelectedPinLatLng = [Number(lat), Number(lon)];
       currentCoords = { lat: Number(lat), lon: Number(lon) };
       const badge = document.getElementById("reqPinCoordsBadge");
       if (badge) badge.textContent = `${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}`;
     }
+
     function initOrMoveReqPinMap(lat, lon, zoomLevel = 16) {
       const mapEl = document.getElementById("reqPinPickerMap");
       if (!mapEl) return;
       updateReqPinCoordsUi(lat, lon);
+
       ensureLeafletLoaded(isReady => {
         if (!isReady || !window.L) return;
         const target = [Number(lat), Number(lon)];
+
         if (!reqPinMap) {
           reqPinMap = L.map("reqPinPickerMap", { center: target, zoom: zoomLevel, zoomControl: true });
           const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -3274,13 +3404,16 @@
             }).addTo(reqPinMap);
           });
           osm.addTo(reqPinMap);
+
           const pinIcon = L.divIcon({
             className: "",
             html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#dc2626;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:12px;">📍</span></div>`,
             iconSize: [28, 28],
             iconAnchor: [14, 28]
           });
+
           reqPinMarker = L.marker(target, { draggable: true, icon: pinIcon }).addTo(reqPinMap);
+
           const onPinMoved = async (newLat, newLon) => {
             updateReqPinCoordsUi(newLat, newLon);
             const place = await reverseGeocodeCoords(newLat, newLon);
@@ -3291,10 +3424,12 @@
               clearFieldError("custLocation", "errCustLoc");
             }
           };
+
           reqPinMarker.on("dragend", () => {
             const p = reqPinMarker.getLatLng();
             onPinMoved(p.lat, p.lng);
           });
+
           reqPinMap.on("click", ev => {
             reqPinMarker.setLatLng(ev.latlng);
             onPinMoved(ev.latlng.lat, ev.latlng.lng);
@@ -3303,16 +3438,19 @@
           reqPinMap.setView(target, zoomLevel);
           if (reqPinMarker) reqPinMarker.setLatLng(target);
         }
+
         setTimeout(() => {
           if (reqPinMap) reqPinMap.invalidateSize();
         }, 120);
       });
     }
+
     window.useCurrentLocationInRequestForm = function() {
       const btn = document.getElementById("useCurrentLocReqBtn");
       const modalLoc = document.getElementById("custLocation");
       const modalAddr = document.getElementById("custAddress");
       if (btn) btn.textContent = "⏳ Fetching...";
+
       const applyResolved = (textVal, coordsObj) => {
         if (coordsObj) {
           currentCoords = coordsObj;
@@ -3333,10 +3471,12 @@
         }
         if (btn) btn.textContent = "📍 Use Current Location";
       };
+
       if (!("geolocation" in navigator)) {
         applyResolved(currentCustomerLocation || "Palakkad, Kerala", currentCoords);
         return;
       }
+
       navigator.geolocation.getCurrentPosition(
         async pos => {
           const lat = pos.coords.latitude;
@@ -3351,6 +3491,7 @@
         { enableHighAccuracy: true, timeout: 9000, maximumAge: 10000 }
       );
     };
+
     window.openGoogleMapsNavigation = function(e, reqId, mode) {
       if (e) {
         e.preventDefault();
@@ -3359,10 +3500,12 @@
       const r = requests.find(x => x.id === reqId);
       let destPt = null;
       let destText = "Palakkad, Kerala";
+
       if (r) {
         destText = (r.address && String(r.address).trim())
           ? String(r.address).trim()
           : (r.location && String(r.location).trim() ? String(r.location).trim() : "Palakkad, Kerala");
+
         if (isValidLatLngPair(r.custTargetLatLng)) {
           destPt = [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])];
         } else if (r.coords && typeof r.coords.lat === "number" && typeof r.coords.lon === "number") {
@@ -3371,24 +3514,30 @@
           destPt = getCoordsForLocationText(destText, r.coords);
         }
       }
+
       if (!isValidLatLngPair(destPt)) {
         destPt = isValidLatLngPair(customerTargetLatLng)
           ? [Number(customerTargetLatLng[0]), Number(customerTargetLatLng[1])]
           : getCoordsForLocationText(destText, currentCoords);
       }
+
       const destQuery = isValidLatLngPair(destPt)
         ? `${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}`
         : destText;
+
       const webFallbackUrl = isValidLatLngPair(destPt)
         ? `https://www.google.com/maps/dir/?api=1&destination=${Number(destPt[0]).toFixed(6)},${Number(destPt[1]).toFixed(6)}&travelmode=driving`
         : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destText)}&travelmode=driving`;
+
       const navUri = `google.navigation:q=${encodeURIComponent(destQuery)}&mode=d&navigate=yes`;
+
       try {
         if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === "function") {
           window.AndroidBridge.openExternalUrl(navUri);
           return;
         }
       } catch (err) {}
+
       const ua = navigator.userAgent || "";
       if (/Android/i.test(ua)) {
         const fallbackTimer = setTimeout(() => {
@@ -3398,19 +3547,25 @@
         window.location.href = navUri;
         return;
       }
+
       window.location.href = webFallbackUrl;
     };
+
     function updateLiveMovementVisuals() {
       const r = requests.find(x => x.id === currentTrackedReqId);
       if (!r || !isValidLatLngPair(workerStartLatLng) || !isValidLatLngPair(customerTargetLatLng)) return;
+
       const curWorkerPt = activeBikeLatLng || interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
       activeBikeLatLng = curWorkerPt;
+
       const distKm = haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], curWorkerPt[0], curWorkerPt[1]);
       const distLabel = distKm < 0.08 ? "Arrived / Nearby" : distKm < 1 ? `${Math.max(50, Math.round(distKm * 1000))} m away` : `${distKm.toFixed(1)} km away`;
       const etaMins = Math.max(1, Math.round((distKm / 28) * 60));
+
       const distEl = document.getElementById(`liveMapDistance_${r.id}`);
       const metaEl = document.getElementById(`liveMapMeta_${r.id}`);
       const moveStatusEl = document.getElementById(`liveMoveStatusText_${r.id}`);
+
       if (distEl) distEl.textContent = `${distLabel} • ~${etaMins} min`;
       if (moveStatusEl) {
         if (moveProgressT >= 0.99) {
@@ -3421,12 +3576,15 @@
             : `🛵 Bike Moving Live (${Math.round(moveProgressT * 100)}%)`;
         }
       }
+
       if (workerMovingMarker && typeof workerMovingMarker.setLatLng === "function") {
         workerMovingMarker.setLatLng(curWorkerPt);
       }
+
       if (routePolylineObj && typeof routePolylineObj.setLatLngs === "function") {
         routePolylineObj.setLatLngs([curWorkerPt, customerTargetLatLng]);
       }
+
       const workerObjMeta = workers.find(w => w.id === r.workerId);
       const acceptedPlaceLabel = r.workerLiveLocation || (workerObjMeta ? workerObjMeta.area : "Worker GPS");
       const gmapsUrl = buildGoogleMapsNavUrl(curWorkerPt, customerTargetLatLng, r.location);
@@ -3469,21 +3627,50 @@
         }
       }
     }
+
+    let lastRecordedWorkerLatLng = null;
+
     function startLiveWorkerMovementLoop() {
       stopLiveWorkerMovementTimer();
       if (!liveMovePlaying) return;
+
       usingRealGpsSignal = false;
       if ("geolocation" in navigator && typeof navigator.geolocation.watchPosition === "function") {
         try {
           liveGpsWatchId = navigator.geolocation.watchPosition(
             pos => {
               if (!liveMovePlaying || !isValidLatLngPair(customerTargetLatLng) || !isValidLatLngPair(workerStartLatLng)) return;
-              usingRealGpsSignal = true;
               const gpsPt = [pos.coords.latitude, pos.coords.longitude];
+
+              // Update map ONLY when worker actually moves >= 15 meters (0.015 km)
+              if (lastRecordedWorkerLatLng) {
+                const movedKm = haversineKm(lastRecordedWorkerLatLng[0], lastRecordedWorkerLatLng[1], gpsPt[0], gpsPt[1]);
+                if (movedKm < 0.015) return;
+              }
+              lastRecordedWorkerLatLng = gpsPt;
+              usingRealGpsSignal = true;
               activeBikeLatLng = gpsPt;
+
               const initialDist = Math.max(0.2, haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], workerStartLatLng[0], workerStartLatLng[1]));
               const curDist = haversineKm(customerTargetLatLng[0], customerTargetLatLng[1], gpsPt[0], gpsPt[1]);
               moveProgressT = Math.max(0.05, Math.min(1, 1 - curDist / initialDist));
+
+              // Trigger Reached Location when within 50m (0.05 km)
+              const r = requests.find(x => x.id === currentTrackedReqId);
+              if (r && curDist <= 0.05 && !r.reachedLocationNotified) {
+                r.reachedLocationNotified = true;
+                r.reachedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                moveProgressT = 1;
+                persist();
+                const moveStatusEl = document.getElementById(`liveMoveStatusText_${r.id}`);
+                if (moveStatusEl) moveStatusEl.textContent = `📍 Reached Location (${r.location})`;
+                if ("Notification" in window && Notification.permission === "granted") {
+                  new Notification("SahaayamGo: Worker Reached!", {
+                    body: `${r.workerName} has reached your location (${r.location}).`
+                  });
+                }
+              }
+
               updateLiveMovementVisuals();
             },
             () => {},
@@ -3491,17 +3678,8 @@
           );
         } catch (e) {}
       }
-      liveMoveTimer = setInterval(() => {
-        if (!liveMovePlaying) return;
-        if (moveProgressT < 1) {
-          moveProgressT = Math.min(1, moveProgressT + 0.06);
-        } else {
-          moveProgressT = 0.2;
-        }
-        activeBikeLatLng = interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
-        updateLiveMovementVisuals();
-      }, 1200);
     }
+
     window.toggleLiveWorkerMovement = function() {
       liveMovePlaying = !liveMovePlaying;
       const btn = document.getElementById(`liveMoveToggleBtn_${currentTrackedReqId}`);
@@ -3514,6 +3692,7 @@
         stopLiveWorkerMovementTimer();
       }
     };
+
     window.toggleTrackSection = function(sectionKey) {
       if (sectionKey === "LIVE") {
         isLiveRequestsOpen = !isLiveRequestsOpen;
@@ -3525,9 +3704,11 @@
         renderWorkerRequests(activeWorkerId);
       }
     };
+
     window.trackWorkerOnMap = function(reqId, forceOpen = false) {
       const r = requests.find(x => x.id === reqId);
       if (!r) return;
+
       if (!forceOpen && currentTrackedReqId === reqId) {
         stopLiveWorkerMovementTimer();
         currentTrackedReqId = "";
@@ -3535,15 +3716,18 @@
         renderCustomerTrackedOrders();
         return;
       }
+
       stopLiveWorkerMovementTimer();
       currentTrackedReqId = reqId;
       liveMovePlaying = true;
       isLiveRequestsOpen = true;
+
       customerTargetLatLng = Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2
         ? [Number(r.custTargetLatLng[0]), Number(r.custTargetLatLng[1])]
         : getCoordsForLocationText(r.location, r.coords);
       const workerObj = workers.find(w => w.id === r.workerId);
       const workerArea = r.workerLiveLocation || (workerObj ? workerObj.area : r.location);
+
       if (Array.isArray(r.workerLiveLatLng) && r.workerLiveLatLng.length === 2) {
         workerStartLatLng = [Number(r.workerLiveLatLng[0]), Number(r.workerLiveLatLng[1])];
       } else if (r.workerCoords && typeof r.workerCoords.lat === "number" && typeof r.workerCoords.lon === "number") {
@@ -3557,22 +3741,28 @@
           customerTargetLatLng[1] + (baseWorkerLatLng[1] - customerTargetLatLng[1]) * 0.45 + 0.016
         ];
       }
+
       const st = String(r.status || "PENDING").toUpperCase();
       moveProgressT = st === "COMPLETED" ? 1.0 : st === "ACCEPTED" ? 0.35 : 0.15;
       activeBikeLatLng = interpolateLatLng(workerStartLatLng, customerTargetLatLng, moveProgressT);
+
       renderCustomerTrackedOrders();
+
       const mapPanel = document.getElementById(`liveWorkerMapBox_${reqId}`);
       const mapEl = document.getElementById(`workerLiveMap_${reqId}`);
       if (!mapPanel || !mapEl) return;
+
       mapPanel.classList.remove("hidden");
       updateLiveMovementVisuals();
       mapPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
       setTimeout(() => {
         ensureLeafletLoaded(isReady => {
           if (!isReady || !window.L) {
             mapEl.innerHTML = `<div style="padding:18px;text-align:center;font-size:12px;font-weight:700;color:#1e3a8a;">Map tiles offline — use "Open Route in Google Maps" link below.</div>`;
             return;
           }
+
           if (leafletMapInstance) {
             try { leafletMapInstance.remove(); } catch (e) {}
             leafletMapInstance = null;
@@ -3580,11 +3770,13 @@
             workerMovingMarker = null;
             routePolylineObj = null;
           }
+
           leafletMapInstance = L.map(`workerLiveMap_${reqId}`, {
             center: customerTargetLatLng,
             zoom: 13,
             zoomControl: true
           });
+
           const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; OpenStreetMap"
@@ -3601,66 +3793,83 @@
             }
           });
           osmLayer.addTo(leafletMapInstance);
+
           leafletMapLayerGroup = L.layerGroup().addTo(leafletMapInstance);
+
           const startWorkerPt = activeBikeLatLng;
+
           const homeIcon = L.divIcon({
             className: "",
             html: `<div class="home-div-icon">🏠</div>`,
             iconSize: [30, 30],
             iconAnchor: [15, 15]
           });
+
           const bikeIcon = L.divIcon({
             className: "",
             html: `<div class="bike-div-icon">🛵</div>`,
             iconSize: [34, 34],
             iconAnchor: [17, 17]
           });
+
           const custMarker = L.marker(customerTargetLatLng, { icon: homeIcon })
             .bindPopup(`<b>Destination (You):</b> ${r.custName}<br/>${r.location}`);
+
           workerMovingMarker = L.marker(startWorkerPt, { icon: bikeIcon })
             .bindPopup(`<b>🛵 ${r.workerName}</b><br/>${r.workerCat}`);
+
           routePolylineObj = L.polyline([startWorkerPt, customerTargetLatLng], {
             color: "#1d4ed8",
             weight: 4,
             dashArray: "6, 6"
           });
+
           leafletMapLayerGroup.addLayer(routePolylineObj);
           leafletMapLayerGroup.addLayer(custMarker);
           leafletMapLayerGroup.addLayer(workerMovingMarker);
+
           const bounds = L.latLngBounds([customerTargetLatLng, workerStartLatLng]);
           leafletMapInstance.fitBounds(bounds, { padding: [28, 28] });
+
           setTimeout(() => {
             if (leafletMapInstance) leafletMapInstance.invalidateSize();
           }, 120);
+
           liveMovePlaying = true;
           startLiveWorkerMovementLoop();
         });
       }, 120);
     };
+
     window.setDraftStarRating = function(reqId, stars) {
       draftRatings[reqId] = stars;
       renderCustomerTrackedOrders();
     };
+
     window.submitRequestRating = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r) return;
       const chosenStars = Number(draftRatings[reqId] || r.ratingGiven || 5);
       const reviewInp = document.getElementById(`reviewInput_${reqId}`);
       const reviewText = reviewInp ? String(reviewInp.value || "").trim() : (r.reviewText || "");
+
       r.ratingGiven = chosenStars;
       r.reviewText = reviewText;
+
       const w = workers.find(x => x.id === r.workerId);
       if (w) {
         w.ratingSum = (w.ratingSum || 0) + chosenStars;
         w.ratingCount = (w.ratingCount || 0) + 1;
         if (reviewText) w.lastReview = reviewText;
       }
+
       persist();
       renderCustomerTrackedOrders();
       if (!document.getElementById("listView").classList.contains("hidden")) {
         renderCategoryWorkers();
       }
       renderInlineSearch();
+
       showNicePopup({
         type: "success",
         badge: "⭐ RATING SUBMITTED",
@@ -3668,6 +3877,7 @@
         message: `You rated ${r.workerName} ${chosenStars} star${chosenStars > 1 ? "s" : ""}.`
       });
     };
+
     window.showNicePopup = function(options) {
       closeAllCustomMenus();
       const opts = typeof options === "string" ? { message: options } : (options || {});
@@ -3678,14 +3888,17 @@
       const msgEl = document.getElementById("niceAlertMessage");
       const extraBox = document.getElementById("niceAlertExtraBox");
       const okBtn = document.getElementById("niceAlertOkBtn");
+
       if (!modal || !titleEl || !msgEl || !okBtn) {
         alert(opts.message || "");
         if (typeof opts.onClose === "function") opts.onClose();
         return;
       }
+
       const kind = opts.type || "warn";
       badge.classList.remove("warn", "success");
       if (box) box.classList.toggle("celebration-box", kind === "success");
+
       if (kind === "success") {
         badge.classList.add("success");
         badge.textContent = opts.badge || "🎉 REGISTERED";
@@ -3693,6 +3906,7 @@
         badge.classList.add("warn");
         badge.textContent = opts.badge || "⚠️ REQUIRED FIELD";
       }
+
       titleEl.textContent = opts.title || (kind === "success" ? "Success" : "Please Check");
       msgEl.textContent = opts.message || "";
       if (extraBox) {
@@ -3700,8 +3914,10 @@
       }
       okBtn.textContent = opts.buttonText || "OK";
       niceAlertCallback = typeof opts.onClose === "function" ? opts.onClose : null;
+
       modal.classList.remove("hidden");
     };
+
     window.closeNiceAlert = function() {
       const modal = document.getElementById("niceAlertModal");
       const extraBox = document.getElementById("niceAlertExtraBox");
@@ -3711,12 +3927,14 @@
       niceAlertCallback = null;
       if (typeof cb === "function") cb();
     };
+
     const KERALA_DISTRICTS = [
       "Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha",
       "Kottayam", "Idukki", "Ernakulam / Kochi", "Thrissur",
       "Palakkad", "Malappuram", "Kozhikode", "Wayanad",
       "Kannur", "Kasaragod"
     ];
+
     const KERALA_LOCATIONS = [
       "Thiruvananthapuram", "Neyyattinkara", "Nedumangad", "Attingal", "Varkala", "Kollam", "Karunagappally", "Punalur", "Kottarakkara", "Pathanamthitta", "Thiruvalla", "Adoor", "Ranni", "Kozhencherry", "Alappuzha", "Cherthala", "Kayamkulam", "Haripad", "Chengannur", "Mavelikkara", "Kottayam", "Changanassery", "Pala", "Ettumanoor", "Vaikom", "Erattupetta", "Idukki", "Thodupuzha", "Kattappana", "Munnar", "Adimali", "Nedumkandam", "Ernakulam / Kochi", "Aluva", "Perumbavoor", "Angamaly", "Muvattupuzha", "Kothamangalam", "Kalamassery", "Thrippunithura", "North Paravur", "Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad", "Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery", "Malappuram", "Manjeri", "Perinthalmanna", "Tirur", "Kottakkal", "Ponnani", "Nilambur", "Kondotty", "Tanur", "Valanchery", "Kozhikode", "Vatakara", "Koyilandy", "Mukkam", "Koduvally", "Feroke", "Ramanattukara", "Payyoli", "Wayanad", "Kalpetta", "Sultan Bathery", "Mananthavady", "Kannur", "Thalassery", "Payyanur", "Taliparamba", "Mattannur", "Iritty", "Panoor", "Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Kadamkode", "Kollengode", "Nenmara", "Ayiloor", "Pudunagaram", "Coyalmannam", "Tarur", "Vadakkencherry", "Elappully", "Pudussery", "Marutharoad", "Chandranagar", "Olvakode", "Kallekkad", "Puthuppariyaram", "Mundur", "Malampuzha", "Akathethara", "Kongad", "Parli", "Mankara", "Keralassery", "Kannadi", "Kuzhalmannam", "Mathur", "Peruvemba", "Puthucode", "Vandazhy", "Kizhakkencherry", "Ayakkad", "Sreekrishnapuram", "Karimba", "Alanallur", "Kottoppadam", "Agali", "Attappady", "Mannarkkad Town", "Tachampara", "Kumaramputhur", "Lakkidi", "Mangalam", "Thiruvilwamala", "Pazhayannur", "Chelakkara", "Vallapuzha", "Nellaya", "Chalissery", "Koppam", "Thrithala", "Pattithara", "Anakkara", "Kappur", "Vaniyamkulam", "Mundamuka", "Ottapalam Town", "Lakkidi Perur", "Ambalappara", "Ollur", "Mannuthy", "Puzhakkal", "Ayyanthole", "Punkunnam", "Kuriachira", "Viyyur", "Chevoor", "Nadathara", "Kuttanellur", "Puthur", "Anthikkad", "Manalur", "Mullassery", "Pavaratty", "Edakkazhiyur", "Chavakkad Beach", "Punnayurkulam", "Engandiyur", "Vatanappally", "Thalikulam", "Nattika", "Triprayar", "Valapad", "Cherpu", "Arimboor", "Paralam", "Pudukkad", "Amballur", "Alagappa Nagar", "Pottore", "Mala", "Annamanada", "Kuzhur", "Vellangallur", "Mathilakam", "Kaipamangalam", "Sree Narayanapuram", "Koratty", "Meloor", "Athirappilly", "Vazhachal", "Pariyaram", "Muringoor", "Mundathikode", "Erumapetty", "Velur", "Desamangalam", "Varavoor", "Thalapilly", "Mayannur", "Kondazhy", "Edappally", "Palarivattom", "Vyttila", "Kaloor", "MG Road", "Fort Kochi", "Mattancherry", "Thoppumpady", "Palluruthy", "Panampilly Nagar", "Kadavanthra", "Elamkulam", "Ponnurunni", "Maradu", "Petta", "Chottanikkara", "Piravom", "Mulanthuruthy", "Udayamperoor", "Kakkanad", "Infopark", "Thrikkakara", "Pukkattupady", "Vadacode", "Cheranalloor", "Eloor", "Udyogamandal", "Kalamassery Town", "Pathadipalam", "South Kalamassery", "Varapuzha", "Cherai", "Munambam", "Njarakkal", "Vypin", "Malippuram", "Kumbalangi", "Kumbalam", "Aroor", "Eramalloor", "Thuravoor", "Kuthiathodu", "Neeleshwaram", "Kalady", "Mattoor", "Nayathode", "Nedumbassery", "AirPort Road", "Mookkannoor", "Karukutty", "Kothamangalam Town", "Oonnukal", "Pothanicad", "Nellimattom", "Kavalangad", "Muvattupuzha Town", "Valakom", "Rayamangalam", "Kuruppampady", "Vengola", "Perumbavoor Town", "Koovappady", "Kazhakuttom", "Technopark", "Pattom", "Kesavadasapuram", "Ulloor", "Sreekaryam", "Medical College", "Kumarapuram", "Thampanoor", "East Fort", "Vazhuthacaud", "Sasthamangalam", "Poojappura", "Jagathy", "Karamana", "Pappanamcode", "Nemom", "Balaramapuram", "Vizhinjam", "Kovalam", "Poovar", "Parassala", "Kattakada", "Malayinkeezhu", "Vellanad", "Kuttichal", "Peringammala", "Palode", "Ponmudi", "Kilimanoor", "Navayikulam", "Kallambalam", "Parippally", "Pothencode", "Menamkulam", "Kaniyapuram", "Murukkumpuzha", "Mangalapuram", "Chinnakada", "Polayathodu", "Kilikollur", "Kadappakada", "Anandavalleswaram", "Kundara", "Perinad", "Kottiyam", "Chathannoor", "Paravur", "Mayyanad", "Neendakara", "Sakthikulangara", "Chavara", "Oachira", "Sasthamcotta", "Sooranad", "Bharanikavu", "Kunnathur", "Anchal", "Kulathupuzha", "Thenmala", "Aryankavu", "Pathanapuram", "Punalur Town", "Ezhukone", "Veliyam", "Pooyappally", "Chadayamangalam", "Ayur", "Nilamel", "Kadakkal", "Thiruvalla Town", "Mallappally", "Kallooppara", "Kaviyoor", "Ezhumattoor", "Konni", "Pathanamthitta Town", "Omalloor", "Elanthoor", "Chittar", "Seethathodu", "Vadasserikkara", "Pamba", "Sabarimala", "Pandalam", "Kulanada", "Mylapra", "Aranmula", "Chengannur Town", "Ambalappuzha", "Punnapra", "Thumpoly", "Kalavoor", "Mararikulam", "Muhamma", "Kanjikuzhy", "Arthinkal", "Pattanakkad", "Arookutty", "Edathua", "Kuttanad", "Pulincunnoo", "Moncompu", "Champakkulam", "Veliyanad", "Champakulam", "Mannar", "Charummoodu", "Nooranad", "Vallikunnam", "Ochira", "Kareelakulangara", "Thrikkunnapuzha", "Pallana", "Nagampadam", "Thirunakkara", "Gandhinagar", "Aymanam", "Kumarakom", "Manarcad", "Pampady", "Kanjirappally", "Ponkunnam", "Mundakayam", "Erumely", "Koruthodu", "Pala Town", "Bharananganam", "Ramapuram", "Kuravilangad", "Kaduthuruthy", "Thalayolaparambu", "Vaikom Town", "Ullala", "Vechoor", "Changanassery Town", "Kurichy", "Madappally", "Karukachal", "Painavu", "Cheruthoni", "Idukki Town", "Kattappana Town", "Pulluparambu", "Upputhara", "Elappara", "Wagamon", "Peermade", "Kumily", "Thekkady", "Vandiperiyar", "Devikulam", "Chinnakanal", "Suryanelli", "Vellathooval", "Adimali Town", "Mankulam", "Kothamangalam Border", "Karimannoor", "Vannappuram", "Muttom", "Thodupuzha Town", "Udumbannoor", "Kanjikuzhy Idukki", "Kottakkal Town", "Edarikode", "Puthanathani", "Kalpakanchery", "Valanchery Town", "Kuttippuram", "Edappal", "Changaramkulam", "Ponnani Town", "Biyyam", "Maranchery", "Tirur Town", "Tanur Town", "Parappanangadi", "Tirurangadi", "Chemmad", "Vengara", "Malappuram Town", "Kottappadi", "Down Hill", "Pandikkad", "Wandoor", "Nilambur Town", "Chungathara", "Edakkara", "Pothukallu", "Kalikavu", "Karuvarakundu", "Mampad", "Melattur", "Karipur", "Calicut Airport", "Kondotty Town", "Pulikkal", "Areacode", "Urangattiri", "Edavanna", "Perinthalmanna Town", "Angadipuram", "Kolathur", "Mankada", "Pattikkad", "Manjeri Town", "Muthuvallur", "Kuzhimanna", "Kavanoor", "Mavoor Road", "Palayam", "SM Street", "Beypore", "Cheruvannur", "Nallalam", "Mankavu", "Thondayad", "Medical College Kozhikode", "Chevayur", "Kunnamangalam", "Chathamangalam", "NIT Calicut", "Koduvally Town", "Thamarassery", "Engapuzha", "Puduppady", "Balussery", "Ulliyeri", "Perambra", "Kuttiady", "Nadapuram", "Vatakara Town", "Chorode", "Azhiyur", "Payyoli Town", "Melady", "Koyilandy Town", "Chemancherry", "Kakkodi", "Chelannur", "Ramanattukara Town", "Faroke College", "Omassery", "Thiruvambady", "Koodaranhi", "Anakkampoyil", "Kalpetta Town", "Muttil", "Meenangadi", "Sultan Bathery Town", "Ambalavayal", "Noolpuzha", "Pulpally", "Muthanga", "Panamaram", "Kambalakkad", "Padinharethara", "Vythiri", "Lakkidi Wayanad", "Pozhuthana", "Meppadi", "Chooralmala", "Mananthavady Town", "Thondernad", "Vellamunda", "Kattikulam", "Thirunelly", "Payyampally", "Edavaka", "Poothadi", "Thavakkara", "Payyambalam", "Pallikunnu", "Chala", "Edakkad", "Muzhappilangad", "Dharmadam", "Thalassery Town", "Mahe", "Kuthuparamba", "Mattannur Town", "Kannur Airport", "Iritty Town", "Ulikkal", "Sreekandapuram", "Taliparamba Town", "Mayyil", "Chapparapadavu", "Pazhayangadi", "Madayi", "Payyanur Town", "Cherupuzha", "Alakode", "Peringome", "Panoor Town", "Chokli", "New Mahe", "Keezhallur", "Anjarakandy", "Chakkarakkal", "Mundayad", "Valapattanam", "Kasaragod Town", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Uppala Town", "Bekal", "Pallikere", "Udma", "Kanhangad Town", "Ajanur", "Hosdurg", "Pullur", "Vellarikundu", "Balal", "Chittarikkal", "Panathur", "Nileshwaram Town", "Cheruvathur", "Trikarpur", "Padanna", "Valiyaparamba", "Kallara Kasaragod", "Kadambazhipuram", "Kanjikuzhy Palakkad", "Alanallur Junction", "Karimpuzha", "Kottayi", "Peringottukurissi", "Thiruvazhiyad", "Pudur", "Sholayur", "Agali Town", "Mukkali", "Anakkatti", "Puduppariyaram Town", "Hemambika Nagar", "Vennakkara", "Pirayiri", "Yakkara", "Moothanthara", "Sekharipuram", "Kinassery", "Kottekkad", "Peruvemba Town", "Koduvayur", "Pallarimangalam", "Vithanassery", "Ozhalapathy", "Meenakshipuram", "Govindapuram", "Velanthavalam", "Kozhinjampara", "Nalleppilly", "Erattayal", "Pudussery West", "Kanjikode Town", "Karakurissi", "Thachanattukara", "Kalladikode", "Nellippuzha", "Pottassery", "Kumaranellur", "Vellinezhi", "Vallappuzha Town", "Koppam Town", "Ongallur", "Kallur", "Panamanna", "Vaniamkulam Town", "Karakkad", "Mayannur Palakkad", "Cheruthuruthy", "Kizhakkumpattukara", "Thonnurkara", "Mullurkara", "Varandarappilly", "Palappilly", "East Fort Thrissur", "West Fort Thrissur", "Swaraj Round", "Koorkenchery", "Kanimangalam", "Nedupuzha", "Chiyyaram", "Panamukkumpilly", "Marathakkara", "Puthurkkara", "Avinissery", "Cheroor", "Laloor", "Thrissur Railway Station", "KSRTC Stand Thrissur", "Kuttumuck", "Peramangalam", "Mundur Thrissur", "Kaiparambu", "Adat", "Amala Nagar", "Thiroor", "Kechery", "Choondal", "Chowannur", "Kunnamkulam Town", "Guruvayur Temple", "Mammiyoor", "Chavakkad Town", "Orumanayur", "Punnayur", "Kadappuram", "Venkitangu", "Mullassery Town", "Manalur Town", "Kanjany", "Chazhur", "Cherpu Town", "Avittathur", "Nellayi", "Kodakara", "Mattathur", "Vellikkulangara", "Chalakkudy Town", "Potta", "Mala Town", "Poyya", "Annamanada Town", "Puthenvelikkara", "Kodungallur Town", "Azhikode", "Eriyad", "Pullut", "Methala", "Iritty Thrissur", "Wadakkancherry Town", "Chelakkara Town", "Pazhayannur Town", "Aluva Town", "Edathala", "Choornikkara", "Keezhmad", "Chengamanad", "Nedumbassery Airport", "Angamaly Town", "Kalady Town", "Malayattoor", "Kodanad", "Iringole", "Vengoor", "Mudakkuzha", "Pindimana", "Varappetty", "Kuttampuzha", "Marady", "Arakuzha", "Avoli", "Kalloorkad", "Paipra", "Piravom Town", "Ramamangalam", "Maneed", "Thiruvaniyoor", "Puthencruz", "Kolenchery", "Tripunithura Town", "Eroor", "Vyttila Hub", "Palarivattom Junction", "Edappally Toll", "Lulu Mall Area", "Kakkanad Civil Station", "CSEZ Kakkanad", "Thrikkakara Town", "CUSAT", "Eloor Ferry", "North Paravur Town", "Kottuvally", "Vadakkekkara", "Chendamangalam", "Pattanam", "Cherai Beach", "Elamkunnapuzha", "Pallipuram Kochi", "Fort Kochi Beach", "Willingdon Island", "Thevara", "Ravipuram", "Ernakulam South", "Ernakulam North", "Kowdiar", "Ambalamukku", "Peroorkada", "Vattiyoorkavu", "Nettayam", "Peyad", "Vilappilsala", "Marayamuttom", "Neyyar Dam", "Balaramapuram Town", "Kanjiramkulam", "Vellarada", "Amboori", "Poovar Beach", "Kovalam Beach", "Pachalloor", "Thiruvallam", "Enchakkal", "Chackai", "Sanghumugham", "Airport Trivandrum", "Pettah", "Kannammoola", "Prasanth Nagar", "Pongumoodu", "Sreekariyam Town", "Karyavattom", "Pothencode Town", "Venjaramoodu", "Attingal Town", "Alamcode", "Chirayinkeezhu", "Anchuthengu", "Varkala Town", "Papanasam", "Janardhanapuram", "Paripally Town", "Madathara", "Kuttichal Town", "Kollam Town", "Cantonment Kollam", "Asramam", "Karicode", "Kottarakkara Town", "Kottara", "Pathanapuram Town", "Piravanthoor", "Kulathupuzha Town", "Anchal Town", "Karavaloor", "Chithara", "Kadakkal Town", "Chadayamangalam Town", "Kundara Town", "Kottiyam Town", "Chathannoor Town", "Paravur Town", "Chavara Town", "Karunagappally Town", "Clappana", "Thodiyur", "Oachira Town", "Sasthamcotta Town", "Kunnathur Town", "Kozhencherry Town", "Ranni Town", "Perunad", "Naranammoozhi", "Konni Town", "Kumbazha", "Adoor Town", "Parakode", "Ezhamkulam", "Kodumon", "Pandalam Town", "Kulanada Town", "Mallappally Town", "Keezhvaipur", "Kuttapuzha", "Niranam", "Alappuzha Town", "Punnapra North", "Ambalappuzha Town", "Thakazhy", "Nedumudi", "Kuttanad Town", "Ramankary", "Veliyanad Town", "Cherthala Town", "Panavally", "Thanneermukkom", "Kanjikuzhy Town", "Mararikulam South", "Arthunkal Town", "Haripad Town", "Veeyapuram", "Karthikappally", "Kayamkulam Town", "Krishnapuram", "Mavelikkara Town", "Thazhakara", "Mannar Town", "Budhanoor", "Pandanad", "Kottayam Town", "Ettumanoor Town", "Neendoor", "Aymanam Town", "Kumarakom Town", "Meenachil", "Bharananganam Town", "Erattupetta Town", "Poonjar", "Teekoy", "Ponkunnam Town", "Chirakkadavu", "Kanjirappally Town", "Mundakayam Town", "Koottickal", "Pampady Town", "Thalayolaparambu Town", "Kaduthuruthy Town", "Kurichy Town", "Vakathanam", "Nedumkunnam", "Karukachal Town", "Muttom Town", "Karimkunnam", "Kudayathoor", "Velliyamattom", "Kanjar", "Cheruthoni Town", "Vandanmedu", "Nedumkandam Town", "Udumbanchola", "Rajakkad", "Vellathooval Town", "Munnar Town", "Marayoor", "Kanathoor", "Devikulam Town", "Kumily Town", "Thekkady Town", "Peermade Town", "Wagamon Town", "Kottappadi Town", "Pandikkad Town", "Areekode", "Kizhuparamba", "Pulikkal Town", "Othukkungal", "Angadipuram Town", "Kolathur Town", "Mankada Town", "Melattur Town", "Karipur Airport", "B.P Angadi", "Vetom", "Parappanangadi Town", "Tirurangadi Town", "Kakkad", "Vengara Town", "Changuvetty", "Edayur", "Kuttippuram Town", "Edappal Town", "Changaramkulam Town", "Edakkara Town", "Chungathara Town", "Kozhikode City", "Nadakkavu", "East Hill", "West Hill", "Elathur", "Kakkodi Town", "Chelannur Town", "Kunnamangalam Town", "Mukkam Town", "Thamarassery Town", "Thiruvambady Town", "Balussery Town", "Ulliyeri Town", "Perambra Town", "Kuttiady Town", "Nadapuram Town", "Chorode Town", "Beypore Beach", "Mavoor", "Poolakode", "Kaniyambetta", "Padinjarathara", "Meppadi Town", "Vythiri Town", "Panamaram Town", "Tharuvana", "Vellamunda Town", "Pulpally Town", "Mullankolly", "Kenichira", "Meenangadi Town", "Ambalavayal Town", "Noolpuzha Town", "Kannur City", "Thavakkara Town", "Payyambalam Beach", "Pallikunnu Town", "Valapattanam Town", "Azhikode Kannur", "Chirakkal", "Kalliassery", "Pazhayangadi Town", "Ezhimala", "Ramanthali", "Cherupuzha Town", "Alakode Town", "Mayyil Town", "Sreekandapuram Town", "Ulikkal Town", "Kuthuparamba Town", "Kodiyeri", "Peringathur", "Chokli Town", "Dharmadam Town", "Kumble", "Bekal Fort", "Udma Town", "Ajanur Town", "Pullur Town", "Vellarikundu Town", "Chittarikkal Town", "Cheruvathur Town", "Padanna Town", "Valiyaparamba Town", "Bandadka", "Muliyar", "Badiadka Town", "Kowdiar Junction", "Pattom Junction", "Kesavadasapuram Junction", "Ulloor Junction", "Sreekaryam Junction", "Pothencode Junction", "Venjaramoodu Junction", "Kilimanoor Town", "Attingal Bus Stand", "Varkala Cliff", "Varkala Beach", "Kappil Beach", "Edava", "Pallickal TVM", "Kallambalam Town", "Parippally Junction", "Chathannoor Junction", "Kadappakkada", "Kollam Beach", "Thirumullavaram", "Sakthikulangara Harbour", "Neendakara Harbour", "Karunagappally Junction", "Ochira Junction", "Sooranad North", "Sooranad South", "Kunnathur Junction", "Sasthamcotta Lake", "Bharanikavu Junction", "Poruvazhy", "Mynagappally", "Thevalakkara", "Chavara Bridge", "Panmana", "Alappad", "Kottarakkara Bus Stand", "Ezhukone Junction", "Veliyam Junction", "Pooyappally Junction", "Jatayu Earth Center", "Nilamel Junction", "Kadakkal Junction", "Chithara Junction", "Madathara Junction", "Thenmala Eco Tourism", "Aryankavu Junction", "Edamon", "Punalur Bus Stand", "Pathanapuram Bus Stand", "Piravanthoor Junction", "Koodal", "Kumbazha Junction", "Vechoochira", "Vadasserikkara Junction", "Perunad Junction", "Angamoozhy", "Gavi", "Ranni Perunad", "Chengaroor", "Kozhencherry Bus Stand", "Aranmula Temple", "Elanthoor Junction", "Omalloor Junction", "Pathanamthitta KSRTC", "Adoor KSRTC", "Parakode Junction", "Ezhamkulam Junction", "Kodumon Junction", "Kalanjoor", "Enadimangalam", "Pandalam Bus Stand", "Kulanada Junction", "Thumpamon", "Mylapra Junction", "Vallana", "Thiruvalla KSRTC", "Muthoore", "Kuttapuzha Junction", "Niranam Junction", "Kaviyoor Junction", "Kallooppara Junction", "Mallappally Bus Stand", "Keezhvaipur Junction", "Anicadu", "Vennikulam", "Peringara", "Nedumpuram", "Alappuzha Beach", "Punnapra Beach", "Ambalappuzha Temple", "Thakazhy Junction", "Nedumudi Junction", "Champakulam Boat Jetty", "Pulincunnoo Junction", "Moncompu Junction", "Kuttanad Kayal", "Edathua Church", "Veeyapuram Junction", "Haripad Bus Stand", "Karthikappally Junction", "Thrikkunnapuzha Beach", "Pallana Beach", "Kayamkulam KSRTC", "Krishnapuram Palace", "Ochira Parabrahma Temple", "Vallikunnam Junction", "Charummoodu Junction", "Nooranad Junction", "Mavelikkara KSRTC", "Thazhakara Junction", "Mannar Bridge", "Budhanoor Junction", "Pandanad Junction", "Chengannur Railway Station", "Venmony", "Puliyoor", "Ala", "Cherthala KSRTC", "Arthunkal Beach", "Mararikulam Beach", "Kanjikuzhy Alappuzha", "Muhamma Ferry", "Thanneermukkom Bund", "Vayalar", "Pattanakkad Junction", "Ezhupunna", "Kuthiathodu Junction", "Arookutty Ferry", "Panavally Junction", "Perumbalam", "Kottayam KSRTC", "Nagampadam Junction", "Thirunakkara Maidan", "Shastri Road", "Collectorate Kottayam", "Gandhinagar Kottayam", "Medical College Kottayam", "Athirampuzha", "Ettumanoor Temple", "Neendoor Junction", "Kaipuzha", "Aymanam Junction", "Kumarakom Bird Sanctuary", "Thiruvarppu", "Puthuppally", "Manarcad Church", "Pampady Bus Stand", "Kanjirappally Bus Stand", "Koottickal Junction", "Erumely Petta", "Kanamala", "Ponkunnam Bus Stand", "Chirakkadavu Junction", "Nedumkunnam Junction", "Karukachal Bus Stand", "Changanassery KSRTC", "Kurichy Junction", "Madappally Kottayam", "Vakathanam Junction", "Pala KSRTC", "Bharananganam Church", "Ramapuram Bazaar", "Kuravilangad Church", "Monippally", "Kaduthuruthy Junction", "Thalayolaparambu Bus Stand", "Vaikom Bus Stand", "Vaikom Temple", "Ullala Kottayam", "Vechoor Ferry", "Erattupetta Bus Stand", "Poonjar Palace", "Teekoy Junction", "Melukavu", "Painavu Civil Station", "Cheruthoni Dam", "Idukki Arch Dam", "Kulamaavu", "Kattappana Bus Stand", "Pulluparambu Junction", "Upputhara Junction", "Elappara Junction", "Wagamon Meadows", "Kumily Bus Stand", "Thekkady Periyar", "Vandiperiyar Town", "Cumbummettu", "Vandanmedu Town", "Nedumkandam Bus Stand", "Kallar Idukki", "Rajakkad Junction", "Bison Valley", "Adimali Bus Stand", "Valara Waterfalls", "Cheeyappara Waterfalls", "Vellathooval Junction", "Munnar Town Center", "Mattupetty Dam", "Echo Point Munnar", "Top Station", "Marayoor Sandalwood", "Kanthalloor", "Chinnakanal Junction", "Suryanelli Junction", "Mankulam Town", "Thodupuzha KSRTC", "Muttom Idukki", "Karimkunnam Junction", "Kudayathoor Junction", "Velliyamattom Junction", "Kanjar Junction", "Udumbannoor Junction", "Karimannoor Junction", "Vannappuram Junction", "Kaliyar", "Moonnilavu", "Ernakulam South Junction", "Ernakulam North Junction", "MG Road Kochi", "Marine Drive Kochi", "High Court Junction", "Valanjambalam", "Kadavanthra Junction", "Panampilly Nagar Main", "Elamkulam Junction", "Vyttila Mobility Hub", "Ponnurunni Junction", "Maradu Junction", "Kundanoor", "Thevara Ferry", "Willingdon Island Port", "Fort Kochi Ferry", "Mattancherry Bazaar", "Jew Town", "Thoppumpady Junction", "Palluruthy Junction", "Kumbalangi Model Village", "Kumbalam Toll", "Aroor Bypass", "Eramalloor Junction", "Edappally Junction", "Palarivattom Bypass", "Kaloor Stadium", "Kathrikadavu", "Thammanam", "Ponnurunni North", "Kakkanad Infopark Phase 1", "Kakkanad Infopark Phase 2", "SmartCity Kochi", "CSEZ Seaport Airport Road", "Thrikkakara Temple", "CUSAT Junction", "Kalamassery Premier", "HMT Junction", "Pathadipalam Junction", "South Kalamassery Metro", "Eloor Industrial Area", "Udyogamandal Junction", "Cheranalloor Bridge", "Varapuzha Bridge", "North Paravur KSRTC", "Moothakunnam", "Munambam Beach", "Cherai Beach Resort", "Kuzhuppilly", "Njarakkal Junction", "Vypin Ferry", "Palliport", "Pallipuram Cherai", "Aluva Palace", "Aluva Metro", "Companypady", "Edathala Junction", "Choornikkara Junction", "Keezhmad Junction", "Chengamanad Junction", "Nedumbassery Airport Terminal", "Athani Ernakulam", "Angamaly KSRTC", "Kalady Birthplace", "Malayattoor Hill", "Kodanad Elephant Kraal", "Iringole Kavu", "Perumbavoor KSRTC", "Kuruppampady Junction", "Rayamangalam Junction", "Vengola Junction", "Mudakkuzha Junction", "Koovappady Junction", "Kothamangalam KSRTC", "Bhoothathankettu", "Thattekad Bird Sanctuary", "Nellimattom Junction", "Pothanicad Junction", "Oonnukal Junction", "Muvattupuzha KSRTC", "Velloorkunnam", "Marady Junction", "Kalloorkad Junction", "Paipra Junction", "Piravom Bus Stand", "Ramamangalam Junction", "Mulanthuruthy Junction", "Chottanikkara Temple", "Tripunithura Hill Palace", "Petta Metro", "Vadakkekotta Metro", "SN Junction Metro", "Eroor Railway", "Thrissur Swaraj Round", "Thekkinkadu Maidan", "Vadakkunnathan Temple", "Round South", "Round North", "Round East", "Round West", "Poothole", "Ayyanthole Civil Station", "Punkunnam Junction", "Kuriachira Junction", "Viyyur Central Jail", "Chevoor Junction", "Nadathara Junction", "Kuttanellur Junction", "Puthur Zoo", "Mannuthy Junction", "Ollur Junction", "Edakunni", "Marathakkara Junction", "Puthurkkara Junction", "Avinissery Junction", "Cheroor Junction", "Laloor Junction", "Kuttumuck Junction", "Peramangalam Junction", "Mundur Thrissur Junction", "Kaiparambu Junction", "Adat Junction", "Amala Nagar Junction", "Thiroor Junction", "Kechery Junction", "Choondal Junction", "Chowannur Junction", "Kunnamkulam KSRTC", "Guruvayur Railway Station", "Mammiyoor Temple", "Chavakkad KSRTC", "Edakkazhiyur Beach", "Punnayurkulam Junction", "Orumanayur Junction", "Punnayur Beach", "Kadappuram Beach", "Engandiyur Junction", "Vatanappally Beach", "Thalikulam Beach", "Nattika Beach", "Triprayar Temple", "Valapad Beach", "Cherpu Bus Stand", "Arimboor Junction", "Paralam Junction", "Anthikkad Junction", "Manalur Junction", "Kanjany Junction", "Chazhur Junction", "Avittathur Temple", "Nellayi Junction", "Kodakara Junction", "Mattathur Junction", "Vellikkulangara Junction", "Varandarappilly Junction", "Palappilly Junction", "Chimalayam", "Chalakkudy KSRTC", "Potta Ashram", "Muringoor Junction", "Koratty Junction", "Meloor Junction", "Athirappilly Waterfalls", "Vazhachal Waterfalls", "Pariyaram Thrissur", "Mala Bus Stand", "Annamanada Temple", "Kuzhur Junction", "Poyya Junction", "Puthenvelikkara Ferry", "Vellangallur Junction", "Kodungallur KSRTC", "Cheraman Juma Masjid", "Azhikode Munakkal Beach", "Eriyad Junction", "Pullut Junction", "Methala Junction", "Mathilakam Junction", "Kaipamangalam Junction", "Sree Narayanapuram Junction", "Wadakkancherry KSRTC", "Mundathikode Junction", "Erumapetty Junction", "Velur Thrissur", "Desamangalam Junction", "Varavoor Junction", "Mayannur Bridge", "Kondazhy Junction", "Chelakkara Bus Stand", "Pazhayannur Junction", "Thiruvilwamala Temple", "Lakkidi Bridge", "Palakkad KSRTC", "Palakkad Junction Railway", "Palakkad Fort", "Victoria College Palakkad", "Kalpathy Heritage Village", "Sultanpet", "Nurani", "Vadakkanthara", "Kunnathurmedu", "Thirunellayi", "Sekharipuram Junction", "Kinassery Junction", "Kottekkad Junction", "Pirayiri Junction", "Yakkara Junction", "Moothanthara Junction", "Vennakkara Junction", "Puduppariyaram Junction", "Olvakode Junction", "Kallekkad Junction", "Mundur Palakkad", "Akathethara Junction", "Malampuzha Dam", "Malampuzha Garden", "Marutharoad Junction", "Chandranagar Junction", "Pudussery East", "Kanjikode Industrial Estate", "Walayar", "Elappully Junction", "Pudunagaram Junction", "Coyalmannam Junction", "Tarur Junction", "Alathur KSRTC", "Vadakkencherry Palakkad", "Kizhakkencherry Junction", "Ayakkad Junction", "Vandazhy Junction", "Puthucode Junction", "Kannadi Junction", "Kuzhalmannam Junction", "Mathur Junction", "Peruvemba Junction", "Koduvayur Town", "Pallarimangalam Junction", "Vithanassery Junction", "Ozhalapathy Junction", "Meenakshipuram Border", "Govindapuram Palakkad", "Chittur Bus Stand", "Nalleppilly Junction", "Erattayal Junction", "Velanthavalam Junction", "Kozhinjampara Town", "Kollengode Palace", "Nenmara Bus Stand", "Ayiloor Junction", "Pothundi Dam", "Seethargundu Viewpoint", "Ottapalam KSRTC", "Ottapalam Railway", "Lakkidi Perur Junction", "Ambalappara Junction", "Vaniyamkulam Junction", "Mundamuka Junction", "Cheruthuruthy Junction", "Kalamandalam", "Shoranur Railway Junction", "Shoranur KSRTC", "Kavalappara", "Pattambi Bus Stand", "Mezhathur", "Koppam Palakkad", "Thrithala Junction", "Pattithara Junction", "Anakkara Palakkad", "Kappur Junction", "Vallapuzha Junction", "Nellaya Junction", "Chalissery Junction", "Ongallur Junction", "Kallur Palakkad", "Panamanna Junction", "Karakkad Junction", "Cherpulassery Bus Stand", "Sreekrishnapuram Junction", "Karimba Junction", "Kadambazhipuram Junction", "Thiruvegappura", "Mannarkkad KSRTC", "Kumaramputhur Junction", "Tachampara Junction", "Karakurissi Junction", "Thachanattukara Junction", "Kalladikode Junction", "Nellippuzha Junction", "Pottassery Junction", "Kumaranellur Junction", "Vellinezhi Junction", "Agali Bus Stand", "Mukkali Junction", "Anakkatti Border", "Pudur Attappady", "Sholayur Junction", "Silent Valley Buffer", "Malappuram KSRTC", "Up Hill Malappuram", "Down Hill Malappuram", "Kottappadi Malappuram", "Mongam", "Pandikkad Bus Stand", "Wandoor Bus Stand", "Nilambur KSRTC", "Nilambur Teak Museum", "Chungathara Junction", "Edakkara Bus Stand", "Pothukallu Junction", "Kalikavu Bus Stand", "Karuvarakundu Bus Stand", "Mampad Junction", "Melattur Bus Stand", "Karipur International Airport", "Kondotty Bus Stand", "Pulikkal Junction", "Areekode Bus Stand", "Kizhuparamba Junction", "Othukkungal Junction", "Manjeri KSRTC", "Manjeri Medical College", "Muthuvallur Junction", "Kuzhimanna Junction", "Kavanoor Junction", "Urangattiri Junction", "Edavanna Bus Stand", "Perinthalmanna KSRTC", "Angadipuram Railway", "Kolathur Malappuram", "Mankada Bus Stand", "Pattikkad Malappuram", "Kottakkal Arya Vaidya Sala", "Edarikode Junction", "Puthanathani Junction", "Kalpakanchery Junction", "Valanchery KSRTC", "Kuttippuram Bridge", "Edappal Junction", "Changaramkulam Junction", "Ponnani Harbour", "Biyyam Kayal", "Maranchery Junction", "Tirur Railway Station", "Tirur KSRTC", "B.P Angadi Junction", "Tanur Railway Station", "Tanur Beach", "Parappanangadi Railway", "Chemmad Town", "Kakkad Malappuram", "Vengara Bus Stand", "Changuvetty Junction", "Edayur Junction", "Kozhikode KSRTC", "Kozhikode Railway Station", "Palayam Kozhikode", "SM Street Mittai Theruvu", "Kozhikode Beach", "Bhatt Road", "Mavoor Road Junction", "Nadakkavu Junction", "East Hill Kozhikode", "West Hill Kozhikode", "Elathur Junction", "Kakkodi Junction", "Chelannur Junction", "Beypore Port", "Cheruvannur Kozhikode", "Nallalam Junction", "Mankavu Junction", "Thondayad Bypass", "Chevayur Junction", "Kunnamangalam Bus Stand", "Chathamangalam Junction", "NIT Calicut Campus", "Mavoor Town", "Poolacode Junction", "Mukkam Bus Stand", "Koduvally Bus Stand", "Thamarassery Churam", "Engapuzha Junction", "Puduppady Junction", "Kodencheri Junction", "Thiruvambady Bus Stand", "Koodaranhi Junction", "Anakkampoyil Junction", "Omassery Junction", "Balussery Bus Stand", "Ulliyeri Junction", "Perambra Bus Stand", "Kuttiady Bus Stand", "Nadapuram Bus Stand", "Vatakara Railway Station", "Vatakara KSRTC", "Sand Banks Vatakara", "Chorode Junction", "Azhiyur Border", "Payyoli Railway Station", "Payyoli Beach", "Melady Junction", "Koyilandy Railway Station", "Koyilandy KSRTC", "Chemancherry Junction", "Kappad Beach", "Thikkodi", "Kalpetta KSRTC", "Kalpetta New Bus Stand", "Muttil Junction", "Meenangadi Bus Stand", "Sulthan Bathery KSRTC", "Ambalavayal Heritage Museum", "Noolpuzha Junction", "Mullankolly Junction", "Muthanga Wildlife Sanctuary", "Kenichira Junction", "Kambalakkad Junction", "Padinharethara Junction", "Banasura Sagar Dam", "Lakkidi Viewpoint", "Pozhuthana Junction", "Chooralmala Junction", "Soochipara Waterfalls", "Mananthavady KSRTC", "Thondernad Junction", "Vellamunda Junction", "Kattikulam Junction", "Thirunelly Temple", "Payyampally Junction", "Edavaka Junction", "Poothadi Junction", "Kaniyambetta Junction", "Tharuvana Junction", "Kannur KSRTC", "Kannur Railway Station", "Thavakkara Bus Stand", "Payyambalam Beach Park", "Pallikunnu Junction", "Chala Bypass", "Edakkad Kannur", "Muzhappilangad Drive-In Beach", "Dharmadam Island", "Thalassery Railway Station", "Thalassery KSRTC", "Overbury's Folly", "Kodiyeri Junction", "New Mahe Junction", "Mahe River Bridge", "Kuthuparamba Bus Stand", "Mattannur Bus Stand", "Kannur International Airport", "Iritty KSRTC", "Taliparamba Bus Stand", "Rajarajeshwara Temple", "Mayyil Junction", "Chapparapadavu Junction", "Pazhayangadi Railway Station", "Madayi Kavu", "Ezhimala Naval Academy", "Ramanthali Beach", "Payyanur Railway Station", "Payyanur KSRTC", "Peringome Junction", "Panoor Bus Stand", "Peringathur Junction", "Keezhallur Junction", "Anjarakandy Medical College", "Chakkarakkal Junction", "Mundayad Stadium", "Valapattanam Bridge", "Azhikode Kannur Beach", "Chirakkal Kovilakam", "Kalliassery Junction", "Kasaragod Railway Station", "Kasaragod KSRTC", "Vidyanagar Junction", "Cherkala Junction", "Badiadka Bus Stand", "Bandadka Junction", "Muliyar Junction", "Kumbla Town", "Kumble Bridge", "Manjeshwar Railway Station", "Manjeswaram Town", "Uppala Bus Stand", "Bekal Fort Beach", "Pallikkara Beach", "Udma Railway Station", "Kanhangad Railway Station", "Kanhangad KSRTC", "Ajanur Junction", "Hosdurg Fort", "Pullur Junction", "Balal Junction", "Panathur Border", "Nileshwaram Railway Station", "Cheruvathur Railway Station", "Trikarpur Town", "Padanna Junction", "Valiyaparamba Backwaters", "Kallara Kasaragod Junction", "Madhur Temple", "Ananthapura Lake Temple", "Ranipuram Hills"
     , "Palakkad Panchayaths", "Kodumba Panchayat", "Pirayiri Panchayat", "Polpully Panchayat", "Pudupariyaram Panchayat", "Elappully Panchayat", "Marutharoad Panchayat", "Malampuzha Panchayat", "Akathethara Panchayat", "Kongad Panchayat", "Parli Panchayat", "Mankara Panchayat", "Mundur Panchayat", "Keralassery Panchayat", "Kannadi Panchayat", "Kuzhalmannam Panchayat", "Mathur Panchayat", "Peruvemba Panchayat", "Puthucode Panchayat", "Vandazhy Panchayat", "Kizhakkencherry Panchayat", "Ayakkad Panchayat", "Melarcode Panchayat", "Kavassery Panchayat", "Tarur Panchayat", "Kottayi Panchayat", "Peringottukurissi Panchayat", "Thiruvazhiyad Panchayat", "Sreekrishnapuram Panchayat", "Karimba Panchayat", "Alanallur Panchayat", "Kottoppadam Panchayat", "Kumaramputhur Panchayat", "Tachampara Panchayat", "Agali Panchayat", "Pudur Panchayat", "Sholayur Panchayat", "Lakkidi Perur Panchayat", "Ambalappara Panchayat", "Ananganadi Panchayat", "Chalavara Panchayat", "Vaniyamkulam Panchayat", "Vallapuzha Panchayat", "Nellaya Panchayat", "Chalissery Panchayat", "Koppam Panchayat", "Kulukkallur Panchayat", "Muthuthala Panchayat", "Ongallur Panchayat", "Pattithara Panchayat", "Thirumittacode Panchayat", "Thrithala Panchayat", "Vilayur Panchayat", "Nalleppilly Panchayat", "Kozhinjampara Panchayat", "Vadakarapathy Panchayat", "Eruthenpathy Panchayat", "Perumatty Panchayat", "Elavanchery Panchayat", "Kollengode Panchayat", "Muthalamada Panchayat", "Nenmara Panchayat", "Ayiloor Panchayat", "Pudunagaram Panchayat", "Pudussery Central", "Pallassana Panchayat", "Vadavannur Panchayat", "Thrissur Panchayaths", "Adat Panchayat", "Alagappa Nagar Panchayat", "Annamanada Panchayat", "Arimboor Panchayat", "Athirappilly Panchayat", "Avinissery Panchayat", "Avittathur Panchayat", "Chazhur Panchayat", "Chelakkara Panchayat", "Cherpu Panchayat", "Choondal Panchayat", "Chowannur Panchayat", "Desamangalam Panchayat", "Edathiruthy Panchayat", "Edavilangu Panchayat", "Elavally Panchayat", "Engandiyur Panchayat", "Eriyad Panchayat", "Erumapetty Panchayat", "Kadangode Panchayat", "Kadappuram Panchayat", "Kaipamangalam Panchayat", "Kaiparambu Panchayat", "Kandanassery Panchayat", "Karalam Panchayat", "Kattakampal Panchayat", "Katoor Panchayat", "Kodassery Panchayat", "Kolazhy Panchayat", "Kondazhy Panchayat", "Koratty Panchayat", "Kuzhur Panchayat", "Madakkathara Panchayat", "Mala Panchayat", "Manalur Panchayat", "Mathilakam Panchayat", "Mattathur Panchayat", "Meloor Panchayat", "Mulakunnathukavu Panchayat", "Mullassery Panchayat", "Mundathikode Panchayat", "Muriyad Panchayat", "Nattika Panchayat", "Nenmenikkara Panchayat", "Orumanayur Panchayat", "Padiyur Panchayat", "Pananchery Panchayat", "Paralam Panchayat", "Pariyaram Panchayat", "Pavaratty Panchayat", "Pazhayannur Panchayat", "Perinjanam Panchayat", "Poomangalam Panchayat", "Porkulam Panchayat", "Poyya Panchayat", "Punnayur Panchayat", "Punnayurkulam Panchayat", "Puthenchira Panchayat", "Puthur Panchayat", "Sree Narayanapuram Panchayat", "Talikulam Panchayat", "Thanniam Panchayat", "Thekkumkara Panchayat", "Thiruvilwamala Panchayat", "Vallachira Panchayat", "Varandarappilly Panchayat", "Varavoor Panchayat", "Vatanappally Panchayat", "Vellangallur Panchayat", "Vellookkara Panchayat", "Venkitangu Panchayat", "Wadakkancherry Panchayat", "Ernakulam Panchayaths", "Aikaranad Panchayat", "Alangad Panchayat", "Amballur Panchayat", "Arakkuzha Panchayat", "Asamannoor Panchayat", "Ayavana Panchayat", "Ayyampuzha Panchayat", "Chellanam Panchayat", "Chendamangalam Panchayat", "Chengamanad Panchayat", "Cheranalloor Panchayat", "Chittattukara Panchayat", "Choornikkara Panchayat", "Edakkattuvayal Panchayat", "Edathala Panchayat", "Elanji Panchayat", "Ezhikkara Panchayat", "Kadamakudy Panchayat", "Kalady Panchayat", "Kalloorkad Panchayat", "Kanjoor Panchayat", "Karukutty Panchayat", "Karumalloor Panchayat", "Kavalangad Panchayat", "Keezhmad Panchayat", "Kizhakkambalam Panchayat", "Kottappady Panchayat", "Kottuvally Panchayat", "Kumbalam Panchayat", "Kumbalangi Panchayat", "Kunnathunad Panchayat", "Kunnukara Panchayat", "Kuttampuzha Panchayat", "Maneed Panchayat", "Manjalloor Panchayat", "Marady Panchayat", "Mazhuvannoor Panchayat", "Moovattupuzha Rural", "Mulanthuruthy Panchayat", "Mulavukad Panchayat", "Nayarambalam Panchayat", "Nedumbassery Panchayat", "Njarakkal Panchayat", "Okkal Panchayat", "Paingottoor Panchayat", "Paipra Panchayat", "Pallippuram Panchayat", "Pambakuda Panchayat", "Parakkadavu Panchayat", "Pothanicad Panchayat", "Ramamangalam Panchayat", "Rayamangalam Panchayat", "Thirumarady Panchayat", "Thiruvaniyoor Panchayat", "Thuravoor EK", "Udayamperoor Panchayat", "Vadakkekkara Panchayat", "Valakom Panchayat", "Vengola Panchayat", "Malappuram Panchayaths", "Alamkode Panchayat", "Anakkayam Panchayat", "Angadipuram Panchayat", "Areacode Panchayat", "Athavanad Panchayat", "Changaramkulam Panchayat", "Cheriyamundam Panchayat", "Cheacode Panchayat", "Edakkara Panchayat", "Edappal Panchayat", "Edarikkode Panchayat", "Edavanna Panchayat", "Edayur Panchayat", "Elamkur Panchayat", "Irimbiliyam Panchayat", "Kalady MP", "Kalikavu Panchayat", "Kalpakanchery Panchayat", "Kannamangalam Panchayat", "Karulai Panchayat", "Karuvarakundu Panchayat", "Keezhattur Panchayat", "Keezhuparamba Panchayat", "Kodur Panchayat", "Koottilangadi Panchayat", "Kottakkal Rural", "Kuzhimanna Panchayat", "Mampad Panchayat", "Mangalam Panchayat", "Mankada Panchayat", "Marakkara Panchayat", "Melattur Panchayat", "Moorkanad Panchayat", "Morayur Panchayat", "Moothedam Panchayat", "Muthuvallur Panchayat", "Nannambra Panchayat", "Nannamukku Panchayat", "Niramaruthur Panchayat", "Othukkungal Panchayat", "Pallikkal Panchayat", "Pandikkad Panchayat", "Perumanna Klari Panchayat", "Perumpadappu Panchayat", "Porur Panchayat", "Pothukallu Panchayat", "Pulamanthole Panchayat", "Pulikkal Panchayat", "Pulpatta Panchayat", "Purathur Panchayat", "Tanalur Panchayat", "Tanur Rural", "Thavanur Panchayat", "Thenhipalam Panchayat", "Thennala Panchayat", "Thiruvali Panchayat", "Trikkalangode Panchayat", "Tuvvur Panchayat", "Urangattiri Panchayat", "Valavannur Panchayat", "Vazhakkad Panchayat", "Vazhayur Panchayat", "Vazhikkadavu Panchayat", "Veliyancode Panchayat", "Vengara Rural", "Vettathur Panchayat", "Vettom Panchayat", "Wandoor Panchayat", "Kozhikode Panchayaths", "Arikkulam Panchayat", "Atholi Panchayat", "Ayanchery Panchayat", "Azhiyur Panchayat", "Balussery Rural", "Chakkittapara Panchayat", "Changaroth Panchayat", "Chathamangalam Panchayat", "Chekkiad Panchayat", "Chelannur Panchayat", "Chemancherry Panchayat", "Chengottukavu Panchayat", "Cheruvannur Panchayat", "Chorode Panchayat", "Edacheri Panchayat", "Eramala Panchayat", "Kadalundi Panchayat", "Kakkodi Panchayat", "Karassery Panchayat", "Kavilumpara Panchayat", "Kayakkodi Panchayat", "Kayanna Panchayat", "Kizhakkoth Panchayat", "Koodaranhi Panchayat", "Koorachundu Panchayat", "Kottur Panchayat", "Kunnamangalam Rural", "Kunnummal Panchayat", "Kuruvattur Panchayat", "Kuttiady Rural", "Madavoor Panchayat", "Maniyur Panchayat", "Mavoor Panchayat", "Melady Panchayat", "Meppayur Panchayat", "Moodadi Panchayat", "Mukkam Rural", "Nadapuram Panchayat", "Naduvannur Panchayat", "Nanminda Panchayat", "Narikuni Panchayat", "Narippatta Panchayat", "Nochad Panchayat", "Olvanna Panchayat", "Omassery Panchayat", "Onchiyam Panchayat", "Panangad Panchayat", "Perambra Rural", "Perumanna Panchayat", "Peruvayal Panchayat", "Purameri Panchayat", "Thalakulathur Panchayat", "Thamarassery Rural", "Thiruvallur Panchayat", "Thikkodi Panchayat", "Thiruvambady Panchayat", "Tuneri Panchayat", "Ulliyeri Panchayat", "Unnikulam Panchayat", "Valayam Panchayat", "Vanimel Panchayat", "Velom Panchayat", "Vilangad Panchayat", "South Kerala Panchayaths", "Ambalavayal Panchayat", "Edavaka Panchayat", "Kaniyambetta Panchayat", "Meenangadi Panchayat", "Meppadi Panchayat", "Mullankolly Panchayat", "Muppainad Panchayat", "Muttil Panchayat", "Noolpuzha Panchayat", "Padinharethara Panchayat", "Panamaram Panchayat", "Pozhuthana Panchayat", "Pulpally Panchayat", "Thariyode Panchayat", "Thirunelli Panchayat", "Thondernad Panchayat", "Vellamunda Panchayat", "Vythiri Panchayat", "Anjarakandy Panchayat", "Aralam Panchayat", "Ayyankunnu Panchayat", "Azhikode Panchayat", "Cherukunnu Panchayat", "Cherupuzha Panchayat", "Chittariparamba Panchayat", "Dharmadam Panchayat", "Eramam Kuttoor Panchayat", "Eruvessy Panchayat", "Ezhome Panchayat", "Irikkur Panchayat", "Kadannappalli Panapuzha", "Kalliassery Panchayat", "Kankol Alapadamba", "Kannapuram Panchayat", "Karivellur Peralam", "Keezhallur Panchayat", "Kelakam Panchayat", "Kolachery Panchayat", "Koodali Panchayat", "Kottayam Malabar Panchayat", "Kudiyanmala Panchayat", "Kunhimangalam Panchayat", "Kunnothuparamba Panchayat", "Kurumathur Panchayat", "Kuttiattoor Panchayat", "Madayi Panchayat", "Malappattam Panchayat", "Malur Panchayat", "Mangattidam Panchayat", "Mattool Panchayat", "Mayyil Panchayat", "Munderi Panchayat", "Muzhakkuuzhi Panchayat", "Naduvil Panchayat", "Narath Panchayat", "New Mahe Panchayat", "Padiyoor Panchayat", "Panniannur Panchayat", "Panoor Rural", "Pariyaram Kannur", "Pattiam Panchayat", "Pattuvam Panchayat", "Payam Panchayat", "Payyavoor Panchayat", "Peringome Vayakkara", "Peralassery Panchayat", "Pinarayi Panchayat", "Ramantali Panchayat", "Thillankery Panchayat", "Ulikkal Panchayat", "Valapattanam Panchayat", "Vengad Panchayat", "Ajanur Panchayat", "Badiadukka Panchayat", "Baldka Panchayat", "Bedadka Panchayat", "Bellur Panchayat", "Chemnad Panchayat", "Chengala Panchayat", "Cheruvathur Panchayat", "Delampady Panchayat", "East Eleri Panchayat", "Enmakaje Panchayat", "Kayyur Cheemeni", "Kinaroor Panchayat", "Kodombelur Panchayat", "Kodom Belur Panchayat", "Kumbdaje Panchayat", "Kuttikol Panchayat", "Madhur Panchayat", "Mangalpady Panchayat", "Manjeshwar Panchayat", "Meenja Panchayat", "Mogral Puthur", "Muliyar Panchayat", "Padanna Panchayat", "Paivalike Panchayat", "Pallikkara Panchayat", "Panathady Panchayat", "Pilicode Panchayat", "Pullur Periya", "Puthige Panchayat", "Trikaripur Panchayat", "Udma Panchayat", "Valiyaparamba Panchayat", "West Eleri Panchayat"];
@@ -3751,8 +3969,11 @@
       ].map(a => normalizeLocation(a).toLowerCase());
       return areas.some(a => a && (a === target || a.includes(target) || target.includes(a)));
     }
+
+
     const CLEAN_KERALA_LOCATIONS = [...new Set(KERALA_LOCATIONS.map(loc => normalizeLocation(loc)))];
     let topComboLocations = [...CLEAN_KERALA_LOCATIONS];
+
     const MODERN_CATEGORY_SVGS = {
       "Electrician": `<span style="font-size:20px;line-height:1;">⚡</span>`,
       "Plumber": `<span style="font-size:20px;line-height:1;">🔧</span>`,
@@ -3770,6 +3991,7 @@
       "Home Appliance": `<span style="font-size:20px;line-height:1;">🔌</span>`,
       "Mobile Puncture": `<span style="font-size:20px;line-height:1;">🛞</span>`
     };
+
     const categories = [
       { id: "Electrician", name: "Electrician", rate: "₹250 - ₹600", bg: "linear-gradient(135deg, #fef9c3 0%, #fde68a 100%)" },
       { id: "Plumber", name: "Plumber", rate: "₹250 - ₹650", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)" },
@@ -3787,7 +4009,9 @@
       { id: "Home Appliance", name: "Appliances", rate: "₹300 - ₹800", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)" },
       { id: "Mobile Puncture", name: "Mobile Puncture", rate: "₹250 - ₹650", bg: "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)" }
     ].map(c => ({ ...c, icon: MODERN_CATEGORY_SVGS[c.id] }));
+
     const ALL_CUSTOM_MENUS = ["topAreaDropdown", "listAreaMenu", "adminStatusMenu", "regCatMenu", "regAreaMenu"];
+
     function closeAllCustomMenus(exceptId = "") {
       ALL_CUSTOM_MENUS.forEach(id => {
         if (id !== exceptId) {
@@ -3796,6 +4020,7 @@
         }
       });
     }
+
     window.toggleCustomMenu = function(menuId, searchInputId) {
       const menu = document.getElementById(menuId);
       if (!menu) return;
@@ -3807,6 +4032,7 @@
         if (menuId === "adminStatusMenu") renderAdminStatusMenu();
         if (menuId === "regCatMenu") renderRegCatMenu();
         if (menuId === "regAreaMenu") renderRegAreaMenu();
+
         if (searchInputId) {
           const inp = document.getElementById(searchInputId);
           if (inp) {
@@ -3818,6 +4044,7 @@
         menu.classList.add("hidden");
       }
     };
+
     function setListAreaSelection(val) {
       const hiddenInp = document.getElementById("areaSelect");
       const lbl = document.getElementById("listAreaTriggerLabel");
@@ -3826,16 +4053,19 @@
         lbl.textContent = (!val || val === "ALL") ? "📍 All Locations" : `📍 ${val}`;
       }
     }
+
     window.renderListAreaMenu = function() {
       const box = document.getElementById("listAreaOptions");
       const searchInp = document.getElementById("listAreaSearch");
       if (!box) return;
       const q = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
       const cur = (document.getElementById("areaSelect").value || "ALL").toLowerCase();
+
       const items = [{ value: "ALL", label: "📍 All Locations" }].concat(
         topComboLocations.map(loc => ({ value: loc, label: loc }))
       );
       const filtered = q ? items.filter(i => i.label.toLowerCase().includes(q)) : items;
+
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = cur === item.value.toLowerCase();
@@ -3844,6 +4074,7 @@
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
     };
+
     window.selectListAreaOption = function(val) {
       userManuallySelectedArea = true;
       setListAreaSelection(val);
@@ -3853,6 +4084,7 @@
       }
       renderCategoryWorkers();
     };
+
     window.renderAdminStatusMenu = function() {
       const box = document.getElementById("adminStatusOptions");
       if (!box) return;
@@ -3869,6 +4101,7 @@
         return `<div class="top-area-option ${active ? "active" : ""}" onclick="selectAdminStatus('${o.code}', '${o.label}')"><span>${o.label}</span>${active ? "<span>✓</span>" : ""}</div>`;
       }).join("");
     };
+
     window.selectAdminStatus = function(statusCode, labelText) {
       const hiddenInp = document.getElementById("adminStatusFilter");
       const lbl = document.getElementById("adminStatusTriggerLabel");
@@ -3877,6 +4110,7 @@
       closeAllCustomMenus();
       renderAdminDashboard();
     };
+
     window.setWorkerHistoryView = function(tabName) {
       workerHistoryTab = tabName === "OLD" ? "OLD" : "LIVE";
       const liveBtn = document.getElementById("workerTabLiveBtn");
@@ -3885,6 +4119,7 @@
       if (oldBtn) oldBtn.classList.toggle("active", workerHistoryTab === "OLD");
       if (activeWorkerId) renderWorkerRequests(activeWorkerId);
     };
+
     function setRegCatSelection(catId) {
       const hiddenInp = document.getElementById("regCat");
       const lbl = document.getElementById("regCatTriggerLabel");
@@ -3893,6 +4128,7 @@
       if (lbl) lbl.textContent = found.name;
       if (found.id) clearFieldError("regCatTriggerBtn", "errRegCat");
     }
+
     window.renderRegCatMenu = function() {
       const box = document.getElementById("regCatOptions");
       const searchInp = document.getElementById("regCatSearch");
@@ -3902,6 +4138,7 @@
       const filtered = q
         ? categories.filter(c => c.name.toLowerCase().includes(q))
         : categories;
+
       box.innerHTML = filtered.length
         ? filtered.map(c => {
             const active = cur === c.id;
@@ -3910,10 +4147,12 @@
           }).join("")
         : `<div class="top-area-empty">No matching category</div>`;
     };
+
     window.selectRegCatOption = function(catId) {
       setRegCatSelection(catId);
       closeAllCustomMenus();
     };
+
     function setRegAreaSelection(val) {
       const hiddenInp = document.getElementById("regAreaSelect");
       const lbl = document.getElementById("regAreaTriggerLabel");
@@ -3926,16 +4165,19 @@
         clearFieldError("regAreaTriggerBtn", "errRegArea");
       }
     }
+
     window.renderRegAreaMenu = function() {
       const box = document.getElementById("regAreaOptions");
       const searchInp = document.getElementById("regAreaSearch");
       if (!box) return;
       const q = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
       const cur = (document.getElementById("regAreaSelect").value || "").toLowerCase();
+
       const items = [{ value: "", label: "📍 Clear Selected Town" }].concat(
         topComboLocations.map(loc => ({ value: loc, label: loc }))
       );
       const filtered = q ? items.filter(i => i.label.toLowerCase().includes(q)) : items;
+
       box.innerHTML = filtered.length
         ? filtered.map(item => {
             const active = item.value && cur === item.value.toLowerCase();
@@ -3944,10 +4186,12 @@
           }).join("")
         : `<div class="top-area-empty">No matching location</div>`;
     };
+
     window.selectRegAreaOption = function(val) {
       setRegAreaSelection(val);
       closeAllCustomMenus();
     };
+
     function populateLocationDropdowns() {
       setListAreaSelection("ALL");
       setRegCatSelection("Electrician");
@@ -3955,6 +4199,7 @@
       setTopComboValue("");
       renderTopAreaDropdownList();
     }
+
     function setTopComboValue(val) {
       const hiddenInp = document.getElementById("topAreaSelect");
       const lbl = document.getElementById("topAreaTriggerLabel");
@@ -3964,8 +4209,10 @@
         lbl.textContent = shortLabel ? `📍 ${shortLabel}` : "📍 All Kerala";
       }
     }
+
     let remoteAreaFetchTimer = null;
     let fetchedRemoteAreas = [];
+
     async function fetchRemoteAreaSuggestions(queryText) {
       const cleanQ = String(queryText || "").trim();
       if (cleanQ.length < 2) {
@@ -4004,10 +4251,12 @@
         }
       } catch (e) {}
     }
+
     function paintTopAreaDropdownRows(q) {
       const listEl = document.getElementById("topDdList");
       if (!listEl) return;
       const currentVal = document.getElementById("topAreaSelect").value || "";
+
       const combinedLocs = [];
       fetchedRemoteAreas.forEach(loc => {
         if (!combinedLocs.some(existing => existing.toLowerCase() === loc.toLowerCase())) {
@@ -4019,6 +4268,7 @@
           combinedLocs.push(loc);
         }
       });
+
       const items = [{ value: "", label: "📍 All Kerala", sub: "All 14 districts" }].concat(
         combinedLocs.map(loc => {
           const parts = String(loc).split(",");
@@ -4027,6 +4277,7 @@
           return { value: loc, label: mainName, sub: subName };
         })
       );
+
       const filtered = q
         ? items.filter(item =>
             item.label.toLowerCase().includes(q) ||
@@ -4034,6 +4285,7 @@
             item.value.toLowerCase().includes(q)
           ).slice(0, 18)
         : items.slice(0, 25);
+
       const safeCurLoc = currentCustomerLocation ? String(currentCustomerLocation).replace(/'/g, "\'") : "";
       const currentAreaSuggestionHtml = `
         <div class="top-area-option active" style="border-bottom:1px solid #e2e8f0;margin-bottom:4px;border-radius:9px;" onclick="${safeCurLoc ? `selectTopAreaFromDropdown('${safeCurLoc}')` : `fetchLiveCurrentLocation(false); closeAllCustomMenus();`}">
@@ -4043,8 +4295,10 @@
           </div>
           <span>${safeCurLoc ? "Tap" : "GPS"}</span>
         </div>`;
+
       const rawTyped = String(document.getElementById("topDdSearchInput")?.value || "").trim();
       const escapedTyped = rawTyped.replace(/'/g, "\'");
+
       if (!filtered.length) {
         const customSelectHtml = rawTyped
           ? `<div class="top-area-option" onclick="selectTopAreaFromDropdown('${escapedTyped}')">
@@ -4058,6 +4312,7 @@
         listEl.innerHTML = currentAreaSuggestionHtml + customSelectHtml + `<div class="top-area-empty">No matching location</div>`;
         return;
       }
+
       const typedDirectRow = (rawTyped && !filtered.some(i => i.label.toLowerCase() === rawTyped.toLowerCase()))
         ? `<div class="top-area-option" style="border-bottom:1px dashed #e2e8f0;margin-bottom:3px;" onclick="selectTopAreaFromDropdown('${escapedTyped}')">
              <div style="min-width:0;flex:1;">
@@ -4067,6 +4322,7 @@
              <span>+</span>
            </div>`
         : "";
+
       listEl.innerHTML = currentAreaSuggestionHtml + typedDirectRow + filtered.map(item => {
         const isSel = currentVal.toLowerCase() === item.value.toLowerCase();
         const escapedVal = item.value.replace(/'/g, "\'");
@@ -4081,14 +4337,18 @@
         `;
       }).join("");
     }
+
     window.renderTopAreaDropdownList = function() {
       const searchInp = document.getElementById("topDdSearchInput");
       const rawQ = searchInp ? String(searchInp.value || "").trim() : "";
       const q = rawQ.toLowerCase();
+
       if (rawQ.length >= 1 && !currentCustomerLocation && !userManuallySelectedArea) {
         fetchLiveCurrentLocation(true);
       }
+
       paintTopAreaDropdownRows(q);
+
       if (remoteAreaFetchTimer) clearTimeout(remoteAreaFetchTimer);
       if (rawQ.length >= 2) {
         remoteAreaFetchTimer = setTimeout(() => {
@@ -4098,14 +4358,17 @@
         fetchedRemoteAreas = [];
       }
     };
+
     window.toggleTopAreaDropdown = function(e) {
       if (e) e.stopPropagation();
       toggleCustomMenu("topAreaDropdown", "topDdSearchInput");
     };
+
     window.selectTopAreaFromDropdown = function(val) {
       userManuallySelectedArea = true;
       setTopComboValue(val);
       closeAllCustomMenus();
+
       if (!val) {
         currentCustomerLocation = "";
         setListAreaSelection("ALL");
@@ -4116,9 +4379,11 @@
       }
       applyAreaToApp(val, "top");
     };
+
     document.addEventListener("click", () => {
       closeAllCustomMenus();
     });
+
     let alarmTimer = null;
     let alarmAudioCtx = null;
     let currentCustomerLocation = "";
@@ -4126,6 +4391,7 @@
     let uploadedRegPhotoData = "";
     let isAdminActive = false;
     let userManuallySelectedArea = false;
+
     function resetWorkerFormAndSelfie() {
       uploadedRegPhotoData = "";
       clearAllRegistrationErrors();
@@ -4139,6 +4405,7 @@
       const photoInp = document.getElementById("regPhotoFile");
       const previewWrap = document.getElementById("selfiePreviewBox");
       const previewImg = document.getElementById("selfiePreviewImg");
+
       setRegCatSelection("Electrician");
       if (regName) regName.value = "";
       if (regArea) regArea.value = "";
@@ -4166,30 +4433,38 @@
       if (extraArrow) extraArrow.textContent = "▼";
       clearAllRegistrationErrors();
     }
+
     window.clearSelfie = resetWorkerFormAndSelfie;
     window.resetWorkerForm = resetWorkerFormAndSelfie;
+
     window.refreshDashboard = function() {
       const pre = document.getElementById("preSplashIntro");
       if (pre) pre.classList.add("hide");
       const sp = document.getElementById("splash");
       if (sp) sp.classList.add("hide");
+
       closeAllCustomMenus();
       resetWorkerFormAndSelfie();
+
       workerHistoryTab = "LIVE";
       setWorkerHistoryView("LIVE");
+
       const adminStatusInp = document.getElementById("adminStatusFilter");
       const adminStatusLbl = document.getElementById("adminStatusTriggerLabel");
       const adminSearchInp = document.getElementById("adminSearchInput");
       if (adminStatusInp) adminStatusInp.value = "ALL";
       if (adminStatusLbl) adminStatusLbl.textContent = "All Status";
       if (adminSearchInp) adminSearchInp.value = "";
+
       const searchInp = document.getElementById("homeSearch");
       if (searchInp) searchInp.value = "";
       renderInlineSearch();
+
       setListAreaSelection("ALL");
       workers = normalizeCategoriesList(workers);
       try { localStorage.setItem(KEY_WORKERS, JSON.stringify(workers)); } catch (e) {}
       updateCategories();
+
       if (!document.getElementById("listView").classList.contains("hidden")) {
         renderCategoryWorkers();
       }
@@ -4197,16 +4472,20 @@
         syncWorkerSection();
       }
     };
+
     window.addEventListener("sahaayamgo:refreshDashboard", () => {
       window.refreshDashboard();
     });
+
     window.addEventListener("pageshow", () => {
       resetWorkerFormAndSelfie();
     });
+
     window.closeAppInfoPopup = function() {
       const box = document.getElementById("appInfoPopup");
       if (box) box.classList.add("hidden");
     };
+
     const regPhotoFileEl = document.getElementById("regPhotoFile");
     if (regPhotoFileEl) {
       regPhotoFileEl.addEventListener("change", e => {
@@ -4227,18 +4506,23 @@
         reader.readAsDataURL(file);
       });
     }
+
     function isCoordinateString(str) {
       return /^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(String(str || ""));
     }
+
     function escapeRegex(s) {
       return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
+
     function matchKnownArea(text) {
       const raw = String(text || "").toLowerCase().trim();
       if (!raw || isCoordinateString(raw)) return "";
+
       for (const area of KERALA_LOCATIONS) {
         if (raw === area.toLowerCase()) return area;
       }
+
       const sorted = [...KERALA_LOCATIONS].sort((a, b) => b.length - a.length);
       for (const area of sorted) {
         const lowArea = area.toLowerCase();
@@ -4259,6 +4543,7 @@
       }
       return "";
     }
+
     function ensureOptionInSelect(selectEl, value) {
       if (!value || isCoordinateString(value)) return;
       if (!topComboLocations.some(loc => loc.toLowerCase() === value.toLowerCase())) {
@@ -4268,15 +4553,19 @@
         selectEl.value = value;
       }
     }
+
     function applyAreaToApp(areaOrLoc, source = "auto") {
       const cleanLoc = String(areaOrLoc || "").trim();
       if (!cleanLoc) return;
       if (source === "auto" && userManuallySelectedArea) return;
+
       currentCustomerLocation = cleanLoc;
+
       const topSel = document.getElementById("topAreaSelect");
       const modalLoc = document.getElementById("custLocation");
       const listSel = document.getElementById("areaSelect");
       const filterArea = matchKnownArea(cleanLoc) || cleanLoc.split(",")[0].trim();
+
       if (topSel && cleanLoc) {
         ensureOptionInSelect(topSel, cleanLoc);
         if (source !== "top") setTopComboValue(cleanLoc);
@@ -4292,10 +4581,12 @@
         }
       }
     }
+
     async function reverseGeocodeCoords(lat, lon) {
       const latNum = Number(lat);
       const lonNum = Number(lon);
       if (Number.isNaN(latNum) || Number.isNaN(lonNum)) return "";
+
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5500);
@@ -4311,15 +4602,18 @@
             addr.neighbourhood, addr.quarter, addr.suburb, addr.hamlet,
             addr.village, addr.residential, addr.town, addr.locality, addr.road
           ].filter(v => v && !isCoordinateString(v));
+
           const uniqueSpecific = [];
           specificParts.forEach(p => {
             if (!uniqueSpecific.some(x => x.toLowerCase() === String(p).toLowerCase())) {
               uniqueSpecific.push(String(p).trim());
             }
           });
+
           const districtOrCity = [
             addr.city, addr.state_district, addr.county
           ].find(v => v && !isCoordinateString(v));
+
           if (uniqueSpecific.length > 0) {
             const primaryPlace = uniqueSpecific[0];
             if (districtOrCity && !primaryPlace.toLowerCase().includes(String(districtOrCity).toLowerCase())) {
@@ -4327,17 +4621,21 @@
             }
             return primaryPlace;
           }
+
           if (districtOrCity) {
             return String(districtOrCity).trim();
           }
+
           if (data.display_name) {
             const firstSegs = String(data.display_name).split(",").map(s => s.trim()).filter(Boolean).slice(0, 2);
             if (firstSegs.length > 0) return firstSegs.join(", ");
           }
+
           const displayHit = matchKnownArea(data.display_name || "");
           if (displayHit) return displayHit;
         }
       } catch (e) {}
+
       try {
         const controller2 = new AbortController();
         const timer2 = setTimeout(() => controller2.abort(), 5500);
@@ -4360,23 +4658,29 @@
           }
         }
       } catch (e) {}
+
       // Exact coordinate fallback if reverse-geocode API is unreachable
       return `${latNum.toFixed(5)}, ${lonNum.toFixed(5)}`;
     }
+
     window.fetchLiveCurrentLocation = function(isAutoOnLaunch = false) {
       const gpsBtn = document.getElementById("topGpsBtn");
       if (gpsBtn) gpsBtn.textContent = "⏳ GPS";
+
       if (!("geolocation" in navigator)) {
         if (gpsBtn) gpsBtn.textContent = "📡 GPS";
         return;
       }
+
       navigator.geolocation.getCurrentPosition(
         async pos => {
           const lat = pos.coords.latitude;
           const lon = pos.coords.longitude;
           currentCoords = { lat, lon };
+
           const placeName = await reverseGeocodeCoords(lat, lon);
           if (gpsBtn) gpsBtn.textContent = "📡 GPS";
+
           const resolvedLoc = placeName || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
           applyAreaToApp(resolvedLoc, isAutoOnLaunch ? "auto" : "gps");
         },
@@ -4386,6 +4690,7 @@
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
       );
     };
+
     function requestNotifPermissionIfNeeded() {
       try {
         if ("Notification" in window && Notification.permission === "default") {
@@ -4393,7 +4698,8 @@
         }
       } catch (e) {}
     }
-    window.addEventListener("load", () => {
+
+    window.addEventListener("DOMContentLoaded", () => {
       resetWorkerFormAndSelfie();
       const preEl = document.getElementById("preSplashIntro");
       const preLogoBox = document.querySelector("#preSplashIntro .pre-splash-logo-box");
@@ -4407,13 +4713,17 @@
         logoInnerEl.style.animation = "none";
         logoInnerEl.style.transform = "none";
       }
+
       const PRE_SPLASH_MS = 800;
       let splashTick = null;
+
       setTimeout(() => {
         if (preEl) preEl.classList.add("hide");
+
         const startTs = Date.now();
         const fillEl = document.getElementById("splashProgressFill");
         const countEl = document.getElementById("splashCountdownTxt");
+
         splashTick = setInterval(() => {
           const elapsed = Date.now() - startTs;
           const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
@@ -4421,6 +4731,7 @@
           if (fillEl) fillEl.style.width = pct + "%";
           if (countEl) countEl.textContent = remSec + "s";
         }, 150);
+
         setTimeout(() => {
           clearInterval(splashTick);
           if (fillEl) fillEl.style.width = "100%";
@@ -4431,17 +4742,20 @@
           if (infoPopup) infoPopup.classList.remove("hidden");
         }, SPLASH_DURATION_MS);
       }, PRE_SPLASH_MS);
+
       requestNotifPermissionIfNeeded();
       setTimeout(() => {
         fetchLiveCurrentLocation(true);
       }, SPLASH_DURATION_MS + 200);
     });
+
     function create500DemoWorkersAllDistrictsAndCategories() {
       const names = [
         "Rameshan", "Vinod", "Suresh", "Manikandan", "Anil Kumar", "Sivadasan", "Biju Nair", "Shaji Mon", "Riyas Babu", "Prasanth",
         "Naufal", "Deepak", "Harish", "Gopakumar", "Sabu", "Jithesh", "Baiju", "Aravind", "Dinesh", "Santhosh"
       ];
       const suffixes = ["K.", "P.", "M.", "N.", "V.", "S.", "R.", "T."];
+
       const skillsByCat = {
         "Electrician": "House wiring, inverter & MCB repair, ceiling fan, switchboard fault fixing",
         "Plumber": "Pipe leakage fix, bathroom fittings, overhead tank & motor plumbing",
@@ -4459,6 +4773,7 @@
         "Home Appliance": "Mixer grinder, washing machine, microwave & geyser repair",
         "Mobile Puncture": "24x7 mobile tyre puncture repair, tube replacement & wheel air service for bike & car"
       };
+
       const chargeByCat = {
         "Electrician": "₹250 - ₹600", "Plumber": "₹250 - ₹650", "Water Purifier": "₹300 - ₹750",
         "Auto & Taxi": "Meter / Trip based", "AC Mechanic": "₹350 - ₹900", "CCTV": "₹400 - ₹1000",
@@ -4467,8 +4782,10 @@
         "Tiling & Flooring": "₹650 - ₹1100", "Home Appliance": "₹300 - ₹800", "Coconut Climber": "₹45 - ₹65 / tree",
         "Respiratory": "₹350 - ₹850"
       };
+
       const list = [];
       let serial = 101;
+
       for (let d = 0; d < KERALA_DISTRICTS.length; d++) {
         const distArea = KERALA_DISTRICTS[d];
         for (let c = 0; c < categories.length; c++) {
@@ -4478,6 +4795,7 @@
           const displayName = `${baseName} ${suf}`;
           const cardNo = "SG-" + serial;
           const phoneSuffix = String(1000 + (serial - 101)).padStart(4, "0");
+
           list.push({
             id: "w_demo_" + serial,
             cardNo,
@@ -4497,6 +4815,7 @@
           serial++;
         }
       }
+
       const remainingTarget = 500 - list.length;
       for (let i = 0; i < remainingTarget; i++) {
         const catObj = categories[i % categories.length];
@@ -4506,6 +4825,7 @@
         const displayName = `${baseName} ${suf}`;
         const cardNo = "SG-" + serial;
         const phoneSuffix = String(1000 + (serial - 101)).padStart(4, "0");
+
         list.push({
           id: "w_demo_" + serial,
           cardNo,
@@ -4524,9 +4844,12 @@
         });
         serial++;
       }
+
       return list;
     }
+
     const defaultWorkers = create500DemoWorkersAllDistrictsAndCategories();
+
     function normalizeCategoriesList(list) {
       return (list || [])
         .filter(w => String(w.cat || "").toLowerCase() !== "respiratory")
@@ -4542,7 +4865,21 @@
           return w;
         });
     }
-    let workers = JSON.parse(localStorage.getItem(KEY_WORKERS) || "null") || [...defaultWorkers];
+
+    function readStoredJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed == null ? fallback : parsed;
+      } catch (error) {
+        console.warn("SahaayamGo: Invalid saved data cleared for", key, error);
+        try { localStorage.removeItem(key); } catch (_) {}
+        return fallback;
+      }
+    }
+
+    let workers = readStoredJSON(KEY_WORKERS, null) || [...defaultWorkers];
     workers = normalizeCategoriesList(workers).map(w => ({
       ...w,
       isOnline: w.isOnline === undefined ? true : w.isOnline,
@@ -4551,10 +4888,12 @@
       lastReview: w.lastReview || ""
     }));
     try { localStorage.setItem(KEY_WORKERS, JSON.stringify(workers)); } catch (e) {}
-    let requests = JSON.parse(localStorage.getItem(KEY_REQUESTS) || "[]");
+
+    let requests = readStoredJSON(KEY_REQUESTS, []);
     let activeWorkerId = localStorage.getItem(KEY_ACTIVE_WORKER) || "";
     let currentCat = "ALL";
     let targetWorkerForReq = null;
+
     function persist() {
       try {
         localStorage.setItem(KEY_WORKERS, JSON.stringify(workers));
@@ -4578,19 +4917,23 @@
         pushStateToFirebase();
       }
     }
+
     function getPhotoHtml(w) {
       if (w && w.photo) return `<img src="${w.photo}" alt="${w.name}" />`;
       return w && w.name ? w.name.charAt(0).toUpperCase() : "🛠️";
     }
+
     function getCategoryMeta(catId) {
       return categories.find(c => c.id === catId) || { name: catId, rate: "₹300 - ₹700" };
     }
+
     function getWorkerRatingBadge(w) {
       const count = w.ratingCount || 0;
       if (!count) return `<span class="rating-pill">★ New Worker</span>`;
       const avg = ((w.ratingSum || 0) / count).toFixed(1);
       return `<span class="rating-pill">★ ${avg} (${count} ${count === 1 ? "rating" : "ratings"})</span>`;
     }
+
     function buildCompactWorkerSelfIdHtml(w) {
       const cardNo = w.cardNo || "SG-201";
       const catMeta = getCategoryMeta(w.cat);
@@ -4599,6 +4942,7 @@
       const expText = rawExp ? `${rawExp} Yrs` : (w.exp || "");
       const isOnline = w.isOnline !== false;
       const statusText = isOnline ? "🟢 Online" : "⚪ Offline";
+
       return `
         <div class="id-card compact-self-id">
           <div class="id-card-banner">
@@ -4628,8 +4972,10 @@
         </div>
       `;
     }
+
     const KEY_SAVED_WORKERS = "sahaayamgo_saved_workers_v1";
-    let savedWorkerIds = JSON.parse(localStorage.getItem(KEY_SAVED_WORKERS) || "[]");
+    let savedWorkerIds = readStoredJSON(KEY_SAVED_WORKERS, []);
+
     window.toggleCardMoreInfo = function(cardUid) {
       const panel = document.getElementById("sgMoreInfo_" + cardUid);
       const btn = document.getElementById("sgMoreBtn_" + cardUid);
@@ -4638,6 +4984,7 @@
       panel.classList.toggle("hidden", !willShow);
       btn.innerHTML = willShow ? "📋 Hide Info" : "📋 More Info";
     };
+
     window.toggleSaveWorkerCard = function(workerId, btnEl) {
       const idx = savedWorkerIds.indexOf(workerId);
       if (idx === -1) {
@@ -4649,6 +4996,7 @@
       }
       try { localStorage.setItem(KEY_SAVED_WORKERS, JSON.stringify(savedWorkerIds)); } catch (e) {}
     };
+
     window.copyWorkerCardId = function(cardNo) {
       try {
         navigator.clipboard.writeText(cardNo);
@@ -4657,6 +5005,7 @@
         showNicePopup({ type: "warn", badge: "ID", title: "Worker ID", message: `Worker ID: ${cardNo}` });
       }
     };
+
     window.shareWorkerCard = function(name, cat, area, cardNo) {
       const text = `SahaayamGo Verified Worker: ${name} (${cat}) | ID: ${cardNo} | Area: ${area}`;
       if (navigator.share) {
@@ -4666,6 +5015,7 @@
         showNicePopup({ type: "success", badge: "↗ SHARE", title: "Details Copied to Share", message: text });
       }
     };
+
     function buildIdCardHtml(w, isModalView = false) {
       const isSelfWorker = Boolean(activeWorkerId && activeWorkerId === w.id);
       const cardNo = w.cardNo || "SG-201";
@@ -4680,6 +5030,7 @@
       const coverageText = extraAreas ? `${w.area} • ${extraAreas}` : w.area;
       const isSaved = savedWorkerIds.includes(w.id);
       const uid = (isModalView ? "m_" : "l_") + w.id;
+
       return `
         <div class="sg-id-card">
           <div class="sg-id-header">
@@ -4700,12 +5051,14 @@
                 <span class="sg-id-status-dot"></span>${isOnline ? "Online" : "Offline"}
               </span>
             </div>
+
             <div class="sg-team-box">
               <div class="sg-team-badge">🤝 SahaayamGo Team</div>
               <div class="sg-team-areas">
                 District: <span>${escapeHtml(w.area)}</span>${extraAreas ? ` • Areas: <span>${escapeHtml(extraAreas)}</span>` : ""}
               </div>
             </div>
+
             <div class="sg-id-grid2">
               <div class="sg-id-stat">
                 <div class="sg-id-stat-lbl">Charge</div>
@@ -4716,9 +5069,11 @@
                 <div class="sg-id-stat-val">🛠️ ${escapeHtml(w.exp)}</div>
               </div>
             </div>
+
             <div class="sg-works-strip">
               <strong>Works:</strong> ${escapeHtml(w.skills || "General service & repair works")}
             </div>
+
             ${!isSelfWorker ? `
               <div class="sg-id-actions">
                 <button type="button" class="sg-btn-req" onclick="${isModalView ? "closeWorkerDetailModal();" : ""}openRequestModal('${w.id}')">📩 Send Work Request</button>
@@ -4727,6 +5082,7 @@
             ` : `
               <div class="w-sub" style="margin-top:8px;"><strong>Your Profile</strong> • ID: ${cardNo} • +${w.phone}</div>
             `}
+
             <div id="sgMoreInfo_${uid}" class="sg-more-info-panel hidden">
               <div class="sg-info-row"><span>Verification Status</span><strong>ID &amp; Skill Checked</strong></div>
               <div class="sg-info-row"><span>Avg. Response Time</span><strong>~15 mins</strong></div>
@@ -4735,6 +5091,7 @@
                 Booking requests are routed securely inside SahaayamGo without exposing direct phone or WhatsApp links.
               </div>
             </div>
+
             <div class="sg-footer-bar">
               <button type="button" class="sg-foot-btn ${isSaved ? "saved" : ""}" onclick="toggleSaveWorkerCard('${w.id}', this)">${isSaved ? "🔖 Saved" : "🔖 Save"}</button>
               <button type="button" class="sg-foot-btn" onclick="copyWorkerCardId('${cardNo}')">📋 Copy ID</button>
@@ -4745,6 +5102,7 @@
         </div>
       `;
     }
+
     function resolveWorkerForCurrentLocation(selectedWorker, customerLoc) {
       const matchedArea = matchKnownArea(customerLoc) || customerLoc;
       if (matchedArea) {
@@ -4755,11 +5113,13 @@
       }
       return selectedWorker;
     }
+
     window.openWhatsApp = function(phone, text) {
       const cleanPhone = String(phone || "").replace(/\D/g, "");
       const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text || `Hello, from ${APP_NAME}`)}`;
       window.open(url, "_blank");
     };
+
     function resetSheetDragTransform() {
       const sheet = document.getElementById("customerTrackSheet");
       const backdrop = document.getElementById("customerTrackModal");
@@ -4771,6 +5131,7 @@
         backdrop.style.backgroundColor = "rgba(15, 23, 42, 0.55)";
       }
     }
+
     window.openCustomerTrackModal = function() {
       const savedPhone = String(localStorage.getItem(KEY_LAST_CUST_PHONE) || "").replace(/^91/, "");
       const phoneHint = document.getElementById("custPhone").value.trim() || savedPhone || "";
@@ -4786,6 +5147,7 @@
       modal.classList.remove("hidden");
       if (sheet) sheet.scrollTop = 0;
     };
+
     window.closeCustomerTrackModal = function() {
       stopLiveWorkerMovementTimer();
       currentTrackedReqId = "";
@@ -4794,17 +5156,20 @@
       resetSheetDragTransform();
       if (modal) modal.classList.add("hidden");
     };
+
     (function setupPullDownTrackSheet() {
       const handle = document.getElementById("trackPullHandle");
       const topHeader = document.getElementById("trackSheetTopHeader");
       const sheet = document.getElementById("customerTrackSheet");
       const backdrop = document.getElementById("customerTrackModal");
       if (!handle || !sheet || !backdrop) return;
+
       let startY = 0;
       let currentDeltaY = 0;
       let isDragging = false;
       let allowSheetBodyPull = false;
       const CLOSE_THRESHOLD = 90;
+
       function onDragStart(clientY, fromTopZone) {
         startY = clientY;
         currentDeltaY = 0;
@@ -4812,6 +5177,7 @@
         allowSheetBodyPull = !fromTopZone && sheet.scrollTop <= 2;
         sheet.style.transition = "none";
       }
+
       function onDragMove(clientY, e) {
         if (!isDragging) return;
         const dy = clientY - startY;
@@ -4831,6 +5197,7 @@
           sheet.style.transform = "translateY(0px)";
         }
       }
+
       function onDragEnd() {
         if (!isDragging) return;
         isDragging = false;
@@ -4847,6 +5214,7 @@
         }
         currentDeltaY = 0;
       }
+
       function attachZoneListeners(el, fromTopZone) {
         if (!el) return;
         el.addEventListener("touchstart", e => {
@@ -4854,13 +5222,16 @@
             onDragStart(e.touches[0].clientY, fromTopZone);
           }
         }, { passive: true });
+
         el.addEventListener("touchmove", e => {
           if (isDragging && e.touches && e.touches.length > 0) {
             onDragMove(e.touches[0].clientY, e);
           }
         }, { passive: false });
+
         el.addEventListener("touchend", onDragEnd);
         el.addEventListener("touchcancel", onDragEnd);
+
         el.addEventListener("mousedown", e => {
           if (e.button !== 0) return;
           if (e.target && e.target.tagName === "INPUT") return;
@@ -4875,10 +5246,12 @@
           window.addEventListener("mouseup", handleMouseUp);
         });
       }
+
       attachZoneListeners(handle, true);
       attachZoneListeners(topHeader, true);
       attachZoneListeners(sheet, false);
     })();
+
     function buildCustomerOrderCardHtml(r, isOldSection) {
       const st = String(r.status || "PENDING").toUpperCase();
       const badgeClass = st === "COMPLETED"
@@ -4895,13 +5268,16 @@
           : st === "DISMISSED"
             ? "🚫 Work Request Dismissed"
             : "⏳ New Work Alert Pending";
+
       const canRate = st === "COMPLETED";
       const currentStars = Number(draftRatings[r.id] || r.ratingGiven || 5);
       const alreadyRated = Number(r.ratingGiven || 0) > 0;
       const isMapOpenHere = !isOldSection && currentTrackedReqId === r.id;
+
       const starsHtml = [1, 2, 3, 4, 5].map(num => `
         <button type="button" class="star-btn ${num <= currentStars ? "active" : ""}" onclick="setDraftStarRating('${r.id}', ${num})">★</button>
       `).join("");
+
       const inlineMapHtml = !isOldSection
         ? `
           <div id="liveWorkerMapBox_${r.id}" class="live-map-panel ${isMapOpenHere ? "" : "hidden"}">
@@ -4918,6 +5294,7 @@
           </div>
         `
         : "";
+
       return `
         <div class="req-card" style="margin-bottom:8px;${isOldSection ? "opacity:0.9;" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -4934,11 +5311,19 @@
             }
           </div>
           ${
-            st === "ACCEPTED"
+            (st === "ACCEPTED" || st === "QUEUED")
               ? `
-                <div style="margin-top:8px;background:#ecfdf5;border:1.5px dashed #10b981;border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-size:11px;font-weight:800;color:#065f46;">🔐 Completion OTP (Share after work):</span>
-                  <span style="font-size:15px;font-weight:900;letter-spacing:2px;color:#022c22;background:#d1fae5;padding:2px 9px;border-radius:7px;">${r.completionOtp || "----"}</span>
+                <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                  <div style="background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:10px;padding:7px 9px;">
+                    <div style="font-size:10px;font-weight:800;color:#1e40af;">▶️ Start Work OTP</div>
+                    <div style="font-size:10px;color:#3b82f6;font-weight:700;">Share before starting</div>
+                    <div style="margin-top:3px;font-size:15px;font-weight:900;letter-spacing:2px;color:#1e3a8a;background:#dbeafe;padding:2px 8px;border-radius:7px;display:inline-block;">${r.startOtp || "----"}</div>
+                  </div>
+                  <div style="background:#ecfdf5;border:1.5px dashed #10b981;border-radius:10px;padding:7px 9px;">
+                    <div style="font-size:10px;font-weight:800;color:#065f46;">🔐 Completion OTP</div>
+                    <div style="font-size:10px;color:#059669;font-weight:700;">Share after work</div>
+                    <div style="margin-top:3px;font-size:15px;font-weight:900;letter-spacing:2px;color:#022c22;background:#d1fae5;padding:2px 8px;border-radius:7px;display:inline-block;">${r.completionOtp || "----"}</div>
+                  </div>
                 </div>
               `
               : ""
@@ -4961,18 +5346,72 @@
         ${inlineMapHtml}
       `;
     }
+
+
+    window.renderPreviousWorkerOption = function(phoneDigits) {
+      const box = document.getElementById("previousWorkerConnectBox");
+      if (!box) return;
+      const cleanPhone = String(phoneDigits || "").replace(/\D/g, "");
+      const pastReqs = requests.filter(r => {
+        const rp = String(r.custPhone || "").replace(/\D/g, "");
+        const st = String(r.status || "").toUpperCase();
+        const matchP = !cleanPhone || cleanPhone.length < 4 || rp.includes(cleanPhone) || cleanPhone.includes(rp);
+        return matchP && r.workerId && (st === "COMPLETED" || st === "ACCEPTED" || st === "QUEUED");
+      });
+      if (!pastReqs.length) {
+        box.innerHTML = "";
+        return;
+      }
+      const latestPast = pastReqs[0];
+      const prevWorker = workers.find(w => w.id === latestPast.workerId);
+      if (!prevWorker) {
+        box.innerHTML = "";
+        return;
+      }
+      const isAvail = prevWorker.isOnline !== false;
+      const availBadge = isAvail
+        ? `<span style="background:#dcfce7;color:#065f46;border:1px solid #86efac;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">🟢 Available</span>`
+        : `<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;">⚪ Offline</span>`;
+      const statusNote = isAvail
+        ? "Previous worker is available — contact / send request directly to this worker."
+        : "Previous worker is currently offline.";
+
+      box.innerHTML = `
+        <div class="req-card" style="background:#f0fdf4;border:1.5px solid #6ee7b7;margin-bottom:0;padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12.5px;color:#064e3b;">🔁 Previous Worker: ${escapeHtml(prevWorker.name)} (${escapeHtml(prevWorker.cat)})</strong>
+            ${availBadge}
+          </div>
+          <div class="w-sub" style="margin-top:4px;color:#065f46;">${statusNote} • Area: ${escapeHtml(prevWorker.area)}</div>
+          <div class="req-actions-2" style="margin-top:8px;">
+            <button type="button" class="btn btn-request" onclick="connectPreviousWorker('${prevWorker.id}')">🔁 Connect Previous Worker</button>
+            <a class="btn btn-call" href="tel:+${prevWorker.phone}">📞 Contact Worker</a>
+          </div>
+        </div>
+      `;
+    };
+
+    window.connectPreviousWorker = function(workerId) {
+      closeCustomerTrackModal();
+      openRequestModal(workerId);
+    };
+
     window.renderCustomerTrackedOrders = function() {
       const raw = (document.getElementById("trackPhoneInput").value || "").replace(/\D/g, "");
       const box = document.getElementById("customerTrackResults");
+
       const list = raw.length >= 4
         ? requests.filter(r => String(r.custPhone || "").replace(/\D/g, "").includes(raw))
         : requests;
+
       if (!list.length) {
         box.innerHTML = `<div class="req-card" style="text-align:center;color:#64748b;">No work requests found.</div>`;
         return;
       }
+
       const liveItems = list.filter(r => !isOldHistoryStatus(r.status));
       const oldItems = list.filter(r => isOldHistoryStatus(r.status));
+
       const liveHtml = `
         <button type="button" class="collapsible-section-btn live-sec" onclick="toggleTrackSection('LIVE')">
           <span>🟢 Live Active Requests (${liveItems.length})</span>
@@ -4986,6 +5425,7 @@
             : ""
         }
       `;
+
       const oldHtml = `
         <button type="button" class="collapsible-section-btn old-sec" onclick="toggleTrackSection('OLD')">
           <span>🗂️ Old Work Histories (${oldItems.length})</span>
@@ -4999,8 +5439,11 @@
             : ""
         }
       `;
+
+      renderPreviousWorkerOption(raw);
       box.innerHTML = liveHtml + oldHtml;
     };
+
     function openAdminPanel() {
       isAdminActive = true;
       activeWorkerId = "";
@@ -5009,13 +5452,16 @@
       syncWorkerSection();
       renderAdminDashboard();
     }
+
     window.closeAdminPanel = function() {
       isAdminActive = false;
       syncWorkerSection();
     };
+
     let adminActiveTab = "REQUESTS";
     let adminSelectedReqIds = new Set();
     let adminSelectedWorkerIds = new Set();
+
     window.setAdminTab = function(tabName) {
       adminActiveTab = tabName;
       document.getElementById("adminTabRequests")?.classList.toggle("active", tabName === "REQUESTS");
@@ -5026,14 +5472,17 @@
       document.getElementById("adminToolsSection")?.classList.toggle("hidden", tabName !== "TOOLS");
       if (tabName === "WORKERS") renderAdminWorkersList();
     };
+
     window.updateAdminReqStatus = function(reqId, newStatus) {
       const r = requests.find(x => x.id === reqId);
       if (r) { r.status = newStatus; persist(); renderAdminDashboard(); }
     };
+
     window.toggleAdminReqCheck = function(reqId, checked) {
       if (checked) adminSelectedReqIds.add(reqId);
       else adminSelectedReqIds.delete(reqId);
     };
+
     window.toggleAdminSelectAllRequests = function(checked) {
       document.querySelectorAll(".admin-req-chk").forEach(el => {
         el.checked = checked;
@@ -5041,6 +5490,7 @@
         else adminSelectedReqIds.delete(el.value);
       });
     };
+
     window.bulkUpdateAdminRequests = function(newStatus) {
       if (!adminSelectedReqIds.size) return;
       requests.forEach(r => { if (adminSelectedReqIds.has(r.id)) r.status = newStatus; });
@@ -5048,6 +5498,7 @@
       persist();
       renderAdminDashboard();
     };
+
     window.bulkDeleteAdminRequests = function() {
       if (!adminSelectedReqIds.size) return;
       requests = requests.filter(r => !adminSelectedReqIds.has(r.id));
@@ -5055,26 +5506,31 @@
       persist();
       renderAdminDashboard();
     };
+
     window.deleteAdminRequest = function(reqId) {
       requests = requests.filter(r => r.id !== reqId);
       adminSelectedReqIds.delete(reqId);
       persist();
       renderAdminDashboard();
     };
+
     window.toggleAdminWorkerOnline = function(workerId) {
       const w = workers.find(x => x.id === workerId);
       if (w) { w.isOnline = w.isOnline === false ? true : false; persist(); renderAdminWorkersList(); }
     };
+
     window.deleteAdminWorker = function(workerId) {
       workers = workers.filter(w => w.id !== workerId);
       adminSelectedWorkerIds.delete(workerId);
       persist();
       renderAdminWorkersList();
     };
+
     window.toggleAdminWorkerCheck = function(workerId, checked) {
       if (checked) adminSelectedWorkerIds.add(workerId);
       else adminSelectedWorkerIds.delete(workerId);
     };
+
     window.toggleAdminSelectAllWorkers = function(checked) {
       document.querySelectorAll(".admin-worker-chk").forEach(el => {
         el.checked = checked;
@@ -5082,6 +5538,7 @@
         else adminSelectedWorkerIds.delete(el.value);
       });
     };
+
     window.bulkDeleteAdminWorkers = function() {
       if (!adminSelectedWorkerIds.size) return;
       workers = workers.filter(w => !adminSelectedWorkerIds.has(w.id));
@@ -5089,6 +5546,7 @@
       persist();
       renderAdminWorkersList();
     };
+
     window.renderAdminWorkersList = function() {
       const box = document.getElementById("adminWorkersList");
       if (!box) return;
@@ -5113,6 +5571,7 @@
         </div>
       `).join("") : `<div class="admin-log-item" style="text-align:center;color:#64748b;">No workers found.</div>`;
     };
+
     window.exportAdminRequestsCsv = function() {
       const headers = ["ID","Customer","Phone","Worker","Category","Location","Note","Status","Time"];
       const rows = requests.map(r => [
@@ -5126,17 +5585,20 @@
       a.download = "sahaayamgo_requests.csv";
       a.click();
     };
+
     window.clearOldAdminRequests = function() {
       requests = requests.filter(r => !isOldHistoryStatus(r.status));
       persist();
       renderAdminDashboard();
     };
+
     window.clearAllAdminRequests = function() {
       requests = [];
       adminSelectedReqIds.clear();
       persist();
       renderAdminDashboard();
     };
+
     function renderAdminDashboard() {
       const totalOrders = requests.length;
       const acceptedOrders = requests.filter(r => {
@@ -5145,16 +5607,19 @@
       }).length;
       const pendingOrders = requests.filter(r => String(r.status || "").toUpperCase() === "PENDING").length;
       const dismissedOrders = requests.filter(r => String(r.status || "").toUpperCase() === "DISMISSED").length;
+
       document.getElementById("adminStatsBox").innerHTML = `
         <div class="admin-stat-card"><div class="admin-stat-num">${totalOrders}</div><div class="admin-stat-lbl">Total</div></div>
         <div class="admin-stat-card"><div class="admin-stat-num">${acceptedOrders}</div><div class="admin-stat-lbl">Accepted/Done</div></div>
         <div class="admin-stat-card"><div class="admin-stat-num">${pendingOrders}</div><div class="admin-stat-lbl">Pending</div></div>
         <div class="admin-stat-card"><div class="admin-stat-num">${dismissedOrders}</div><div class="admin-stat-lbl">Dismissed</div></div>
       `;
+
       const statusSel = document.getElementById("adminStatusFilter");
       const searchInp = document.getElementById("adminSearchInput");
       const stVal = statusSel ? String(statusSel.value || "ALL").trim().toUpperCase() : "ALL";
       const qVal = searchInp ? String(searchInp.value || "").trim().toLowerCase() : "";
+
       const filtered = requests.filter(r => {
         const rStatus = String(r.status || "PENDING").trim().toUpperCase();
         const okSt = stVal === "ALL" || rStatus === stVal;
@@ -5167,6 +5632,7 @@
           String(r.note || "").toLowerCase().includes(qVal);
         return okSt && okQ;
       });
+
       document.getElementById("adminOrdersList").innerHTML = filtered.length
         ? filtered.map(r => {
             const stDisplay = String(r.status || "PENDING").toUpperCase();
@@ -5194,18 +5660,22 @@
           }).join("")
         : `<div class="admin-log-item" style="text-align:center;color:#64748b;">No matching work requests found.</div>`;
     }
+
     function playCatchyChimeTone() {
       try {
         if (navigator.vibrate) navigator.vibrate([120, 80, 120, 80, 220]);
       } catch (e) {}
+
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!alarmAudioCtx) alarmAudioCtx = new AudioCtx();
         if (alarmAudioCtx.state === "suspended") alarmAudioCtx.resume().catch(() => {});
+
         const now = alarmAudioCtx.currentTime;
         const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
         const step = 0.11;
+
         notes.forEach((freq, idx) => {
           const start = now + idx * step;
           const dur = idx === notes.length - 1 ? 0.52 : 0.24;
@@ -5213,20 +5683,25 @@
           const overtone = alarmAudioCtx.createOscillator();
           const overtoneGain = alarmAudioCtx.createGain();
           const gain = alarmAudioCtx.createGain();
+
           osc.type = "sine";
           osc.frequency.setValueAtTime(freq, start);
           osc.frequency.exponentialRampToValueAtTime(freq * 1.012, start + dur * 0.6);
+
           overtone.type = "triangle";
           overtone.frequency.setValueAtTime(freq * 2, start);
           overtoneGain.gain.setValueAtTime(0.14, start);
           overtoneGain.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.7);
+
           gain.gain.setValueAtTime(0.001, start);
           gain.gain.linearRampToValueAtTime(0.32, start + 0.018);
           gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
           osc.connect(gain);
           overtone.connect(overtoneGain);
           overtoneGain.connect(gain);
           gain.connect(alarmAudioCtx.destination);
+
           osc.start(start);
           overtone.start(start);
           osc.stop(start + dur + 0.03);
@@ -5234,6 +5709,7 @@
         });
       } catch (e) {}
     }
+
     function stopContinuousAlarm() {
       if (alarmTimer) {
         clearInterval(alarmTimer);
@@ -5248,6 +5724,7 @@
         if (navigator.vibrate) navigator.vibrate(0);
       } catch (e) {}
     }
+
     function startContinuousAlarm() {
       stopContinuousAlarm();
       try {
@@ -5266,19 +5743,46 @@
         playCatchyChimeTone();
       }, 2200);
     }
-            function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
+
+      window.pendingWorkerAlertPayload = { title, workAndLocationText, workerId, latestReqId };
+      document.addEventListener("visibilitychange", function onVisWake() {
+        if (!document.hidden && window.pendingWorkerAlertPayload) {
+          const p = window.pendingWorkerAlertPayload;
+          window.pendingWorkerAlertPayload = null;
+          document.removeEventListener("visibilitychange", onVisWake);
+          startContinuousAlarm();
+          document.getElementById("urgentPopupAlert")?.classList.remove("hidden");
+        }
+      });
+
+      function triggerShockAlert(title, workAndLocationText, workerId, latestReqId) {
       startContinuousAlarm();
+      window.pendingWorkerAlertPayload = { title, workAndLocationText, workerId, latestReqId };
+
       try {
         const alertTitle = "New Work Alert";
-        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "പുതിയ work request വന്നിട്ടുണ്ട്"}`;
+        const alertBody = `${title ? title + " • " : ""}${workAndLocationText || "New work request received"}`;
         if (window.AndroidBridge) {
           if (typeof window.AndroidBridge.wakeAndOpenApp === "function") {
             window.AndroidBridge.wakeAndOpenApp(alertTitle, alertBody);
+          } else if (typeof window.AndroidBridge.showFullScreenAlert === "function") {
+            window.AndroidBridge.showFullScreenAlert(alertTitle, alertBody);
           } else if (typeof window.AndroidBridge.showNotification === "function") {
             window.AndroidBridge.showNotification(alertTitle, alertBody);
           }
         }
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+          window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{
+              title: alertTitle,
+              body: alertBody,
+              id: Math.floor(Date.now() % 2147483647),
+              sound: "default"
+            }]
+          }).catch(() => {});
+        }
       } catch (e) {}
+
       const box = document.getElementById("urgentPopupBox");
       box.classList.remove("accepted-alert");
       document.getElementById("popupBadgeText").textContent = "🔔 New Work Alert";
@@ -5299,6 +5803,7 @@
       };
       document.getElementById("urgentPopupAlert").dataset.latestReqId = latestReqId || "";
       document.getElementById("urgentPopupAlert").classList.remove("hidden");
+
       const fireSystemNotification = () => {
         try {
           if ("Notification" in window && Notification.permission === "granted") {
@@ -5323,6 +5828,7 @@
           }
         } catch (e) {}
       };
+
       try {
         if ("Notification" in window) {
           if (Notification.permission === "granted") fireSystemNotification();
@@ -5334,22 +5840,35 @@
         }
       } catch (e) {}
     }
+
     function triggerCustomerAcceptedAlert(reqObj) {
       startContinuousAlarm();
       try { window.focus(); } catch (e) {}
+
       const box = document.getElementById("urgentPopupBox");
-      box.classList.add("accepted-alert");
-      document.getElementById("popupBadgeText").textContent = "✅ Work Request Accepted";
-      document.getElementById("popupAlertTitle").textContent = "Work Request Accepted";
-      document.getElementById("popupAlertBody").textContent =
-        `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
-      document.getElementById("popupActionRow").innerHTML = `
-        <button class="btn btn-accept" onclick="openTrackAfterAccept('${reqObj.custPhone}')">📋 Track Request</button>
-        <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Close</button>
-      `;
-      document.getElementById("urgentPopupAlert").dataset.latestReqId = "";
-      document.getElementById("urgentPopupAlert").classList.remove("hidden");
+      if (box) box.classList.add("accepted-alert");
+      const badgeEl = document.getElementById("popupBadgeText");
+      if (badgeEl) badgeEl.textContent = "✅ Work Request Accepted";
+      const titleEl = document.getElementById("popupAlertTitle");
+      if (titleEl) titleEl.textContent = "Work Request Accepted";
+      const bodyEl = document.getElementById("popupAlertBody");
+      if (bodyEl) {
+        bodyEl.textContent = `Worker: ${reqObj.workerName} • Customer: ${reqObj.custName} • Work: ${reqObj.note} • Location: ${reqObj.location}`;
+      }
+      const actionEl = document.getElementById("popupActionRow");
+      if (actionEl) {
+        actionEl.innerHTML = `
+          <button class="btn btn-accept" onclick="openTrackAfterAccept('${reqObj.custPhone}')">📋 Track Request</button>
+          <button class="btn btn-dismiss" onclick="dismissPopupAndStopAlarm()">❌ Close</button>
+        `;
+      }
+      const alertEl = document.getElementById("urgentPopupAlert");
+      if (alertEl) {
+        alertEl.dataset.latestReqId = "";
+        alertEl.classList.remove("hidden");
+      }
     }
+
     window.openTrackAfterAccept = function(custPhone) {
       dismissPopupAndStopAlarm();
       switchMainSpace("customer");
@@ -5357,6 +5876,7 @@
       if (inp && custPhone) inp.value = String(custPhone).replace(/^91/, "");
       openCustomerTrackModal();
     };
+
     window.dismissPopupAndStopAlarm = function() {
       const popupEl = document.getElementById("urgentPopupAlert");
       const reqId = popupEl.dataset.latestReqId;
@@ -5370,25 +5890,48 @@
       if (!requests.some(r => String(r.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
+
     function updateCategories() {
-      document.getElementById("categoryGrid").innerHTML = categories.map(c => `
-        <div class="cat-item" onclick="openCategory('${c.id}', '${c.name}')">
-          <div class="cat-icon" style="background:${c.bg};">${c.icon}</div>
-          <div class="cat-name">${c.name}</div>
-        </div>
-      `).join("");
+      const grid = document.getElementById("categoryGrid");
+      if (grid) {
+        grid.innerHTML = categories.map(c => `
+          <button type="button" class="cat-item"
+            data-category-id="${String(c.id).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"
+            aria-label="View ${String(c.name).replace(/"/g, "&quot;")} workers">
+            <span class="cat-icon" style="background:${c.bg};">${c.icon || "🛠️"}</span>
+            <span class="cat-name">${c.name}</span>
+          </button>
+        `).join("");
+
+        // Rebind after every refresh so category cards remain clickable.
+        grid.querySelectorAll(".cat-item").forEach(item => {
+          item.addEventListener("click", () => {
+            const id = item.getAttribute("data-category-id");
+            const selected = categories.find(c => c.id === id);
+            if (selected && typeof window.openCategory === "function") {
+              window.openCategory(selected.id, selected.name);
+            }
+          });
+        });
+      }
+
       const activeW = workers.find(w => w.id === activeWorkerId);
-      document.getElementById("navRegEn").textContent = activeW ? activeW.name : "Worker Portal";
+      const navReg = document.getElementById("navRegEn");
+      if (navReg) navReg.textContent = activeW ? activeW.name : "Worker Portal";
     }
+
     window.switchMainSpace = function(space) {
       stopLiveWorkerMovementTimer();
       document.getElementById("customerSpace").classList.toggle("hidden", space !== "customer");
       document.getElementById("listView").classList.add("hidden");
       document.getElementById("registerView").classList.toggle("hidden", space !== "register");
+
       document.getElementById("navCustomer").classList.toggle("active", space === "customer");
       document.getElementById("navReg").classList.toggle("active", space === "register");
+
       if (space === "register") syncWorkerSection();
     };
+
     document.getElementById("workerLoginBtn").addEventListener("click", () => {
       const rawVal = document.getElementById("workerLoginInput").value.trim();
       if (!rawVal) {
@@ -5400,14 +5943,17 @@
         });
         return;
       }
+
       if (rawVal.toUpperCase() === ADMIN_SECRET_CODE) {
         document.getElementById("workerLoginInput").value = "";
         openAdminPanel();
         return;
       }
+
       const digitsOnly = rawVal.replace(/\D/g, "");
       const normPhone = digitsOnly.length === 10 ? "91" + digitsOnly : digitsOnly;
       const upperVal = rawVal.toUpperCase();
+
       const foundWorker = workers.find(w => {
         const wPhone = String(w.phone || "").replace(/\D/g, "");
         return (
@@ -5416,6 +5962,7 @@
           String(w.id || "").toUpperCase() === upperVal
         );
       });
+
       if (!foundWorker) {
         showNicePopup({
           type: "warn",
@@ -5425,6 +5972,7 @@
         });
         return;
       }
+
       foundWorker.isOnline = true;
       isAdminActive = false;
       activeWorkerId = foundWorker.id;
@@ -5433,6 +5981,7 @@
       updateCategories();
       syncWorkerSection();
     });
+
     window.toggleWorkerOnlineStatus = function() {
       const w = workers.find(x => x.id === activeWorkerId);
       if (!w) return;
@@ -5440,11 +5989,13 @@
       persist();
       syncWorkerSection();
     };
+
     function syncWorkerSection() {
       const adminPanel = document.getElementById("adminTrackingPanel");
       const activeW = workers.find(w => w.id === activeWorkerId);
       const panel = document.getElementById("registeredWorkerPanel");
       const formBox = document.getElementById("workerRegFormBox");
+
       if (isAdminActive) {
         adminPanel.classList.remove("hidden");
         panel.classList.add("hidden");
@@ -5452,7 +6003,9 @@
         renderAdminDashboard();
         return;
       }
+
       adminPanel.classList.add("hidden");
+
       if (activeW) {
         panel.classList.remove("hidden");
         formBox.classList.add("hidden");
@@ -5462,6 +6015,7 @@
           return r.workerId === activeW.id && (s === "ACCEPTED" || s === "COMPLETED");
         }).length;
         document.getElementById("acceptedCountLabel").textContent = `Active / Done: ${doneCount}`;
+
         const statusBtn = document.getElementById("onlineStatusBtn");
         if (statusBtn) {
           if (activeW.isOnline !== false) {
@@ -5472,6 +6026,7 @@
             statusBtn.classList.add("offline");
           }
         }
+
         document.getElementById("workerOwnIdCardBox").innerHTML = buildCompactWorkerSelfIdHtml(activeW);
         renderWorkerRequests(activeW.id);
       } else {
@@ -5479,6 +6034,7 @@
         formBox.classList.remove("hidden");
       }
     }
+
     window.logoutWorker = function() {
       activeWorkerId = "";
       isAdminActive = false;
@@ -5486,6 +6042,7 @@
       updateCategories();
       syncWorkerSection();
     };
+
     window.openCategory = function(catId, label) {
       currentCat = catId;
       document.getElementById("selectedCatTitle").textContent = label;
@@ -5502,10 +6059,12 @@
       document.getElementById("listView").classList.remove("hidden");
       renderCategoryWorkers();
     };
+
     document.getElementById("backHomeBtn").addEventListener("click", () => {
       document.getElementById("listView").classList.add("hidden");
       document.getElementById("customerSpace").classList.remove("hidden");
     });
+
     window.openWorkerDetailModal = function(workerId) {
       const w = workers.find(x => x.id === workerId);
       if (!w) return;
@@ -5514,16 +6073,20 @@
       if (detailReqBtn) detailReqBtn.classList.add("hidden");
       document.getElementById("workerDetailModal").classList.remove("hidden");
     };
+
     window.closeWorkerDetailModal = function() {
       document.getElementById("workerDetailModal").classList.add("hidden");
     };
+
     const searchEl = document.getElementById("homeSearch");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
     const inlineSearchResults = document.getElementById("inlineSearchResults");
     const homeCategoriesSection = document.getElementById("homeCategoriesSection");
+
     function renderWorkerCardHtml(w) {
       return buildIdCardHtml(w);
     }
+
     function renderInlineSearch() {
       const q = searchEl.value.trim().toLowerCase();
       if (!q) {
@@ -5532,9 +6095,11 @@
         homeCategoriesSection.classList.remove("hidden");
         return;
       }
+
       clearSearchBtn.classList.remove("hidden");
       homeCategoriesSection.classList.add("hidden");
       inlineSearchResults.classList.remove("hidden");
+
       const matched = workers.filter(w => {
         return (
           w.cat.toLowerCase().includes(q) ||
@@ -5545,13 +6110,16 @@
           (w.cardNo || "").toLowerCase().includes(q)
         );
       });
+
       document.getElementById("searchResultHeading").textContent = `Search: "${searchEl.value.trim()}"`;
       document.getElementById("searchResultCount").textContent = `${matched.length} found`;
+
       if (!matched.length) {
         document.getElementById("searchResultsList").innerHTML =
           `<div class="req-card" style="text-align:center;color:#64748b;">No workers match "${searchEl.value.trim()}".</div>`;
         return;
       }
+
       const groupedCats = [...new Set(matched.map(w => w.cat))];
       document.getElementById("searchResultsList").innerHTML = groupedCats.map(catName => {
         const catWorkers = matched.filter(w => w.cat === catName);
@@ -5561,12 +6129,14 @@
         `;
       }).join("");
     }
+
     searchEl.addEventListener("input", renderInlineSearch);
     clearSearchBtn.addEventListener("click", () => {
       searchEl.value = "";
       renderInlineSearch();
       searchEl.focus();
     });
+
     function renderCategoryWorkers() {
       const areaVal = document.getElementById("areaSelect").value;
       const list = workers.filter(w => {
@@ -5574,10 +6144,12 @@
         const okArea = areaVal === "ALL" || workerCoversLocation(w, areaVal);
         return okCat && okArea;
       });
+
       document.getElementById("workerList").innerHTML =
         list.map(renderWorkerCardHtml).join("") ||
         `<div class="req-card" style="text-align:center;color:#64748b;">No workers available in this area.</div>`;
     }
+
     window.openRequestModal = function(workerId) {
       if (activeWorkerId && activeWorkerId === workerId) return;
       requestNotifPermissionIfNeeded();
@@ -5585,6 +6157,7 @@
       if (!w) return;
       targetWorkerForReq = w;
       document.getElementById("reqModalTitle").textContent = `Send Work Request to ${w.name}`;
+
       const defaultArea = currentCustomerLocation || document.getElementById("topAreaSelect").value || w.area;
       const modalLoc = document.getElementById("custLocation");
       const modalAddr = document.getElementById("custAddress");
@@ -5595,10 +6168,12 @@
       if (modalAddr && (!modalAddr.value || !modalAddr.dataset.userEdited) && currentCustomerLocation && currentCustomerLocation !== w.area) {
         modalAddr.value = currentCustomerLocation;
       }
+
       clearRequestFormErrors();
       document.getElementById("requestModal").classList.remove("hidden");
       const initPt = getCoordsForLocationText(defaultArea, currentCoords);
       setTimeout(() => initOrMoveReqPinMap(initPt[0], initPt[1], 16), 80);
+
       // Automatically fetch fresh GPS & exact location when the request modal opens
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
@@ -5623,10 +6198,12 @@
         );
       }
     };
+
     window.closeRequestModal = function() {
       clearRequestFormErrors();
       document.getElementById("requestModal").classList.add("hidden");
     };
+
     window.handleCustPhoneInput = function() {
       const phoneEl = document.getElementById("custPhone");
       if (!phoneEl) return;
@@ -5640,15 +6217,18 @@
         clearFieldError("custPhone", "errCustPhone");
       }
     };
+
     function clearRequestFormErrors() {
       clearFieldError("custName", "errCustName");
       clearFieldError("custPhone", "errCustPhone");
       clearFieldError("custLocation", "errCustLoc");
       clearFieldError("custAddress", "errCustAddr");
     }
+
     document.getElementById("confirmReqBtn").addEventListener("click", () => {
       if (!targetWorkerForReq) return;
       clearRequestFormErrors();
+
       const custName = document.getElementById("custName").value.trim();
       const custPhone = document.getElementById("custPhone").value.trim().replace(/\D/g, "");
       const typedLoc = document.getElementById("custLocation").value.trim();
@@ -5656,8 +6236,10 @@
       const topSelVal = document.getElementById("topAreaSelect").value;
       const custLocation = typedLoc || currentCustomerLocation || topSelVal || "";
       const note = document.getElementById("custWorkNote").value.trim() || "Work needed";
+
       let hasError = false;
       let firstInvalidEl = null;
+
       if (!custName) {
         setFieldError("custName", "errCustName", "Please fill your name");
         hasError = true;
@@ -5678,15 +6260,18 @@
         hasError = true;
         if (!firstInvalidEl) firstInvalidEl = document.getElementById("custAddress");
       }
+
       if (hasError) {
         if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === "function") {
           firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return;
       }
+
       applyAreaToApp(custLocation, "request");
       const assignedWorker = targetWorkerForReq;
       const formattedCustPhone = custPhone.length === 10 ? "91" + custPhone : custPhone;
+
       const fallbackCustPt = isValidLatLngPair(reqSelectedPinLatLng)
         ? [reqSelectedPinLatLng[0], reqSelectedPinLatLng[1]]
         : getCoordsForLocationText(custAddress || custLocation, currentCoords);
@@ -5703,11 +6288,14 @@
         custTargetLatLng: fallbackCustPt,
         note,
         status: "PENDING",
+        startOtp: String(Math.floor(1000 + Math.random() * 9000)),
+        workStarted: false,
         completionOtp: String(Math.floor(1000 + Math.random() * 9000)),
         ratingGiven: 0,
         reviewText: "",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
+
       requests.unshift(newReq);
       try { localStorage.setItem(KEY_LAST_CUST_PHONE, formattedCustPhone); } catch (e) {}
       persist();
@@ -5716,6 +6304,7 @@
       document.getElementById("custAddress").value = "";
       document.getElementById("custWorkNote").value = "";
       closeRequestModal();
+
       geocodeLocationTextToCoords(custLocation).then(geoPt => {
         if (geoPt) {
           newReq.coords = geoPt;
@@ -5727,6 +6316,7 @@
           }
         }
       });
+
       showNicePopup({
         type: "success",
         badge: "📩 REQUEST SENT",
@@ -5740,6 +6330,7 @@
         }
       });
     });
+
     function captureLiveWorkerGpsForAccept(reqObj, onDone) {
       const finalize = (coords, placeName) => {
         if (coords && typeof coords.lat === "number" && typeof coords.lon === "number") {
@@ -5754,10 +6345,12 @@
         persist();
         if (typeof onDone === "function") onDone();
       };
+
       if (!("geolocation" in navigator)) {
         finalize(currentCoords, currentCustomerLocation);
         return;
       }
+
       navigator.geolocation.getCurrentPosition(
         async pos => {
           const lat = pos.coords.latitude;
@@ -5775,19 +6368,178 @@
         { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
       );
     }
+
+    let pendingOtpReqId = "";
+    let pendingOtpMode = "COMPLETE"; // "START" or "COMPLETE"
+
+    window.openOtpVerifyModal = function(reqId, mode = "COMPLETE") {
+      pendingOtpReqId = reqId;
+      pendingOtpMode = mode === "START" ? "START" : "COMPLETE";
+      const modal = document.getElementById("otpVerifyModal");
+      const inp = document.getElementById("otpModalInput");
+      const err = document.getElementById("otpModalError");
+      const badgeEl = document.getElementById("otpModalBadge");
+      const titleEl = document.getElementById("otpModalTitle");
+      const descEl = document.getElementById("otpModalDesc");
+      const subBtn = document.getElementById("otpModalSubmitBtn");
+
+      if (pendingOtpMode === "START") {
+        if (badgeEl) badgeEl.textContent = "▶️ START WORK OTP";
+        if (titleEl) titleEl.textContent = "Verify Start Work OTP";
+        if (descEl) descEl.textContent = "Enter the 4-digit Start Work OTP from the customer before starting work.";
+        if (subBtn) subBtn.textContent = "▶️ Start Work";
+      } else {
+        if (badgeEl) badgeEl.textContent = "🔐 COMPLETION OTP";
+        if (titleEl) titleEl.textContent = "Verify Completion OTP";
+        if (descEl) descEl.textContent = "Enter the 4-digit Completion OTP from the customer after finishing work.";
+        if (subBtn) subBtn.textContent = "✔ Verify & Complete";
+      }
+
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+      if (inp) inp.value = "";
+      if (modal) modal.style.display = "flex";
+      setTimeout(() => { if (inp) inp.focus(); }, 120);
+    };
+
+    window.closeOtpVerifyModal = function() {
+      pendingOtpReqId = "";
+      pendingOtpMode = "COMPLETE";
+      const modal = document.getElementById("otpVerifyModal");
+      if (modal) modal.style.display = "none";
+    };
+
+    window.startWorkWithOtp = function(reqId) {
+      const r = requests.find(x => x.id === reqId);
+      if (!r) return;
+      if (!r.startOtp) {
+        r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
+        persist();
+      }
+      openOtpVerifyModal(reqId, "START");
+    };
+
+    window.submitOtpVerifyModal = function() {
+      const r = requests.find(x => x.id === pendingOtpReqId);
+      const inp = document.getElementById("otpModalInput");
+      const err = document.getElementById("otpModalError");
+      if (!r || !inp) return;
+
+      const entered = String(inp.value || "").trim();
+      if (pendingOtpMode === "START") {
+        const expectedStart = String(r.startOtp || "").trim();
+        if (entered.length !== 4 || entered !== expectedStart) {
+          if (err) {
+            err.textContent = "Wrong 4-digit Start Work OTP. Check with the customer.";
+            err.style.display = "block";
+          }
+          return;
+        }
+        r.workStarted = true;
+        r.startedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        closeOtpVerifyModal();
+        persist();
+        syncWorkerSection();
+        showNicePopup({
+          type: "success",
+          badge: "▶️ WORK STARTED",
+          title: "Start Work OTP Verified!",
+          message: "Work access granted. You can now proceed with the work and verify Completion OTP when done."
+        });
+        return;
+      }
+
+      if (entered.length !== 4 || entered !== String(r.completionOtp).trim()) {
+        if (err) {
+          err.textContent = "Wrong 4-digit Completion OTP. Check with the customer.";
+          err.style.display = "block";
+        }
+        return;
+      }
+
+      r.status = "COMPLETED";
+      r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      closeOtpVerifyModal();
+
+      // Promote next QUEUED job for the same worker to ACTIVE (ACCEPTED)
+      const nextQueued = requests
+        .filter(x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED")
+        .sort((a, b) => (a.queuedOrder || 0) - (b.queuedOrder || 0))[0];
+
+      if (nextQueued) {
+        nextQueued.status = "ACCEPTED";
+        nextQueued.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (!nextQueued.startOtp) nextQueued.startOtp = String(Math.floor(1000 + Math.random() * 9000));
+        if (!nextQueued.completionOtp) nextQueued.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        nextQueued.liveTrackingReady = true;
+        captureLiveWorkerGpsForAccept(nextQueued, () => syncWorkerSection());
+      }
+
+      persist();
+      syncWorkerSection();
+      showNicePopup({
+        type: "success",
+        badge: "🏁 WORK COMPLETED",
+        title: "Work Marked Completed!",
+        message: nextQueued
+          ? `Completion OTP verified! Next queued request (${nextQueued.custName}) is now Active.`
+          : "Completion OTP verified successfully. Customer can now rate your service."
+      });
+    };
+
     window.acceptRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
+
+      const activeJobs = requests.filter(
+        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "ACCEPTED"
+      );
+      const queuedJobs = requests.filter(
+        x => x.workerId === r.workerId && String(x.status || "").toUpperCase() === "QUEUED"
+      );
+
+      if (activeJobs.length >= 1) {
+        if (queuedJobs.length >= 3) {
+          showNicePopup({
+            type: "warn",
+            badge: "⚠️ QUEUE FULL",
+            title: "Maximum 3 Queued Jobs",
+            message: "You can keep 1 active job and up to 3 queued requests at a time."
+          });
+          return;
+        }
+        r.status = "QUEUED";
+        r.queuedOrder = Date.now();
+        r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (!r.startOtp) r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
+        if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
+        persist();
+        if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
+        syncWorkerSection();
+        showNicePopup({
+          type: "success",
+          badge: "🕒 ADDED TO QUEUE",
+          title: `Added as Queued #${queuedJobs.length + 1}`,
+          message: `Added to your queue (#${queuedJobs.length + 1}). It will move to Active once your current job is completed.`
+        });
+        return;
+      }
+
       r.status = "ACCEPTED";
+      if (!r.startOtp) r.startOtp = String(Math.floor(1000 + Math.random() * 9000));
       if (!r.completionOtp) r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
       r.acceptedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      r.liveTrackingReady = true;
       persist();
       if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
+
       captureLiveWorkerGpsForAccept(r, () => {
         syncWorkerSection();
       });
+
       syncWorkerSection();
     };
+
     window.completeRequest = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() === "DISMISSED") return;
@@ -5795,28 +6547,9 @@
         r.completionOtp = String(Math.floor(1000 + Math.random() * 9000));
         persist();
       }
-      const enteredOtp = window.prompt("Enter 4-digit Completion OTP from customer to finish this work:");
-      if (enteredOtp === null) return;
-      if (String(enteredOtp).trim() !== String(r.completionOtp).trim()) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ INVALID OTP",
-          title: "Wrong Completion OTP",
-          message: "Please ask the customer for the correct 4-digit Completion OTP shown in their Track Request card."
-        });
-        return;
-      }
-      r.status = "COMPLETED";
-      r.completedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      persist();
-      syncWorkerSection();
-      showNicePopup({
-        type: "success",
-        badge: "🏁 WORK COMPLETED",
-        title: "Work Marked Completed!",
-        message: "OTP verified successfully. The customer can now rate your service."
-      });
+      openOtpVerifyModal(reqId);
     };
+
     window.dismissRequestItem = function(reqId) {
       const r = requests.find(x => x.id === reqId);
       if (!r || String(r.status || "").toUpperCase() !== "PENDING") return;
@@ -5825,11 +6558,13 @@
       if (!requests.some(x => String(x.status || "").toUpperCase() === "PENDING")) stopContinuousAlarm();
       syncWorkerSection();
     };
+
     function buildWorkerReqCardHtml(r, isOldSection) {
       const st = String(r.status || "PENDING").toUpperCase();
       const isDismissed = st === "DISMISSED";
       const isAccepted = st === "ACCEPTED";
       const isCompleted = st === "COMPLETED";
+
       if (isDismissed || isOldSection) {
         return `
           <div class="req-card" style="opacity:0.9;">
@@ -5845,8 +6580,10 @@
           </div>
         `;
       }
+
       const safeCust = String(r.custName || "").replace(/'/g, "\\'");
       const waMsg = `Hi ${safeCust}, your free work request on ${APP_NAME} is accepted.`;
+
       if (isAccepted) {
         const custDestQuery = (r.address && String(r.address).trim()) ? String(r.address).trim() : r.location;
         const custPt = Array.isArray(r.custTargetLatLng) && r.custTargetLatLng.length === 2
@@ -5862,6 +6599,7 @@
           ? (distToCustKm < 1 ? `${Math.max(50, Math.round(distToCustKm * 1000))} m` : `${distToCustKm.toFixed(1)} km`)
           : "GPS Ready";
         const navHref = buildGoogleMapsNavUrl(startPt, custPt, custDestQuery);
+
         return `
           <div class="req-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -5880,14 +6618,23 @@
             <div style="margin-top:7px;">
               <a href="${navHref}" data-auto-map-req="${r.id}" onclick="openGoogleMapsNavigation(event, '${r.id}', 'worker')" class="btn btn-map" style="width:100%;">🧭 Go to customer location</a>
             </div>
-            <div class="req-actions-3">
-              <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>
+            <div class="req-actions-2" style="margin-top:8px;">
+              ${
+                !r.workStarted
+                  ? `<button type="button" class="btn btn-accept" onclick="startWorkWithOtp('${r.id}')">▶️ Start Work (OTP)</button>
+                     <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>`
+                  : `<span class="status-pill status-accepted" style="margin-top:0;display:flex;align-items:center;justify-content:center;">▶ Work Started</span>
+                     <button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete Work</button>`
+              }
+            </div>
+            <div class="req-actions-2" style="margin-top:6px;">
               <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
               <button type="button" class="btn btn-wa" onclick="openWhatsApp('${r.custPhone}', '${waMsg}')">💬 WA</button>
             </div>
           </div>
         `;
       }
+
       return `
         <div class="req-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -5899,19 +6646,25 @@
             <strong>Location:</strong> ${r.location}<br/>
             <strong>Phone:</strong> +${r.custPhone}
           </div>
-          <span class="status-pill status-pending">⏳ New Work Alert</span>
+          <span class="status-pill ${st === "QUEUED" ? "status-accepted" : "status-pending"}">${st === "QUEUED" ? "🕒 Queued Request" : "⏳ New Work Alert"}</span>
           <div class="req-actions-3">
-            <button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>
+            ${
+              st === "QUEUED"
+                ? `<button type="button" class="btn btn-complete" onclick="completeRequest('${r.id}')">🏁 Complete</button>`
+                : `<button class="btn btn-accept" onclick="acceptRequest('${r.id}')">✅ Accept</button>`
+            }
             <button type="button" class="btn btn-dismiss" onclick="dismissRequestItem('${r.id}')">❌ Dismiss</button>
             <a class="btn btn-call" href="tel:+${r.custPhone}">📞 Call</a>
           </div>
         </div>
       `;
     }
+
     function renderWorkerRequests(workerId) {
       const allWorkerItems = requests.filter(r => r.workerId === workerId);
       const liveItems = allWorkerItems.filter(r => !isOldHistoryStatus(r.status));
       const oldItems = allWorkerItems.filter(r => isOldHistoryStatus(r.status));
+
       const liveBlock = `
         <button type="button" class="collapsible-section-btn live-sec" onclick="toggleTrackSection('LIVE')">
           <span>🟢 Live Active Requests (${liveItems.length})</span>
@@ -5925,6 +6678,7 @@
             : ""
         }
       `;
+
       const oldBlock = `
         <button type="button" class="collapsible-section-btn old-sec" onclick="toggleTrackSection('OLD')">
           <span>🗂️ Old Work Histories (${oldItems.length})</span>
@@ -5938,11 +6692,14 @@
             : ""
         }
       `;
+
       document.getElementById("workerRequestsList").innerHTML =
         workerHistoryTab === "OLD" ? oldBlock : liveBlock;
     }
+
     document.getElementById("regSubmitBtn").addEventListener("click", () => {
       clearAllRegistrationErrors();
+
       const name = document.getElementById("regName").value.trim();
       const cat = document.getElementById("regCat").value.trim();
       const area = (document.getElementById("regArea").value.trim() || document.getElementById("regAreaSelect").value.trim());
@@ -5953,8 +6710,10 @@
       const exp = expDigits ? `${expDigits} yrs experience` : "";
       const skills = document.getElementById("regSkills").value.trim() || `${cat} & general service`;
       const rawPhone = document.getElementById("regPhone").value.trim().replace(/\D/g, "");
+
       let hasError = false;
       let firstInvalidEl = null;
+
       if (!name) {
         setFieldError("regName", "errRegName", "Please fill your full name");
         hasError = true;
@@ -5986,17 +6745,21 @@
         hasError = true;
         if (!firstInvalidEl) firstInvalidEl = document.getElementById("regPhone");
       }
+
       if (hasError) {
         if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === "function") {
           firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return;
       }
+
       requestNotifPermissionIfNeeded();
       ensureOptionInSelect(document.getElementById("topAreaSelect"), area);
       ensureOptionInSelect(document.getElementById("areaSelect"), area);
       ensureOptionInSelect(document.getElementById("regAreaSelect"), area);
+
       const cardNo = "SG-" + String(600 + workers.length + 1);
+
       let extraServiceAreas = [];
       try {
         const rawAreas = JSON.parse(document.getElementById("regServiceAreasJson")?.value || "[]");
@@ -6004,6 +6767,7 @@
           extraServiceAreas = [...new Set(rawAreas.map(a => normalizeLocation(a)).filter(a => a && a.toLowerCase() !== area.toLowerCase()))];
         }
       } catch (e) {}
+
       const newWorker = {
         id: "w_" + Date.now(),
         cardNo,
@@ -6021,11 +6785,13 @@
         ratingCount: 0,
         lastReview: ""
       };
+
       workers.unshift(newWorker);
       activeWorkerId = newWorker.id;
       persist();
       updateCategories();
       resetWorkerFormAndSelfie();
+
       syncWorkerSection();
       showNicePopup({
         type: "success",
@@ -6052,6 +6818,8 @@
         `
       });
     });
+
+
     let custLocSuggestTimer = null;
     window.selectCustLocSuggestion = function(placeLabel) {
       const locInp = document.getElementById("custLocation");
@@ -6070,6 +6838,7 @@
         if (geoPt) initOrMoveReqPinMap(geoPt.lat, geoPt.lon, 17);
       });
     };
+
     window.onCustLocationTypeahead = function() {
       const locInp = document.getElementById("custLocation");
       const box = document.getElementById("custLocSuggestBox");
@@ -6081,9 +6850,11 @@
         box.innerHTML = "";
         return;
       }
+
       const localMatches = topComboLocations
         .filter(loc => loc.toLowerCase().includes(q))
         .slice(0, 6);
+
       const renderRows = (list) => {
         if (!list.length) {
           box.classList.add("hidden");
@@ -6104,7 +6875,9 @@
         }).join("");
         box.classList.remove("hidden");
       };
+
       renderRows(localMatches);
+
       if (custLocSuggestTimer) clearTimeout(custLocSuggestTimer);
       if (q.length >= 2) {
         custLocSuggestTimer = setTimeout(async () => {
@@ -6134,7 +6907,9 @@
         }, 300);
       }
     };
+
     populateLocationDropdowns();
+
     window.addEventListener("load", () => {
       try {
         if (!userManuallySelectedArea && !currentCustomerLocation) {
@@ -6142,14 +6917,23 @@
         }
       } catch (e) {}
     });
-    updateCategories();
+
+    try {
+      updateCategories();
+    } catch (categoryRenderError) {
+      console.error("SahaayamGo category render error:", categoryRenderError);
+      const grid = document.getElementById("categoryGrid");
+      if (grid) grid.innerHTML = '<div class="req-card">Categories could not load. Please refresh the page.</div>';
+    }
   </script>
+
     <script>
     (function() {
       const getAreas = () => {
         try { return JSON.parse(document.getElementById('regServiceAreasJson')?.value || '[]'); }
         catch { return []; }
       };
+
       const renderChips = (arr) => {
         const wrap = document.getElementById('regServiceAreaChips');
         if (!wrap) return;
@@ -6158,12 +6942,14 @@
           return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;background:#d1fae5;color:#065f46;font-weight:800;">${area}<button type="button" onclick="removeWorkerServiceArea('${esc}')" style="border:none;background:none;color:#065f46;font-weight:900;cursor:pointer;padding:0 0 0 2px;font-size:13px;line-height:1;">×</button></span>`;
         }).join('');
       };
+
       const setAreas = (arr) => {
         const unique = [...new Set(arr.map(x => (typeof normalizeLocation === 'function' ? normalizeLocation(x) : String(x).trim())).filter(Boolean))];
         const el = document.getElementById('regServiceAreasJson');
         if (el) el.value = JSON.stringify(unique);
         renderChips(unique);
       };
+
       window.toggleExtraAreasPanel = function() {
         const panel = document.getElementById('extraAreasPanel');
         const arrow = document.getElementById('toggleExtraAreasArrow');
@@ -6172,6 +6958,7 @@
         panel.classList.toggle('hidden', !willOpen);
         if (arrow) arrow.textContent = willOpen ? '▲' : '▼';
       };
+
       window.toggleExtraAreaDropdown = function() {
         const menu = document.getElementById('extraAreaDropdownMenu');
         if (!menu) return;
@@ -6184,6 +6971,7 @@
           setTimeout(() => inp && inp.focus(), 20);
         }
       };
+
       const DISTRICT_WISE_AREAS = {
         "Palakkad": ["Palakkad", "Palakkad Town", "Kodumba", "Ottapalam", "Shoranur", "Pattambi", "Mannarkkad", "Chittur", "Alathur", "Kanjikode", "Cherpulassery", "Kollengode", "Nenmara", "Vadakkencherry", "Elappully", "Pudussery", "Marutharoad", "Chandranagar", "Olvakode", "Kallekkad", "Puthuppariyaram", "Mundur", "Malampuzha", "Akathethara", "Kongad", "Parli", "Mankara", "Keralassery", "Kannadi", "Kuzhalmannam", "Mathur", "Peruvemba", "Puthucode", "Vandazhy", "Kizhakkencherry", "Ayakkad", "Sreekrishnapuram", "Karimba", "Alanallur", "Kottoppadam", "Agali", "Attappady", "Kadamkode", "Coyalmannam", "Tarur", "Pudunagaram", "Ayiloor"],
         "Thrissur": ["Thrissur", "Chalakudy", "Kodungallur", "Irinjalakuda", "Guruvayur", "Kunnamkulam", "Wadakkancherry", "Chavakkad", "Ollur", "Mannuthy", "Puzhakkal", "Ayyanthole", "Punkunnam", "Kuriachira", "Viyyur", "Chevoor", "Nadathara", "Kuttanellur", "Puthur", "Anthikkad", "Manalur", "Mullassery", "Pavaratty", "Triprayar", "Cherpu", "Pudukkad", "Mala", "Annamanada", "Koratty", "Athirappilly", "Chelakkara", "Pazhayannur", "Thiruvilwamala"],
@@ -6201,11 +6989,13 @@
         "Kasaragod": ["Kasaragod", "Kanhangad", "Nileshwaram", "Uppala", "Vidyanagar", "Cherkala", "Badiadka", "Kumbla", "Manjeshwar", "Bekal", "Udma", "Cheruvathur", "Trikarpur"]
       };
       const openDistricts = new Set(["Palakkad"]);
+
       window.toggleDistAccordion = function(dist) {
         if (openDistricts.has(dist)) openDistricts.delete(dist);
         else openDistricts.add(dist);
         window.renderExtraAreaDropdown();
       };
+
       window.selectAllInDistrict = function(e, dist) {
         e.stopPropagation();
         const places = DISTRICT_WISE_AREAS[dist] || [];
@@ -6221,12 +7011,14 @@
         setAreas(next);
         window.renderExtraAreaDropdown();
       };
+
       window.renderExtraAreaDropdown = function() {
         const box = document.getElementById('extraAreaOptions');
         const inp = document.getElementById('extraAreaSearch');
         if (!box) return;
         const q = inp ? String(inp.value || '').trim().toLowerCase() : '';
         const selected = getAreas().map(a => a.toLowerCase());
+
         let outHtml = '';
         Object.keys(DISTRICT_WISE_AREAS).forEach(dist => {
           const places = DISTRICT_WISE_AREAS[dist];
@@ -6251,6 +7043,7 @@
         });
         box.innerHTML = outHtml || `<div class="top-area-empty">No matching district or location</div>`;
       };
+
       window.selectExtraServiceArea = function(area) {
         const current = getAreas();
         const exists = current.some(a => a.toLowerCase() === String(area).toLowerCase());
@@ -6260,11 +7053,13 @@
         setAreas(next);
         window.renderExtraAreaDropdown();
       };
+
       window.removeWorkerServiceArea = function(area) {
         const next = getAreas().filter(a => a !== area);
         setAreas(next);
         window.renderExtraAreaDropdown();
       };
+
       window.autoRunGoToCustomerMap = function(reqId) {
         if (!reqId || typeof requests === 'undefined') return;
         const r = requests.find(x => x.id === reqId);
@@ -6280,5 +7075,25 @@
       };
     })();
     </script>
+
+
+<!-- SahaayamGo 4-Digit Start & Completion OTP Modal -->
+<div id="otpVerifyModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#ffffff;width:100%;max-width:340px;border-radius:18px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);text-align:center;border:1.5px solid #e2e8f0;">
+    <div id="otpModalBadge" style="display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid #a7f3d0;">
+      🔐 COMPLETION OTP
+    </div>
+    <h3 id="otpModalTitle" style="margin:10px 0 4px;font-size:18px;color:#0f172a;font-weight:900;">Verify 4-Digit OTP</h3>
+    <p id="otpModalDesc" style="margin:0 0 14px;font-size:12px;color:#475569;">Enter the 4-digit OTP shown on the customer's Track Request card.</p>
+    <input id="otpModalInput" type="tel" maxlength="4" inputmode="numeric" placeholder="••••"
+      style="width:180px;text-align:center;font-size:28px;font-weight:900;letter-spacing:10px;padding:10px 12px;border:2px solid #10b981;border-radius:12px;outline:none;color:#022c22;background:#f0fdf4;" />
+    <div id="otpModalError" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#b91c1c;"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button type="button" onclick="closeOtpVerifyModal()" style="flex:1;padding:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;font-weight:800;cursor:pointer;">Cancel</button>
+      <button id="otpModalSubmitBtn" type="button" onclick="submitOtpVerifyModal()" style="flex:1;padding:11px;border:none;background:#10b981;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;">✔ Verify & Complete</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
