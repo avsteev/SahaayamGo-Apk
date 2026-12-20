@@ -2777,6 +2777,7 @@
           </div>
         </div>
         <div id="workerOwnIdCardBox"></div>
+        <button type="button" class="btn" style="margin-top:8px;width:100%;" onclick="openDeviceBatterySettings()">🔋 Battery / Lock Screen Settings</button>
       </div>
 
       <div class="dashboard-panel">
@@ -5697,6 +5698,23 @@
       } catch (e) {}
     }
 
+    window.openDeviceBatterySettings = function() {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openBatterySettings === "function") {
+          window.AndroidBridge.openBatterySettings();
+          return;
+        }
+      } catch (e) {}
+      if (typeof showNicePopup === "function") {
+        showNicePopup({
+          type: "info",
+          badge: "🔋 DEVICE SETTINGS",
+          title: "Battery & Lock Screen Permissions",
+          message: "Please allow Unrestricted Battery usage and Lock Screen alerts for SahaayamGo in your Android Settings so work alerts work reliably."
+        });
+      }
+    };
+
     function stopContinuousAlarm() {
       if (alarmTimer) {
         clearInterval(alarmTimer);
@@ -5752,6 +5770,9 @@
         if (window.AndroidBridge) {
           if (typeof window.AndroidBridge.wakeAndOpenApp === "function") {
             window.AndroidBridge.wakeAndOpenApp(alertTitle, alertBody);
+          }
+          if (typeof window.AndroidBridge.showAlert === "function") {
+            window.AndroidBridge.showAlert(alertTitle, alertBody);
           } else if (typeof window.AndroidBridge.showFullScreenAlert === "function") {
             window.AndroidBridge.showFullScreenAlert(alertTitle, alertBody);
           } else if (typeof window.AndroidBridge.showNotification === "function") {
