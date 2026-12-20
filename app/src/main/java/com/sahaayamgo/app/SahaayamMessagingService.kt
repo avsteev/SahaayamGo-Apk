@@ -18,8 +18,13 @@ class SahaayamMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "New Work Alert"
-        val body = remoteMessage.notification?.body ?: remoteMessage.data["body"] ?: "പുതിയ work request ലഭിച്ചിട്ടുണ്ട്"
+        val title = remoteMessage.data["title"]
+            ?: remoteMessage.notification?.title
+            ?: "New Work Alert"
+        val body = remoteMessage.data["body"]
+            ?: remoteMessage.notification?.body
+            ?: "പുതിയ work request ലഭിച്ചിട്ടുണ്ട്"
+
         showAlertNotification(title, body)
     }
 
@@ -43,9 +48,12 @@ class SahaayamMessagingService : FirebaseMessagingService() {
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 250, 150, 250, 150, 400)
                 setSound(soundUri, attrs)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
             nm.createNotificationChannel(channel)
         }
+
+        val requestCode = (System.currentTimeMillis() % 100000).toInt()
 
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -54,7 +62,7 @@ class SahaayamMessagingService : FirebaseMessagingService() {
 
         val pendingIntent = PendingIntent.getActivity(
             this,
-            1002,
+            requestCode,
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -66,10 +74,12 @@ class SahaayamMessagingService : FirebaseMessagingService() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setFullScreenIntent(pendingIntent, true)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
 
-        nm.notify(2002, notif)
+        nm.notify(requestCode, notif)
     }
 }
