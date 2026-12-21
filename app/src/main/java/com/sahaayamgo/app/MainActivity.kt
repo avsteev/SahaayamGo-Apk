@@ -243,8 +243,8 @@ private fun signInWorkerWithCredential(
 fun sendWorkerOtp(phoneNumber: String) {
     runOnUiThread {
         webView.evaluateJavascript(
-            "showNicePopup({type:'info', badge:'ANDROID BRIDGE', title:'Bridge Connected', message:'Android received OTP request.'})",
-            null
+"window.showNicePopup({type:'info', badge:'ANDROID BRIDGE', title:'Bridge Connected', message:'Android received OTP request.'})",
+null
         )
 
         this@MainActivity.sendWorkerOtp(phoneNumber)
