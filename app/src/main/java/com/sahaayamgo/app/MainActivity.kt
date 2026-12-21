@@ -113,6 +113,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onVerificationFailed(e: Exception) {
+                android.util.Log.e("SAHAAYAMGO_OTP", "OTP ERROR", e)
                 runOnUiThread {
                     webView.evaluateJavascript(
                         "window.onNativeWorkerOtpSent(false, ${org.json.JSONObject.quote(e.message ?: "OTP failed")})",
