@@ -118,6 +118,7 @@ jobs:
             implementation platform('com.google.firebase:firebase-bom:33.7.0')
             implementation 'com.google.firebase:firebase-firestore'
             implementation 'com.google.firebase:firebase-messaging'
+            implementation 'com.google.firebase:firebase-auth'
             implementation 'androidx.appcompat:appcompat:1.7.0'
             implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
             implementation 'androidx.webkit:webkit:1.11.0'
@@ -288,7 +289,16 @@ jobs:
           import java.util.Date;
           import java.util.List;
           import java.util.Locale;
+          import com.google.firebase.FirebaseException;
+          import com.google.firebase.auth.FirebaseAuth;
+          import com.google.firebase.auth.PhoneAuthCredential;
+          import com.google.firebase.auth.PhoneAuthOptions;
+          import com.google.firebase.auth.PhoneAuthProvider;
+          import java.util.concurrent.TimeUnit;
           public class MainActivity extends AppCompatActivity {
+          private FirebaseAuth firebaseAuth;
+          private String workerVerificationId;
+          private PhoneAuthProvider.ForceResendingToken workerResendToken;
             private static final int FILE_CHOOSER_RESULT_CODE = 202;
             private static final int PERMISSION_REQUEST_CODE = 101;
             private WebView webView;
@@ -306,6 +316,97 @@ jobs:
                 sirenHandler.postDelayed(this, 1650);
               }
             };
+            
+private void sendWorkerOtp(String phoneNumber) {
+    PhoneAuthOptions options = PhoneAuthOptions.newBuilder(firebaseAuth)
+        .setPhoneNumber(phoneNumber)
+        .setTimeout(60L, TimeUnit.SECONDS)
+        .setActivity(this)
+        .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+
+            @Override
+            public void onVerificationCompleted(PhoneAuthCredential credential) {
+                signInWorkerWithCredential(credential);
+            }
+
+            @Override
+            public void onVerificationFailed(FirebaseException e) {
+                runOnUiThread(() -> {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpSent(false, " +
+                        org.json.JSONObject.quote(
+                            e.getMessage() == null ? "OTP failed" : e.getMessage()
+                        ) + ")",
+                        null
+                    );
+                });
+            }
+
+            @Override
+            public void onCodeSent(
+                String verificationId,
+                PhoneAuthProvider.ForceResendingToken token
+            ) {
+                workerVerificationId = verificationId;
+                workerResendToken = token;
+
+                runOnUiThread(() -> {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpSent(true, '')",
+                        null
+                    );
+                });
+            }
+        })
+        .build();
+
+    PhoneAuthProvider.verifyPhoneNumber(options);
+}
+
+private void verifyWorkerOtp(String code) {
+    if (workerVerificationId == null) {
+        webView.evaluateJavascript(
+            "window.onNativeWorkerOtpVerified(false, '', '')",
+            null
+        );
+        return;
+    }
+
+    PhoneAuthCredential credential =
+        PhoneAuthProvider.getCredential(workerVerificationId, code);
+
+    signInWorkerWithCredential(credential);
+}
+
+private void signInWorkerWithCredential(PhoneAuthCredential credential) {
+    firebaseAuth.signInWithCredential(credential)
+        .addOnCompleteListener(this, task -> {
+            if (task.isSuccessful()) {
+                String uid = firebaseAuth.getCurrentUser() != null
+                    ? firebaseAuth.getCurrentUser().getUid() : "";
+
+                String phone = firebaseAuth.getCurrentUser() != null
+                    ? firebaseAuth.getCurrentUser().getPhoneNumber() : "";
+
+                runOnUiThread(() -> {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpVerified(true, " +
+                        org.json.JSONObject.quote(uid) + ", " +
+                        org.json.JSONObject.quote(phone) + ")",
+                        null
+                    );
+                });
+            } else {
+                runOnUiThread(() -> {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpVerified(false, '', '')",
+                        null
+                    );
+                });
+            }
+        });
+}
+
             public class TrackerBridge {
               @JavascriptInterface
               public void setTrackerOpen(boolean open) {
@@ -325,14 +426,34 @@ jobs:
               }
             }
             public class ExternalBridge {
-              @JavascriptInterface
-              public void openExternalUrl(String url) {
-                runOnUiThread(() -> {
-                  if (url == null || url.trim().isEmpty()) return;
-                  openUrlInExternalApp(url.trim());
-                });
-              }
-            }
+
+    @JavascriptInterface
+    public String testBridge() {
+        return "BRIDGE_OK";
+    }
+
+    @JavascriptInterface
+    public void sendWorkerOtp(String phoneNumber) {
+        runOnUiThread(() -> {
+            MainActivity.this.sendWorkerOtp(phoneNumber);
+        });
+    }
+
+    @JavascriptInterface
+    public void verifyWorkerOtp(String code) {
+        runOnUiThread(() -> {
+            MainActivity.this.verifyWorkerOtp(code);
+        });
+    }
+
+    @JavascriptInterface
+    public void openExternalUrl(String url) {
+        runOnUiThread(() -> {
+            if (url == null || url.trim().isEmpty()) return;
+            openUrlInExternalApp(url.trim());
+        });
+    }
+}
             private void openUrlInExternalApp(String url) {
               try {
                 Uri uri = Uri.parse(url);
@@ -586,6 +707,7 @@ jobs:
             protected void onCreate(Bundle savedInstanceState) {
               overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
               super.onCreate(savedInstanceState);
+              firebaseAuth = FirebaseAuth.getInstance();
               setTitle("SahaayamGo");
               setContentView(R.layout.activity_main);
               getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
