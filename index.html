@@ -6022,13 +6022,36 @@ document.getElementById("workerLoginBtn").addEventListener("click", () => {
   document.getElementById("workerOtpBox").style.display = "block";
 
 console.log("OTP REQUEST STARTED:", workerOtpPhone);
+
 showNicePopup({
   type: "info",
   badge: "🔄 OTP",
   title: "Sending OTP",
   message: "Android OTP request started."
 });
-  AndroidBridge.sendWorkerOtp(workerOtpPhone);
+
+try {
+  if (!window.AndroidBridge) {
+    throw new Error("AndroidBridge object not found");
+  }
+
+  showNicePopup({
+    type: "info",
+    badge: "ANDROID TEST",
+    title: "Calling Android",
+    message: "Calling native OTP function now."
+  });
+
+  window.AndroidBridge.sendWorkerOtp(workerOtpPhone);
+
+} catch (error) {
+  showNicePopup({
+    type: "error",
+    badge: "BRIDGE ERROR",
+    title: "Android Bridge Failed",
+    message: error.message
+  });
+}
 });
 
 
