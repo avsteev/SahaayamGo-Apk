@@ -6042,8 +6042,13 @@ try {
     message: "Calling native OTP function now."
   });
 
-alert("Bridge test: " + typeof window.AndroidBridge.testBridge);
-  window.AndroidBridge.sendWorkerOtp(workerOtpPhone);
+alert(
+  "testBridge: " + typeof window.AndroidBridge.testBridge +
+  "\nsendWorkerOtp: " + typeof window.AndroidBridge.sendWorkerOtp +
+  "\nshowNotification: " + typeof window.AndroidBridge.showNotification +
+  "\nwakeAndOpenApp: " + typeof window.AndroidBridge.wakeAndOpenApp
+);  
+window.AndroidBridge.sendWorkerOtp(workerOtpPhone);
 
 } catch (error) {
   showNicePopup({
