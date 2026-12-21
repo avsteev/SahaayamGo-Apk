@@ -1,3 +1,4 @@
+
 name: Build SahaayamGo Android APK
 
 on:
@@ -34,6 +35,7 @@ jobs:
         run: |
           mkdir -p app/src/main/java/in/sahaayamgo/app app/src/main/res/layout app/src/main/res/values app/src/main/assets app/src/main/res/xml
           cp google-services.json app/google-services.json
+
           cat << 'EOF' > settings.gradle
           pluginManagement {
             repositories {
@@ -52,11 +54,13 @@ jobs:
           rootProject.name = "SahaayamGo-Apk"
           include ':app'
           EOF
+
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
           android.nonTransitiveRClass=false
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           EOF
+
           cat << 'EOF' > build.gradle
           buildscript {
             repositories {
@@ -69,14 +73,17 @@ jobs:
             }
           }
           EOF
+
           cat << 'EOF' > app/build.gradle
           plugins {
             id 'com.android.application'
             id 'com.google.gms.google-services'
           }
+
           android {
             namespace "in.sahaayamgo.app"
             compileSdk 34
+
             defaultConfig {
               applicationId "in.sahaayamgo.app"
               minSdk 23
@@ -84,6 +91,7 @@ jobs:
               versionCode 71
               versionName "1.0.2"
             }
+
             signingConfigs {
               customSign {
                 def ksFile = file("../sahaayamgo-release.jks")
@@ -95,6 +103,7 @@ jobs:
                 }
               }
             }
+
             buildTypes {
               release {
                 minifyEnabled false
@@ -102,6 +111,7 @@ jobs:
                   signingConfig signingConfigs.customSign
                 }
               }
+
               debug {
                 minifyEnabled false
                 if (file("../sahaayamgo-release.jks").exists()) {
@@ -109,11 +119,13 @@ jobs:
                 }
               }
             }
+
             compileOptions {
               sourceCompatibility JavaVersion.VERSION_17
               targetCompatibility JavaVersion.VERSION_17
             }
           }
+
           dependencies {
             implementation platform('com.google.firebase:firebase-bom:33.7.0')
             implementation 'com.google.firebase:firebase-firestore'
@@ -124,9 +136,11 @@ jobs:
             implementation 'androidx.webkit:webkit:1.11.0'
           }
           EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.CAMERA" />
             <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -134,6 +148,7 @@ jobs:
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
             <queries>
               <package android:name="com.google.android.apps.maps" />
               <intent>
@@ -145,12 +160,14 @@ jobs:
                 <data android:scheme="google.navigation" />
               </intent>
             </queries>
+
             <application
               android:label="SahaayamGo"
               android:icon="@mipmap/ic_launcher"
               android:roundIcon="@mipmap/ic_launcher_round"
               android:usesCleartextTraffic="true"
               android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
               <activity
                 android:name=".MainActivity"
                 android:label="SahaayamGo"
@@ -161,13 +178,15 @@ jobs:
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
               </activity>
-                            <service
+
+              <service
                 android:name=".SahaayamMessagingService"
                 android:exported="false">
                 <intent-filter>
                   <action android:name="com.google.firebase.MESSAGING_EVENT" />
                 </intent-filter>
               </service>
+
               <provider
                 android:name="androidx.core.content.FileProvider"
                 android:authorities="${applicationId}.fileprovider"
@@ -177,9 +196,11 @@ jobs:
                   android:name="android.support.FILE_PROVIDER_PATHS"
                   android:resource="@xml/file_paths" />
               </provider>
+
             </application>
           </manifest>
           EOF
+
           cat << 'EOF' > app/src/main/res/xml/file_paths.xml
           <?xml version="1.0" encoding="utf-8"?>
           <paths xmlns:android="http://schemas.android.com/apk/res/android">
@@ -187,61 +208,71 @@ jobs:
             <cache-path name="camera_cache" path="Pictures/" />
           </paths>
           EOF
+
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
           <in.sahaayamgo.app.TrackerAwareSwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
+
             <WebView
               android:id="@+id/webview"
               android:layout_width="match_parent"
               android:layout_height="match_parent" />
+
           </in.sahaayamgo.app.TrackerAwareSwipeRefreshLayout>
           EOF
+
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
             <string name="app_name">SahaayamGo</string>
           </resources>
           EOF
+
           cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/TrackerAwareSwipeRefreshLayout.java
           package in.sahaayamgo.app;
+
           import android.content.Context;
           import android.util.AttributeSet;
           import android.view.MotionEvent;
           import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
           public class TrackerAwareSwipeRefreshLayout extends SwipeRefreshLayout {
             private volatile boolean trackerOpen = false;
+
             public TrackerAwareSwipeRefreshLayout(Context context) {
               super(context);
             }
+
             public TrackerAwareSwipeRefreshLayout(Context context, AttributeSet attrs) {
               super(context, attrs);
             }
+
             public void setTrackerOpen(boolean open) {
               this.trackerOpen = open;
               if (open && isRefreshing()) {
                 setRefreshing(false);
               }
             }
+
             @Override
             public boolean onInterceptTouchEvent(MotionEvent ev) {
-              if (trackerOpen) {
-                return false;
-              }
+              if (trackerOpen) return false;
               return super.onInterceptTouchEvent(ev);
             }
+
             @Override
             public boolean onTouchEvent(MotionEvent ev) {
-              if (trackerOpen) {
-                return false;
-              }
+              if (trackerOpen) return false;
               return super.onTouchEvent(ev);
             }
           }
           EOF
+
           cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/MainActivity.java
           package in.sahaayamgo.app;
+
           import android.Manifest;
           import android.app.Activity;
           import android.app.AlertDialog;
@@ -277,11 +308,21 @@ jobs:
           import android.widget.Button;
           import android.widget.LinearLayout;
           import android.widget.TextView;
+
           import androidx.activity.OnBackPressedCallback;
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import androidx.core.content.FileProvider;
+
+          import com.google.firebase.FirebaseException;
+          import com.google.firebase.auth.FirebaseAuth;
+          import com.google.firebase.auth.PhoneAuthCredential;
+          import com.google.firebase.auth.PhoneAuthOptions;
+          import com.google.firebase.auth.PhoneAuthProvider;
+
+          import org.json.JSONObject;
+
           import java.io.File;
           import java.io.IOException;
           import java.text.SimpleDateFormat;
@@ -289,25 +330,26 @@ jobs:
           import java.util.Date;
           import java.util.List;
           import java.util.Locale;
-          import com.google.firebase.FirebaseException;
-          import com.google.firebase.auth.FirebaseAuth;
-          import com.google.firebase.auth.PhoneAuthCredential;
-          import com.google.firebase.auth.PhoneAuthOptions;
-          import com.google.firebase.auth.PhoneAuthProvider;
           import java.util.concurrent.TimeUnit;
+
           public class MainActivity extends AppCompatActivity {
-          private FirebaseAuth firebaseAuth;
-          private String workerVerificationId;
-          private PhoneAuthProvider.ForceResendingToken workerResendToken;
+
+            private FirebaseAuth firebaseAuth;
+            private String workerVerificationId;
+            private PhoneAuthProvider.ForceResendingToken workerResendToken;
+
             private static final int FILE_CHOOSER_RESULT_CODE = 202;
             private static final int PERMISSION_REQUEST_CODE = 101;
+
             private WebView webView;
             private TrackerAwareSwipeRefreshLayout swipeRefreshLayout;
             private ValueCallback<Uri[]> filePathCallback;
             private File cameraPhotoFile;
             private AlertDialog nativeExitDialog;
+
             private final Handler sirenHandler = new Handler(Looper.getMainLooper());
             private boolean isContinuousSirenRunning = false;
+
             private final Runnable continuousVibrateRunnable = new Runnable() {
               @Override
               public void run() {
@@ -316,96 +358,100 @@ jobs:
                 sirenHandler.postDelayed(this, 1650);
               }
             };
-            
-private void sendWorkerOtp(String phoneNumber) {
-    PhoneAuthOptions options = PhoneAuthOptions.newBuilder(firebaseAuth)
-        .setPhoneNumber(phoneNumber)
-        .setTimeout(60L, TimeUnit.SECONDS)
-        .setActivity(this)
-        .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
 
-            @Override
-            public void onVerificationCompleted(PhoneAuthCredential credential) {
-                signInWorkerWithCredential(credential);
+            // WORKER PHONE OTP
+
+            private void sendWorkerOtp(String phoneNumber) {
+              PhoneAuthOptions options = PhoneAuthOptions.newBuilder(firebaseAuth)
+                  .setPhoneNumber(phoneNumber)
+                  .setTimeout(60L, TimeUnit.SECONDS)
+                  .setActivity(this)
+                  .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+
+                    @Override
+                    public void onVerificationCompleted(PhoneAuthCredential credential) {
+                      signInWorkerWithCredential(credential);
+                    }
+
+                    @Override
+                    public void onVerificationFailed(FirebaseException e) {
+                      runOnUiThread(() -> {
+                        webView.evaluateJavascript(
+                            "window.onNativeWorkerOtpSent(false, " +
+                            JSONObject.quote(
+                                e.getMessage() == null ? "OTP failed" : e.getMessage()
+                            ) + ")",
+                            null
+                        );
+                      });
+                    }
+
+                    @Override
+                    public void onCodeSent(
+                        String verificationId,
+                        PhoneAuthProvider.ForceResendingToken token
+                    ) {
+                      workerVerificationId = verificationId;
+                      workerResendToken = token;
+
+                      runOnUiThread(() -> {
+                        webView.evaluateJavascript(
+                            "window.onNativeWorkerOtpSent(true, '')",
+                            null
+                        );
+                      });
+                    }
+                  })
+                  .build();
+
+              PhoneAuthProvider.verifyPhoneNumber(options);
             }
 
-            @Override
-            public void onVerificationFailed(FirebaseException e) {
-                runOnUiThread(() -> {
-                    webView.evaluateJavascript(
-                        "window.onNativeWorkerOtpSent(false, " +
-                        org.json.JSONObject.quote(
-                            e.getMessage() == null ? "OTP failed" : e.getMessage()
-                        ) + ")",
-                        null
-                    );
-                });
+            private void verifyWorkerOtp(String code) {
+              if (workerVerificationId == null) {
+                webView.evaluateJavascript(
+                    "window.onNativeWorkerOtpVerified(false, '', '')",
+                    null
+                );
+                return;
+              }
+
+              PhoneAuthCredential credential =
+                  PhoneAuthProvider.getCredential(workerVerificationId, code);
+
+              signInWorkerWithCredential(credential);
             }
 
-            @Override
-            public void onCodeSent(
-                String verificationId,
-                PhoneAuthProvider.ForceResendingToken token
-            ) {
-                workerVerificationId = verificationId;
-                workerResendToken = token;
+            private void signInWorkerWithCredential(PhoneAuthCredential credential) {
+              firebaseAuth.signInWithCredential(credential)
+                  .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful()) {
+                      String uid = firebaseAuth.getCurrentUser() != null
+                          ? firebaseAuth.getCurrentUser().getUid() : "";
 
-                runOnUiThread(() -> {
-                    webView.evaluateJavascript(
-                        "window.onNativeWorkerOtpSent(true, '')",
-                        null
-                    );
-                });
+                      String phone = firebaseAuth.getCurrentUser() != null
+                          ? firebaseAuth.getCurrentUser().getPhoneNumber() : "";
+
+                      runOnUiThread(() -> {
+                        webView.evaluateJavascript(
+                            "window.onNativeWorkerOtpVerified(true, " +
+                            JSONObject.quote(uid) + ", " +
+                            JSONObject.quote(phone) + ")",
+                            null
+                        );
+                      });
+                    } else {
+                      runOnUiThread(() -> {
+                        webView.evaluateJavascript(
+                            "window.onNativeWorkerOtpVerified(false, '', '')",
+                            null
+                        );
+                      });
+                    }
+                  });
             }
-        })
-        .build();
 
-    PhoneAuthProvider.verifyPhoneNumber(options);
-}
-
-private void verifyWorkerOtp(String code) {
-    if (workerVerificationId == null) {
-        webView.evaluateJavascript(
-            "window.onNativeWorkerOtpVerified(false, '', '')",
-            null
-        );
-        return;
-    }
-
-    PhoneAuthCredential credential =
-        PhoneAuthProvider.getCredential(workerVerificationId, code);
-
-    signInWorkerWithCredential(credential);
-}
-
-private void signInWorkerWithCredential(PhoneAuthCredential credential) {
-    firebaseAuth.signInWithCredential(credential)
-        .addOnCompleteListener(this, task -> {
-            if (task.isSuccessful()) {
-                String uid = firebaseAuth.getCurrentUser() != null
-                    ? firebaseAuth.getCurrentUser().getUid() : "";
-
-                String phone = firebaseAuth.getCurrentUser() != null
-                    ? firebaseAuth.getCurrentUser().getPhoneNumber() : "";
-
-                runOnUiThread(() -> {
-                    webView.evaluateJavascript(
-                        "window.onNativeWorkerOtpVerified(true, " +
-                        org.json.JSONObject.quote(uid) + ", " +
-                        org.json.JSONObject.quote(phone) + ")",
-                        null
-                    );
-                });
-            } else {
-                runOnUiThread(() -> {
-                    webView.evaluateJavascript(
-                        "window.onNativeWorkerOtpVerified(false, '', '')",
-                        null
-                    );
-                });
-            }
-        });
-}
+            // JAVASCRIPT BRIDGES
 
             public class TrackerBridge {
               @JavascriptInterface
@@ -417,56 +463,57 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 });
               }
             }
+
             public class AppBridge {
               @JavascriptInterface
               public void closeAppNow() {
+                runOnUiThread(() -> finishAffinity());
+              }
+            }
+
+            public class ExternalBridge {
+
+              @JavascriptInterface
+              public String testBridge() {
+                return "BRIDGE_OK";
+              }
+
+              @JavascriptInterface
+              public void sendWorkerOtp(String phoneNumber) {
+                runOnUiThread(() -> MainActivity.this.sendWorkerOtp(phoneNumber));
+              }
+
+              @JavascriptInterface
+              public void verifyWorkerOtp(String code) {
+                runOnUiThread(() -> MainActivity.this.verifyWorkerOtp(code));
+              }
+
+              @JavascriptInterface
+              public void openExternalUrl(String url) {
                 runOnUiThread(() -> {
-                  finishAffinity();
+                  if (url == null || url.trim().isEmpty()) return;
+                  openUrlInExternalApp(url.trim());
                 });
               }
             }
-            public class ExternalBridge {
 
-    @JavascriptInterface
-    public String testBridge() {
-        return "BRIDGE_OK";
-    }
-
-    @JavascriptInterface
-    public void sendWorkerOtp(String phoneNumber) {
-        runOnUiThread(() -> {
-            MainActivity.this.sendWorkerOtp(phoneNumber);
-        });
-    }
-
-    @JavascriptInterface
-    public void verifyWorkerOtp(String code) {
-        runOnUiThread(() -> {
-            MainActivity.this.verifyWorkerOtp(code);
-        });
-    }
-
-    @JavascriptInterface
-    public void openExternalUrl(String url) {
-        runOnUiThread(() -> {
-            if (url == null || url.trim().isEmpty()) return;
-            openUrlInExternalApp(url.trim());
-        });
-    }
-}
             private void openUrlInExternalApp(String url) {
               try {
                 Uri uri = Uri.parse(url);
                 Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+
                 boolean isMaps = url.contains("google.com/maps")
                     || url.contains("maps.google.com")
                     || url.startsWith("google.navigation:")
                     || url.startsWith("geo:");
+
                 if (isMaps) {
                   intent.setPackage("com.google.android.apps.maps");
                 }
+
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
+
               } catch (Exception ignored) {
                 try {
                   Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -476,16 +523,19 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 }
               }
             }
+
             public class VibrateBridge {
               @JavascriptInterface
               public void vibrate(long milliseconds) {
                 triggerVibration(milliseconds > 0 ? milliseconds : 800);
               }
+
               @JavascriptInterface
               public void sirenVibrate() {
                 long[] pattern = {0, 500, 250, 500, 250, 700};
                 triggerPatternVibration(pattern);
               }
+
               @JavascriptInterface
               public void startContinuousSiren() {
                 runOnUiThread(() -> {
@@ -494,6 +544,7 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                   sirenHandler.post(continuousVibrateRunnable);
                 });
               }
+
               @JavascriptInterface
               public void stopContinuousSiren() {
                 runOnUiThread(() -> {
@@ -503,20 +554,26 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 });
               }
             }
+
             private int dp(int value) {
               return Math.round(TypedValue.applyDimension(
-                  TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()
+                  TypedValue.COMPLEX_UNIT_DIP,
+                  value,
+                  getResources().getDisplayMetrics()
               ));
             }
+
             private void showNativeExitModal() {
               runOnUiThread(() -> {
                 if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
                   return;
                 }
+
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER_HORIZONTAL);
                 card.setPadding(dp(22), dp(24), dp(22), dp(20));
+
                 GradientDrawable cardBg = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{Color.WHITE, Color.parseColor("#F0FDF4")}
@@ -524,95 +581,122 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 cardBg.setCornerRadius(dp(24));
                 cardBg.setStroke(dp(1), Color.parseColor("#A7F3D0"));
                 card.setBackground(cardBg);
+
                 TextView badge = new TextView(this);
                 badge.setText("SAHAAYAMGO");
                 badge.setTextColor(Color.WHITE);
                 badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                 badge.setTypeface(badge.getTypeface(), android.graphics.Typeface.BOLD);
                 badge.setPadding(dp(16), dp(6), dp(16), dp(6));
+
                 GradientDrawable badgeBg = new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     new int[]{Color.parseColor("#064E3B"), Color.parseColor("#059669")}
                 );
                 badgeBg.setCornerRadius(dp(999));
                 badge.setBackground(badgeBg);
+
                 LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
                 );
                 badgeLp.bottomMargin = dp(12);
                 card.addView(badge, badgeLp);
+
                 TextView title = new TextView(this);
                 title.setText("Are you sure to exit?");
                 title.setTextColor(Color.parseColor("#064E3B"));
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
                 title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
                 title.setGravity(Gravity.CENTER);
+
                 LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
                 );
                 titleLp.bottomMargin = dp(8);
                 card.addView(title, titleLp);
+
                 TextView sub = new TextView(this);
                 sub.setText("Closing the app will take you back to your home screen.");
                 sub.setTextColor(Color.parseColor("#374151"));
                 sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
                 sub.setGravity(Gravity.CENTER);
+
                 LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
                 );
                 subLp.bottomMargin = dp(20);
                 card.addView(sub, subLp);
+
                 LinearLayout actions = new LinearLayout(this);
                 actions.setOrientation(LinearLayout.HORIZONTAL);
                 actions.setLayoutParams(new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
                 ));
+
                 Button stayBtn = new Button(this);
                 stayBtn.setText("No");
                 stayBtn.setAllCaps(false);
                 stayBtn.setTextColor(Color.parseColor("#064E3B"));
                 stayBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
                 stayBtn.setTypeface(stayBtn.getTypeface(), android.graphics.Typeface.BOLD);
+
                 GradientDrawable stayBg = new GradientDrawable();
                 stayBg.setColor(Color.parseColor("#D1FAE5"));
                 stayBg.setCornerRadius(dp(14));
                 stayBtn.setBackground(stayBg);
+
                 LinearLayout.LayoutParams stayLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
                 stayLp.rightMargin = dp(5);
+
                 stayBtn.setOnClickListener(v -> {
                   if (nativeExitDialog != null) nativeExitDialog.dismiss();
                 });
+
                 Button exitBtn = new Button(this);
                 exitBtn.setText("Yes, Close");
                 exitBtn.setAllCaps(false);
                 exitBtn.setTextColor(Color.WHITE);
                 exitBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
                 exitBtn.setTypeface(exitBtn.getTypeface(), android.graphics.Typeface.BOLD);
+
                 GradientDrawable exitBg = new GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     new int[]{Color.parseColor("#059669"), Color.parseColor("#047857")}
                 );
                 exitBg.setCornerRadius(dp(14));
                 exitBtn.setBackground(exitBg);
+
                 LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(0, dp(46), 1f);
                 exitLp.leftMargin = dp(5);
+
                 exitBtn.setOnClickListener(v -> {
                   if (nativeExitDialog != null) nativeExitDialog.dismiss();
                   finishAffinity();
                 });
+
                 actions.addView(stayBtn, stayLp);
                 actions.addView(exitBtn, exitLp);
                 card.addView(actions);
+
                 nativeExitDialog = new AlertDialog.Builder(this)
                     .setView(card)
                     .setCancelable(true)
                     .create();
+
                 if (nativeExitDialog.getWindow() != null) {
-                  nativeExitDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                  nativeExitDialog.getWindow().setBackgroundDrawableResource(
+                      android.R.color.transparent
+                  );
                 }
+
                 nativeExitDialog.show();
               });
             }
+
             private void handleBackNavigation() {
               if (webView != null) {
                 webView.evaluateJavascript(
@@ -627,37 +711,45 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 showNativeExitModal();
               }
             }
+
             private void cancelVibration() {
               try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  VibratorManager vm = (VibratorManager) getSystemService(
+                      Context.VIBRATOR_MANAGER_SERVICE
+                  );
                   if (vm != null && vm.getDefaultVibrator() != null) {
                     vm.getDefaultVibrator().cancel();
                   }
                 } else {
                   Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                  if (v != null) {
-                    v.cancel();
-                  }
+                  if (v != null) v.cancel();
                 }
               } catch (Exception ignored) {
               }
             }
+
             private void triggerVibration(long ms) {
               try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  VibratorManager vm = (VibratorManager) getSystemService(
+                      Context.VIBRATOR_MANAGER_SERVICE
+                  );
                   if (vm != null) {
                     Vibrator v = vm.getDefaultVibrator();
                     if (v != null && v.hasVibrator()) {
-                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                      v.vibrate(VibrationEffect.createOneShot(
+                          ms, VibrationEffect.DEFAULT_AMPLITUDE
+                      ));
                     }
                   }
                 } else {
                   Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                   if (v != null && v.hasVibrator()) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                      v.vibrate(VibrationEffect.createOneShot(
+                          ms, VibrationEffect.DEFAULT_AMPLITUDE
+                      ));
                     } else {
                       v.vibrate(ms);
                     }
@@ -666,10 +758,13 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               } catch (Exception ignored) {
               }
             }
+
             private void triggerPatternVibration(long[] pattern) {
               try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                  VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                  VibratorManager vm = (VibratorManager) getSystemService(
+                      Context.VIBRATOR_MANAGER_SERVICE
+                  );
                   if (vm != null) {
                     Vibrator v = vm.getDefaultVibrator();
                     if (v != null && v.hasVibrator()) {
@@ -689,52 +784,83 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               } catch (Exception ignored) {
               }
             }
+
             @Override
             public void onBackPressed() {
               handleBackNavigation();
             }
+
             @Override
             protected void onDestroy() {
               super.onDestroy();
+
               if (nativeExitDialog != null && nativeExitDialog.isShowing()) {
                 nativeExitDialog.dismiss();
               }
+
               isContinuousSirenRunning = false;
               sirenHandler.removeCallbacks(continuousVibrateRunnable);
               cancelVibration();
             }
+
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
               super.onCreate(savedInstanceState);
+
               firebaseAuth = FirebaseAuth.getInstance();
+
               setTitle("SahaayamGo");
               setContentView(R.layout.activity_main);
-              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                @Override
-                public void handleOnBackPressed() {
-                  handleBackNavigation();
-                }
-              });
+
+              getOnBackPressedDispatcher().addCallback(
+                  this,
+                  new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                      handleBackNavigation();
+                    }
+                  }
+              );
+
               swipeRefreshLayout = findViewById(R.id.swipe_refresh);
               webView = findViewById(R.id.webview);
+
               List<String> neededPermissions = new ArrayList<>();
-                            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+              if (ContextCompat.checkSelfPermission(
+                  this, Manifest.permission.ACCESS_FINE_LOCATION
+              ) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
               }
-              if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+              if (ContextCompat.checkSelfPermission(
+                  this, Manifest.permission.ACCESS_COARSE_LOCATION
+              ) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
               }
-              if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+
+              if (ContextCompat.checkSelfPermission(
+                  this, Manifest.permission.CAMERA
+              ) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.CAMERA);
               }
+
               if (Build.VERSION.SDK_INT >= 33 &&
-                  ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                  ContextCompat.checkSelfPermission(
+                      this, Manifest.permission.POST_NOTIFICATIONS
+                  ) != PackageManager.PERMISSION_GRANTED) {
                 neededPermissions.add(Manifest.permission.POST_NOTIFICATIONS);
               }
+
               if (!neededPermissions.isEmpty()) {
-                ActivityCompat.requestPermissions(this, neededPermissions.toArray(new String[0]), PERMISSION_REQUEST_CODE);
+                ActivityCompat.requestPermissions(
+                    this,
+                    neededPermissions.toArray(new String[0]),
+                    PERMISSION_REQUEST_CODE
+                );
               }
+
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
@@ -743,14 +869,20 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               settings.setAllowFileAccess(true);
               settings.setAllowContentAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
+
               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
               }
+
               webView.addJavascriptInterface(new VibrateBridge(), "AndroidVibrator");
               webView.addJavascriptInterface(new TrackerBridge(), "AndroidTracker");
               webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
               webView.addJavascriptInterface(new ExternalBridge(), "AndroidBridge");
-              swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
+
+              swipeRefreshLayout.setOnChildScrollUpCallback(
+                  (parent, child) -> webView.getScrollY() > 0
+              );
+
               swipeRefreshLayout.setOnRefreshListener(() -> {
                 String js = "(function() {" +
                     "  var modal = document.getElementById('customerTrackModal');" +
@@ -763,14 +895,17 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                     "  else if (typeof window.loadDashboard === 'function') { try { window.loadDashboard(); } catch(e){} }" +
                     "  window.dispatchEvent(new Event('sahaayamgo:refreshDashboard'));" +
                     "})();";
+
                 webView.evaluateJavascript(js, null);
+
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                  if (swipeRefreshLayout != null && swipeRefreshLayout.isRefreshing()) {
+                  if (swipeRefreshLayout != null &&
+                      swipeRefreshLayout.isRefreshing()) {
                     swipeRefreshLayout.setRefreshing(false);
                   }
                 }, 800);
               });
-              
+
               webView.setWebViewClient(new WebViewClient() {
 
                 private boolean isTrustedHost(Uri uri) {
@@ -785,7 +920,7 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                 private boolean handleNavigation(WebView view, String url) {
                   Uri uri = Uri.parse(url);
 
-                  if (("https".equalsIgnoreCase(uri.getScheme()))
+                  if ("https".equalsIgnoreCase(uri.getScheme())
                       && isTrustedHost(uri)) {
                     return false;
                   }
@@ -817,7 +952,8 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
 
                 @Override
                 public boolean shouldOverrideUrlLoading(
-                    WebView view, WebResourceRequest request) {
+                    WebView view, WebResourceRequest request
+                ) {
                   if (request == null || request.getUrl() == null) return true;
                   return handleNavigation(view, request.getUrl().toString());
                 }
@@ -857,97 +993,155 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                   view.evaluateJavascript(shim, null);
                 }
               });
+
               webView.setWebChromeClient(new WebChromeClient() {
+
                 @Override
-                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                public void onGeolocationPermissionsShowPrompt(
+                    String origin,
+                    GeolocationPermissions.Callback callback
+                ) {
                   callback.invoke(origin, true, false);
                 }
+
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
                   runOnUiThread(() -> request.grant(request.getResources()));
                 }
+
                 @Override
-                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams fileChooserParams
+                ) {
                   if (filePathCallback != null) {
                     filePathCallback.onReceiveValue(null);
                   }
+
                   filePathCallback = callback;
+
                   Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                   cameraPhotoFile = null;
+
                   try {
                     cameraPhotoFile = createImageFile();
                   } catch (IOException ex) {
                     ex.printStackTrace();
                     cameraPhotoFile = null;
                   }
+
                   if (cameraPhotoFile != null) {
                     Uri photoURI = FileProvider.getUriForFile(
                         MainActivity.this,
                         getApplicationContext().getPackageName() + ".fileprovider",
                         cameraPhotoFile
                     );
+
                     takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
-                    takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    takePictureIntent.addFlags(
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    );
+
                     if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.LOLLIPOP) {
                       takePictureIntent.setClipData(ClipData.newRawUri("", photoURI));
                     }
-                    List<ResolveInfo> resInfoList = getPackageManager().queryIntentActivities(takePictureIntent, PackageManager.MATCH_DEFAULT_ONLY);
+
+                    List<ResolveInfo> resInfoList =
+                        getPackageManager().queryIntentActivities(
+                            takePictureIntent,
+                            PackageManager.MATCH_DEFAULT_ONLY
+                        );
+
                     for (ResolveInfo resolveInfo : resInfoList) {
                       String packageName = resolveInfo.activityInfo.packageName;
-                      grantUriPermission(packageName, photoURI, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      grantUriPermission(
+                          packageName,
+                          photoURI,
+                          Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
+                          Intent.FLAG_GRANT_READ_URI_PERMISSION
+                      );
                     }
                   } else {
                     takePictureIntent = null;
                   }
+
                   Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
                   contentSelectionIntent.addCategory(Intent.CATEGORY_OPENABLE);
                   contentSelectionIntent.setType("image/*");
-                  Intent[] intentArray = (takePictureIntent != null) ? new Intent[]{takePictureIntent} : new Intent[0];
+
+                  Intent[] intentArray = (takePictureIntent != null)
+                      ? new Intent[]{takePictureIntent}
+                      : new Intent[0];
+
                   Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
                   chooserIntent.putExtra(Intent.EXTRA_INTENT, contentSelectionIntent);
                   chooserIntent.putExtra(Intent.EXTRA_TITLE, "Take Selfie or Choose Image");
                   chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray);
+
                   startActivityForResult(chooserIntent, FILE_CHOOSER_RESULT_CODE);
                   return true;
                 }
               });
+
               webView.loadUrl("https://sahaayamgo-app.web.app/");
             }
+
             private File createImageFile() throws IOException {
-              String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
+              String timeStamp = new SimpleDateFormat(
+                  "yyyyMMdd_HHmmss",
+                  Locale.getDefault()
+              ).format(new Date());
+
               String imageFileName = "SELFIE_" + timeStamp + "_";
               File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+
               if (storageDir != null && !storageDir.exists()) {
                 storageDir.mkdirs();
               }
+
               return File.createTempFile(imageFileName, ".jpg", storageDir);
             }
+
             @Override
-            protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+            protected void onActivityResult(
+                int requestCode,
+                int resultCode,
+                Intent data
+            ) {
               if (requestCode == FILE_CHOOSER_RESULT_CODE) {
                 if (filePathCallback == null) {
                   super.onActivityResult(requestCode, resultCode, data);
                   return;
                 }
+
                 Uri[] results = null;
+
                 if (resultCode == Activity.RESULT_OK) {
                   if (data != null && data.getData() != null) {
                     results = new Uri[]{data.getData()};
-                  } else if (data != null && data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                  } else if (data != null
+                      && data.getClipData() != null
+                      && data.getClipData().getItemCount() > 0) {
                     results = new Uri[]{data.getClipData().getItemAt(0).getUri()};
-                  } else if (cameraPhotoFile != null && cameraPhotoFile.exists() && cameraPhotoFile.length() > 0) {
+                  } else if (cameraPhotoFile != null
+                      && cameraPhotoFile.exists()
+                      && cameraPhotoFile.length() > 0) {
                     results = new Uri[]{Uri.fromFile(cameraPhotoFile)};
                   }
                 }
+
                 filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
+
               } else {
                 super.onActivityResult(requestCode, resultCode, data);
               }
             }
           }
           EOF
-          
+
           cat << 'EOF' > app/src/main/java/in/sahaayamgo/app/SahaayamMessagingService.java
           package in.sahaayamgo.app;
 
@@ -963,6 +1157,7 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
           import com.google.firebase.messaging.RemoteMessage;
 
           public class SahaayamMessagingService extends FirebaseMessagingService {
+
               private static final String CHANNEL_ID = "sahaayamgo_work_alerts";
 
               @Override
@@ -970,8 +1165,13 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                   String title = message.getData().get("title");
                   String body = message.getData().get("body");
 
-                  if (title == null || title.isEmpty()) title = "SahaayamGo";
-                  if (body == null || body.isEmpty()) body = "New work request available";
+                  if (title == null || title.isEmpty()) {
+                      title = "SahaayamGo";
+                  }
+
+                  if (body == null || body.isEmpty()) {
+                      body = "New work request available";
+                  }
 
                   showNotification(title, body);
               }
@@ -979,6 +1179,7 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               private void showNotification(String title, String body) {
                   NotificationManager manager =
                       (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+
                   if (manager == null) return;
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -987,14 +1188,17 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                           "SahaayamGo Work Alerts",
                           NotificationManager.IMPORTANCE_HIGH
                       );
+
                       channel.setDescription("New work notifications");
                       channel.enableVibration(true);
                       manager.createNotificationChannel(channel);
                   }
 
                   Intent intent = new Intent(this, MainActivity.class);
-                  intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                  Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  intent.addFlags(
+                      Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                      Intent.FLAG_ACTIVITY_SINGLE_TOP
+                  );
 
                   PendingIntent pendingIntent = PendingIntent.getActivity(
                       this,
@@ -1009,7 +1213,9 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
                           .setSmallIcon(R.mipmap.ic_launcher)
                           .setContentTitle(title)
                           .setContentText(body)
-                          .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                          .setStyle(
+                              new NotificationCompat.BigTextStyle().bigText(body)
+                          )
                           .setPriority(NotificationCompat.PRIORITY_HIGH)
                           .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                           .setAutoCancel(true)
@@ -1024,13 +1230,17 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
           EOF
 
           cp index.html app/src/main/assets/index.html
+
           if [ -f logo.png ]; then
             cp logo.png app/src/main/assets/logo.png
           fi
+
           pip install --break-system-packages pillow >/dev/null 2>&1 || pip install pillow
+
           python3 - << 'PYEOF'
           import os, glob
           from PIL import Image
+
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -1038,19 +1248,28 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192,
           }
-          candidates = ["logo.png", "icon.png", "logo.jpg", "logo.jpeg", "icon.jpg", "icon.jpeg", "logo.webp", "icon.webp"]
+
+          candidates = [
+              "logo.png", "icon.png", "logo.jpg", "logo.jpeg",
+              "icon.jpg", "icon.jpeg", "logo.webp", "icon.webp"
+          ]
+
           src_img = None
+
           for c in candidates:
               if os.path.exists(c):
                   src_img = c
                   break
+
           if src_img is None:
               for ext in ["*.png", "*.jpg", "*.jpeg", "*.webp"]:
-                  files = [f for f in glob.glob(ext) if f.lower() != "index.html"]
+                  files = glob.glob(ext)
                   if files:
                       src_img = files[0]
                       break
+
           print("Using logo image:", src_img)
+
           def make_cover_square(img, target_px, zoom=1.08):
               img = img.convert("RGBA")
               w, h = img.size
@@ -1061,19 +1280,40 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
               right = min(w, left + crop_side)
               bottom = min(h, top + crop_side)
               cropped = img.crop((left, top, right, bottom))
-              return cropped.resize((target_px, target_px), Image.Resampling.LANCZOS)
+              return cropped.resize(
+                  (target_px, target_px),
+                  Image.Resampling.LANCZOS
+              )
+
           for folder, px in sizes.items():
               out_dir = os.path.join("app/src/main/res", folder)
               os.makedirs(out_dir, exist_ok=True)
+
               if src_img:
                   im = Image.open(src_img)
                   cover_img = make_cover_square(im, px, zoom=1.08)
-                  cover_img.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
-                  cover_img.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+                  cover_img.save(
+                      os.path.join(out_dir, "ic_launcher.png"),
+                      "PNG"
+                  )
+                  cover_img.save(
+                      os.path.join(out_dir, "ic_launcher_round.png"),
+                      "PNG"
+                  )
               else:
-                  fallback = Image.new("RGBA", (px, px), (24, 119, 242, 255))
-                  fallback.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
-                  fallback.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+                  fallback = Image.new(
+                      "RGBA",
+                      (px, px),
+                      (24, 119, 242, 255)
+                  )
+                  fallback.save(
+                      os.path.join(out_dir, "ic_launcher.png"),
+                      "PNG"
+                  )
+                  fallback.save(
+                      os.path.join(out_dir, "ic_launcher_round.png"),
+                      "PNG"
+                  )
           PYEOF
 
       - name: Decode Signing Keystore if Configured
@@ -1093,19 +1333,35 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
           mkdir -p ~/.config/.android
-          keytool -genkeypair -v -keystore ~/.config/.android/debug.keystore -storepass android -alias AndroidDebugKey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+          keytool -genkeypair -v \
+            -keystore ~/.config/.android/debug.keystore \
+            -storepass android \
+            -alias AndroidDebugKey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
           gradle wrapper --gradle-version 8.7
           chmod +x ./gradlew
+
           ./gradlew signingReport
           ./gradlew assembleDebug --stacktrace
+
           cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
+
       - name: Prepare Firebase Hosting Files
         run: |
           mkdir -p hosting-public
           cp index.html hosting-public/index.html
+
           if [ -f logo.png ]; then
             cp logo.png hosting-public/logo.png
           fi
@@ -1138,6 +1394,7 @@ private void signInWorkerWithCredential(PhoneAuthCredential credential) {
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: sahaayamgo-app
           channelId: live
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
