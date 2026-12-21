@@ -6042,6 +6042,7 @@ try {
     message: "Calling native OTP function now."
   });
 
+alert("Bridge test: " + typeof window.AndroidBridge.testBridge);
   window.AndroidBridge.sendWorkerOtp(workerOtpPhone);
 
 } catch (error) {
