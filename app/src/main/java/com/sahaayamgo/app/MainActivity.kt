@@ -239,6 +239,10 @@ private fun signInWorkerWithCredential(
     }
 
     inner class WebAppBridge(private val context: Context) {
+       @JavascriptInterface
+fun testBridge(): String {
+    return "BRIDGE_OK"
+}       
         @JavascriptInterface
 fun sendWorkerOtp(phoneNumber: String) {
     runOnUiThread {
