@@ -2344,6 +2344,10 @@
 };
     let fbDb = null;
     let fbAuth = null;
+    let workerConfirmationResult = null;
+    let workerRecaptchaVerifier = null;
+    let workerOtpPhone = "";
+    let workerOtpStage = false;
     let fbReady = false;
     let fbSyncingFromCloud = false;
     let lastKnownReqIds = new Set();
