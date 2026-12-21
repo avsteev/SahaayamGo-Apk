@@ -6021,6 +6021,13 @@ document.getElementById("workerLoginBtn").addEventListener("click", () => {
   document.getElementById("workerOtpInput").value = "";
   document.getElementById("workerOtpBox").style.display = "block";
 
+console.log("OTP REQUEST STARTED:", workerOtpPhone);
+showNicePopup({
+  type: "info",
+  badge: "🔄 OTP",
+  title: "Sending OTP",
+  message: "Android OTP request started."
+});
   AndroidBridge.sendWorkerOtp(workerOtpPhone);
 });
 
