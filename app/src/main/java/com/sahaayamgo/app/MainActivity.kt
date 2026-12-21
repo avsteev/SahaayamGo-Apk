@@ -19,6 +19,10 @@ import android.os.VibratorManager
 import android.provider.Settings
 import android.view.WindowManager
 import android.webkit.*
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
+import java.util.concurrent.TimeUnit
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationCompat
@@ -29,7 +33,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var mediaPlayer: MediaPlayer? = null
     private var isVibrating: Boolean = false
-
+    private val firebaseAuth: FirebaseAuth by lazy {
+        FirebaseAuth.getInstance()
+    }
+    private var workerVerificationId: String? = null
+    private var workerResendToken: PhoneAuthProvider.ForceResendingToken? = null
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ -> }
@@ -93,7 +101,82 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
     }
+    private fun sendWorkerOtp(phoneNumber: String) {
+    val options = PhoneAuthOptions.newBuilder(firebaseAuth)
+        .setPhoneNumber(phoneNumber)
+        .setTimeout(60L, TimeUnit.SECONDS)
+        .setActivity(this)
+        .setCallbacks(object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
 
+            override fun onVerificationCompleted(credential: com.google.firebase.auth.PhoneAuthCredential) {
+                signInWorkerWithCredential(credential)
+            }
+
+            override fun onVerificationFailed(e: Exception) {
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpSent(false, ${org.json.JSONObject.quote(e.message ?: "OTP failed")})",
+                        null
+                    )
+                }
+            }
+
+            override fun onCodeSent(
+                verificationId: String,
+                token: PhoneAuthProvider.ForceResendingToken
+            ) {
+                workerVerificationId = verificationId
+                workerResendToken = token
+
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpSent(true, '')",
+                        null
+                    )
+                }
+            }
+        })
+        .build()
+
+    PhoneAuthProvider.verifyPhoneNumber(options)
+}
+    private fun verifyWorkerOtp(code: String) {
+    val verificationId = workerVerificationId ?: return
+
+    val credential = PhoneAuthProvider.getCredential(
+        verificationId,
+        code
+    )
+
+    signInWorkerWithCredential(credential)
+}
+
+private fun signInWorkerWithCredential(
+    credential: com.google.firebase.auth.PhoneAuthCredential
+) {
+    firebaseAuth.signInWithCredential(credential)
+        .addOnCompleteListener(this) { task ->
+            if (task.isSuccessful) {
+                val user = firebaseAuth.currentUser
+
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpVerified(true, " +
+                            "${org.json.JSONObject.quote(user?.uid ?: "")}, " +
+                            "${org.json.JSONObject.quote(user?.phoneNumber ?: "")})",
+                        null
+                    )
+                }
+            } else {
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.onNativeWorkerOtpVerified(false, '', '')",
+                        null
+                    )
+                }
+            }
+        }
+}
     private fun requestNeededPermissions() {
         val needed = mutableListOf<String>()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -154,6 +237,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class WebAppBridge(private val context: Context) {
+        @JavascriptInterface
+fun sendWorkerOtp(phoneNumber: String) {
+    runOnUiThread {
+        this@MainActivity.sendWorkerOtp(phoneNumber)
+    }
+}
+
+@JavascriptInterface
+fun verifyWorkerOtp(code: String) {
+    runOnUiThread {
+        this@MainActivity.verifyWorkerOtp(code)
+    }
+}
 
         @JavascriptInterface
         fun showNotification(title: String?, message: String?) {
