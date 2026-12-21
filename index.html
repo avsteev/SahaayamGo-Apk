@@ -2343,6 +2343,7 @@
   measurementId: "G-KT9BVTR5S1"
 };
     let fbDb = null;
+    let fbAuth = null;
     let fbReady = false;
     let fbSyncingFromCloud = false;
     let lastKnownReqIds = new Set();
@@ -2362,6 +2363,7 @@
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
+        fbAuth = firebase.auth();
         fbDb = firebase.database();
         fbReady = true;
         console.log("SahaayamGo: Firebase Realtime Database കണക്റ്റ് ചെയ്തു ✅");
