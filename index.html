@@ -5940,56 +5940,191 @@
       if (space === "register") syncWorkerSection();
     };
 
-    document.getElementById("workerLoginBtn").addEventListener("click", () => {
-      const rawVal = document.getElementById("workerLoginInput").value.trim();
-      if (!rawVal) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ WORKER LOGIN",
-          title: "Phone Number or ID Required",
-          message: "Please enter your registered phone number or Worker ID (e.g. SG-101)."
-        });
-        return;
-      }
+    
+let pendingWorkerLogin = null;
 
-      if (rawVal.toUpperCase() === ADMIN_SECRET_CODE) {
-        document.getElementById("workerLoginInput").value = "";
-        openAdminPanel();
-        return;
-      }
+function normalizeWorkerPhone(phone) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length === 10) digits = "91" + digits;
+  return digits;
+}
 
-      const digitsOnly = rawVal.replace(/\D/g, "");
-      const normPhone = digitsOnly.length === 10 ? "91" + digitsOnly : digitsOnly;
-      const upperVal = rawVal.toUpperCase();
+document.getElementById("workerLoginBtn").addEventListener("click", () => {
+  const rawVal = document.getElementById("workerLoginInput").value.trim();
 
-      const foundWorker = workers.find(w => {
-        const wPhone = String(w.phone || "").replace(/\D/g, "");
-        return (
-          (digitsOnly.length >= 10 && (wPhone === digitsOnly || wPhone === normPhone)) ||
-          String(w.cardNo || "").toUpperCase() === upperVal ||
-          String(w.id || "").toUpperCase() === upperVal
-        );
-      });
-
-      if (!foundWorker) {
-        showNicePopup({
-          type: "warn",
-          badge: "⚠️ NOT FOUND",
-          title: "Worker Account Not Found",
-          message: "No worker found with that phone number or ID. Please register below."
-        });
-        return;
-      }
-
-      foundWorker.isOnline = true;
-      isAdminActive = false;
-      activeWorkerId = foundWorker.id;
-      document.getElementById("workerLoginInput").value = "";
-      persist();
-      updateCategories();
-      syncWorkerSection();
+  if (!rawVal) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ WORKER LOGIN",
+      title: "Phone Number or ID Required",
+      message: "Please enter your registered phone number or Worker ID."
     });
+    return;
+  }
 
+  // Admin Login
+  if (rawVal.toUpperCase() === ADMIN_SECRET_CODE) {
+    document.getElementById("workerLoginInput").value = "";
+    openAdminPanel();
+    return;
+  }
+
+  const digitsOnly = rawVal.replace(/\D/g, "");
+  const upperVal = rawVal.toUpperCase();
+
+  const foundWorker = workers.find(w => {
+    const wPhone = normalizeWorkerPhone(w.phone);
+
+    return (
+      (digitsOnly.length >= 10 &&
+        wPhone === normalizeWorkerPhone(digitsOnly)) ||
+      String(w.cardNo || "").toUpperCase() === upperVal ||
+      String(w.id || "").toUpperCase() === upperVal
+    );
+  });
+
+  if (!foundWorker) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ NOT FOUND",
+      title: "Worker Account Not Found",
+      message: "No worker found with those details. Please register below."
+    });
+    return;
+  }
+
+  const phoneDigits = normalizeWorkerPhone(foundWorker.phone);
+
+  if (phoneDigits.length !== 12 || !phoneDigits.startsWith("91")) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ INVALID PHONE",
+      title: "Invalid Registered Number",
+      message: "Please contact Admin to correct your registered mobile number."
+    });
+    return;
+  }
+
+  if (!window.AndroidBridge) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ APP REQUIRED",
+      title: "Android App Required",
+      message: "Please use the SahaayamGo Android app for OTP login."
+    });
+    return;
+  }
+
+  pendingWorkerLogin = foundWorker;
+  workerOtpPhone = "+" + phoneDigits;
+
+  document.getElementById("workerOtpInput").value = "";
+  document.getElementById("workerOtpBox").style.display = "block";
+
+  AndroidBridge.sendWorkerOtp(workerOtpPhone);
+});
+
+
+// Native Android OTP sent callback
+window.onNativeWorkerOtpSent = function(success, errorMessage) {
+  if (success) {
+    showNicePopup({
+      type: "success",
+      badge: "📩 OTP SENT",
+      title: "Verification Code Sent",
+      message: "Please enter the OTP sent to your registered mobile number."
+    });
+  } else {
+    showNicePopup({
+      type: "error",
+      badge: "⚠️ OTP FAILED",
+      title: "Could Not Send OTP",
+      message: errorMessage || "Please try again."
+    });
+  }
+};
+
+
+// Verify OTP button
+document.getElementById("workerVerifyOtpBtn").addEventListener("click", () => {
+  const code = document.getElementById("workerOtpInput").value.trim();
+
+  if (!pendingWorkerLogin) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ LOGIN",
+      title: "Start Login Again",
+      message: "Please enter your Worker ID or registered mobile number."
+    });
+    return;
+  }
+
+  if (!/^\d{6}$/.test(code)) {
+    showNicePopup({
+      type: "warn",
+      badge: "⚠️ INVALID OTP",
+      title: "Enter Valid OTP",
+      message: "Please enter the 6-digit verification code."
+    });
+    return;
+  }
+
+  AndroidBridge.verifyWorkerOtp(code);
+});
+
+
+// Native Android OTP verified callback
+window.onNativeWorkerOtpVerified = function(success, uid, verifiedPhone) {
+  if (!success) {
+    showNicePopup({
+      type: "error",
+      badge: "⚠️ VERIFICATION FAILED",
+      title: "Incorrect OTP",
+      message: "OTP verification failed. Please try again."
+    });
+    return;
+  }
+
+  if (!pendingWorkerLogin) return;
+
+  const expectedPhone = "+" + normalizeWorkerPhone(pendingWorkerLogin.phone);
+  const actualPhone = normalizeWorkerPhone(verifiedPhone);
+
+  if (actualPhone !== normalizeWorkerPhone(expectedPhone)) {
+    firebase.auth().signOut();
+
+    showNicePopup({
+      type: "error",
+      badge: "⚠️ PHONE MISMATCH",
+      title: "Phone Number Does Not Match",
+      message: "Please verify using your registered mobile number."
+    });
+    return;
+  }
+
+  pendingWorkerLogin.firebaseUid = uid;
+  pendingWorkerLogin.isOnline = true;
+
+  isAdminActive = false;
+  activeWorkerId = pendingWorkerLogin.id;
+
+  document.getElementById("workerLoginInput").value = "";
+  document.getElementById("workerOtpInput").value = "";
+  document.getElementById("workerOtpBox").style.display = "none";
+
+  pendingWorkerLogin = null;
+
+  persist();
+  updateCategories();
+  syncWorkerSection();
+
+  showNicePopup({
+    type: "success",
+    badge: "✅ VERIFIED",
+    title: "Worker Login Successful",
+    message: "Your mobile number has been verified successfully."
+  });
+};
     window.toggleWorkerOnlineStatus = function() {
       const w = workers.find(x => x.id === activeWorkerId);
       if (!w) return;
