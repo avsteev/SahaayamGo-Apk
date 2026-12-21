@@ -102,6 +102,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
     }
     private fun sendWorkerOtp(phoneNumber: String) {
+    android.util.Log.d("SAHAAYAMGO_OTP", "sendWorkerOtp called: $phoneNumber")
     val options = PhoneAuthOptions.newBuilder(firebaseAuth)
         .setPhoneNumber(phoneNumber)
         .setTimeout(60L, TimeUnit.SECONDS)
