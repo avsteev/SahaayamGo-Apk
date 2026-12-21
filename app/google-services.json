@@ -1,10 +1,30 @@
 {
   "project_info": {
     "project_number": "352665353874",
+    "firebase_url": "https://sahaayamgo-app-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "sahaayamgo-app",
     "storage_bucket": "sahaayamgo-app.firebasestorage.app"
   },
   "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:352665353874:android:88492de3ce0bbe013d304b",
+        "android_client_info": {
+          "package_name": "com.sahaayamgo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBh4lI_BHE--2q5CV49sa_ybGBkKZ5JuE8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:352665353874:android:2f691d86113aacf83d304b",
