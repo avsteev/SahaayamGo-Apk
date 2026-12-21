@@ -934,7 +934,42 @@ jobs:
           ./gradlew signingReport
           ./gradlew assembleDebug --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk sahaayamgo.apk
+      - name: Prepare Firebase Hosting Files
+        run: |
+          mkdir -p hosting-public
+          cp index.html hosting-public/index.html
+          if [ -f logo.png ]; then
+            cp logo.png hosting-public/logo.png
+          fi
 
+          cat << 'EOF' > firebase.json
+          {
+            "hosting": {
+              "public": "hosting-public",
+              "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/node_modules/**"
+              ]
+            }
+          }
+          EOF
+
+          cat << 'EOF' > .firebaserc
+          {
+            "projects": {
+              "default": "sahaayamgo-app"
+            }
+          }
+          EOF
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: sahaayamgo-app
+          channelId: live
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
