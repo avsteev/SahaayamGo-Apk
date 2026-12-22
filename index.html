@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* =====================================================================
-       BASE RESET & TYPOGRAPHY
-       ===================================================================== */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -33,9 +30,6 @@
       position: relative;
     }
 
-    /* =====================================================================
-       1. DESKTOP AMBIENT BACKDROP WITH KERALA SILHOUETTES
-       ===================================================================== */
     .desktop-bg-decor {
       display: none;
     }
@@ -74,9 +68,6 @@
       }
     }
 
-    /* =====================================================================
-       2. SMARTPHONE FRAME (FULL-BLEED MOBILE / METALLIC BEZEL DESKTOP)
-       ===================================================================== */
     .phone-outer {
       position: relative;
       z-index: 2;
@@ -144,13 +135,10 @@
       }
     }
 
-    /* =====================================================================
-       3. SPLASH SCREEN (FULL OVERLAY, 2.4s FADE-OUT)
-       ===================================================================== */
     .splash-screen {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 40;
+      z-index: 9999;
       background: #ffffff;
       width: 100%;
       height: 100%;
@@ -162,12 +150,12 @@
       text-align: center;
       opacity: 1;
       transform: scale(1);
-      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
     }
 
     .splash-screen.hide {
       opacity: 0;
-      transform: scale(1.03);
+      transform: scale(1.02);
       visibility: hidden;
       pointer-events: none;
     }
@@ -183,24 +171,13 @@
     }
 
     .splash-logo-slot {
-      width: 332px;
-      max-width: 92%;
+      width: 280px;
+      max-width: 85%;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
-      border-radius: 0;
-      border: none;
-      outline: none;
-      box-shadow: none;
-      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .splash-logo-slot::before,
-    .splash-logo-slot::after {
-      display: none;
-      content: none;
     }
 
     .splash-loader {
@@ -219,7 +196,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #0b5d3b 0%, #076b44 55%, #d89b16 100%);
-      animation: splashProgress 2.2s ease-in-out forwards;
+      animation: splashProgress 2.1s ease-in-out forwards;
     }
 
     @keyframes splashProgress {
@@ -228,9 +205,6 @@
       100% { width: 100%; }
     }
 
-    /* =====================================================================
-       4. TOP BRAND SLOT (logo.png)
-       ===================================================================== */
     .brand-slot {
       width: 100%;
       height: 256px;
@@ -261,9 +235,6 @@
       font-size: 1.25rem;
     }
 
-    /* =====================================================================
-       5. MIDDLE WORKERS BAND SLOT + DUAL-COLOR CURVED SVG WAVE DIVIDER
-       ===================================================================== */
     .workers-band {
       position: relative;
       width: 100%;
@@ -318,9 +289,6 @@
       display: block;
     }
 
-    /* =====================================================================
-       6. BOTTOM CONTENT PANEL (HEADLINE, SUBTITLE, BADGES, CTAs, TOGGLE)
-       ===================================================================== */
     .bottom-panel {
       flex: 1;
       background: linear-gradient(180deg, #f7fbf9 0%, #ffffff 34%, #ffffff 100%);
@@ -362,7 +330,6 @@
       font-weight: 500;
     }
 
-    /* 7. Three Trust Badges (single row, fixed 32px height) */
     .badges-row {
       display: flex;
       align-items: center;
@@ -395,12 +362,6 @@
       line-height: 1;
     }
 
-    .badge-icon svg,
-    .badge-icon img {
-      width: 14px;
-      height: 14px;
-    }
-
     .badge-free {
       background: #e2f5ea;
       color: #0e5a34;
@@ -428,7 +389,6 @@
       color: #e5a11a;
     }
 
-    /* 8. Action Buttons (Fixed 52px height) */
     .actions-wrap {
       width: 100%;
       display: flex;
@@ -457,13 +417,6 @@
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
     }
 
-    .cta-btn:focus,
-    .cta-btn:focus-visible,
-    .cta-btn:active {
-      outline: none;
-      box-shadow: none;
-    }
-
     .cta-btn.is-active {
       border: 1.5px solid transparent;
       color: #ffffff;
@@ -471,24 +424,10 @@
       box-shadow: 0 8px 18px rgba(11, 93, 59, 0.24);
     }
 
-    .cta-btn.is-active:focus,
-    .cta-btn.is-active:focus-visible,
-    .cta-btn.is-active:active {
-      outline: none;
-      box-shadow: 0 8px 18px rgba(11, 93, 59, 0.24);
-    }
-
     .cta-btn.is-outlined {
       color: #0b5d3b;
       background: #ffffff;
       border: 1.5px solid #0b5d3b;
-      box-shadow: none;
-    }
-
-    .cta-btn.is-outlined:focus,
-    .cta-btn.is-outlined:focus-visible,
-    .cta-btn.is-outlined:active {
-      outline: none;
       box-shadow: none;
     }
 
@@ -500,7 +439,6 @@
       transform: scale(0.985);
     }
 
-    /* 9. Bottom Language Toggle (Exact 212px × 36px segmented pill) */
     .lang-switcher-wrap {
       margin-top: auto;
       padding-top: 46px;
@@ -543,24 +481,10 @@
       transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .lang-btn:focus,
-    .lang-btn:focus-visible,
-    .lang-btn:active {
-      outline: none;
-      box-shadow: none;
-    }
-
     .lang-btn.active {
       background: #ffffff;
       color: #0b2e22;
       font-weight: 700;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
-    }
-
-    .lang-btn.active:focus,
-    .lang-btn.active:focus-visible,
-    .lang-btn.active:active {
-      outline: none;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
     }
 
@@ -574,7 +498,6 @@
   </style>
 </head>
 <body>
-  <!-- 1. Desktop Ambient Kerala Palm & House Silhouettes -->
   <div class="desktop-bg-decor" aria-hidden="true">
     <svg class="bg-silhouette-left" viewBox="0 0 240 440" fill="none">
       <path d="M58 440C62 340 72 260 66 170" stroke="#0b5d3b" stroke-width="10" stroke-linecap="round"/>
@@ -601,13 +524,11 @@
     </svg>
   </div>
 
-  <!-- 2. Smartphone Frame -->
   <div class="phone-outer">
     <span class="side-btn vol-btn" aria-hidden="true"></span>
     <span class="side-btn pwr-btn" aria-hidden="true"></span>
 
     <div class="phone-screen">
-      <!-- 3. Splash Screen (~2.4s fade-out) -->
       <div class="splash-screen" id="splashScreen" role="status" aria-label="Loading SahaayamGo">
         <div class="splash-brand-wrap">
           <div class="splash-logo-slot" aria-hidden="true">
@@ -619,7 +540,6 @@
         </div>
       </div>
 
-      <!-- 4. Top Brand Slot (logo.png) -->
       <div class="brand-slot">
         <img
           src="logo.png"
@@ -636,7 +556,6 @@
         </div>
       </div>
 
-      <!-- 5. Middle Workers Band + Curved Dual-Color SVG Wave Divider -->
       <div class="workers-band">
         <img
           src="workers-banner.png"
@@ -662,7 +581,6 @@
         </svg>
       </div>
 
-      <!-- 6-9. Bottom Panel: Headline, Subtitle, Badges, CTAs, Language Toggle -->
       <main class="bottom-panel">
         <h1 class="headline-main" id="headlineText">
           Kerala's Trusted Local Workers,<br />Just a Tap Away
@@ -671,7 +589,6 @@
           Kerala's Trusted Local Workers, Just a Tap Away
         </p>
 
-        <!-- 7. Three Trust Badges -->
         <div class="badges-row">
           <span class="badge-item badge-free">
             <span class="badge-icon" aria-hidden="true">✓</span>
@@ -687,7 +604,6 @@
           </span>
         </div>
 
-        <!-- 8. Action Buttons -->
         <div class="actions-wrap">
           <button type="button" class="cta-btn is-active" id="btnFind" aria-pressed="true">
             <span id="findText">Find a Worker →</span>
@@ -697,371 +613,6 @@
           </button>
         </div>
 
-        <!-- 9. Segmented Language Toggle (Default: English) -->
-        <div class="lang-switcher-wrap">
-          <div class="lang-pill-group" role=00;
-      line-height: 1.25;
-      color: #0b2419;
-      letter-spacing: -0.25px;
-      text-align: center;
-    }
-
-    html[lang="ml"] .headline-main {
-      font-size: 1.15rem;
-      line-height: 1.3;
-    }
-
-    /* Fixed-height Subtitle (Zero CLS) */
-    .headline-sub {
-      height: 1.8rem;
-      min-height: 1.8rem;
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.82rem;
-      font-weight: 500;
-      line-height: 1.25;
-      color: #465a50;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    html[lang="ml"] .headline-sub {
-      font-size: 0.78rem;
-    }
-
-    /* 7. Three Trust Badges (single row, fixed 32px height) */
-    .badges-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-      margin: 14px 0 20px;
-      height: 32px;
-    }
-
-    .badge-item {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    .badge-free {
-      background: #e2f5ea;
-      color: #0e5a34;
-    }
-
-    .badge-free .badge-icon {
-      color: #109856;
-    }
-
-    .badge-zero {
-      background: #fcf0d4;
-      color: #6b4c08;
-    }
-
-    .badge-zero .badge-icon {
-      color: #c98a12;
-    }
-
-    .badge-verified {
-      background: #e2f2eb;
-      color: #0e5235;
-    }
-
-    .badge-verified .badge-icon {
-      color: #e5a11a;
-    }
-
-    /* 8. Action Buttons (Fixed 52px height, selection strictly inside button) */
-    .actions-wrap {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .cta-btn {
-      width: 100%;
-      height: 52px;
-      border-radius: 999px;
-      padding: 0 18px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      white-space: nowrap;
-      overflow: hidden;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
-    }
-
-    .cta-btn:focus,
-    .cta-btn:focus-visible,
-    .cta-btn:active {
-      outline: none;
-      box-shadow: none;
-    }
-
-    .cta-btn.is-active {
-      border: 1.5px solid transparent;
-      color: #ffffff;
-      background: linear-gradient(90deg, #0b5d3b 0%, #076b44 54%, #d89b16 100%);
-      box-shadow: 0 8px 18px rgba(11, 93, 59, 0.24);
-    }
-
-    .cta-btn.is-active:focus,
-    .cta-btn.is-active:focus-visible,
-    .cta-btn.is-active:active {
-      outline: none;
-      box-shadow: 0 8px 18px rgba(11, 93, 59, 0.24);
-    }
-
-    .cta-btn.is-outlined {
-      color: #0b5d3b;
-      background: #ffffff;
-      border: 1.5px solid #0b5d3b;
-      box-shadow: none;
-    }
-
-    .cta-btn.is-outlined:focus,
-    .cta-btn.is-outlined:focus-visible,
-    .cta-btn.is-outlined:active {
-      outline: none;
-      box-shadow: none;
-    }
-
-    html[lang="ml"] .cta-btn {
-      font-size: 0.85rem;
-    }
-
-    .cta-btn:active {
-      transform: scale(0.985);
-    }
-
-    /* 9. Bottom Language Toggle (Exact 212px × 36px segmented pill) */
-    .lang-switcher-wrap {
-      margin-top: auto;
-      padding-top: 46px;
-      padding-bottom: 8px;
-      margin-bottom: 0;
-      display: flex;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .lang-pill-group {
-      width: 212px;
-      height: 36px;
-      background: #eef2f1;
-      border: 1px solid #d7e0dc;
-      border-radius: 999px;
-      padding: 3px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .lang-btn {
-      flex: 1;
-      height: 100%;
-      border: none;
-      background: transparent;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #4b5d53;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .lang-btn:focus,
-    .lang-btn:focus-visible,
-    .lang-btn:active {
-      outline: none;
-      box-shadow: none;
-    }
-
-    .lang-btn.active {
-      background: #ffffff;
-      color: #0b2e22;
-      font-weight: 700;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
-    }
-
-    .lang-btn.active:focus,
-    .lang-btn.active:focus-visible,
-    .lang-btn.active:active {
-      outline: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
-    }
-
-    .lang-sep {
-      font-size: 0.76rem;
-      color: #82948b;
-      padding: 0 2px;
-      user-select: none;
-      line-height: 1;
-    }
-  </style>
-</head>
-<body>
-  <!-- 1. Desktop Ambient Kerala Palm & House Silhouettes -->
-  <div class="desktop-bg-decor" aria-hidden="true">
-    <!-- Left silhouette -->
-    <svg class="bg-silhouette-left" viewBox="0 0 240 440" fill="none">
-      <path d="M58 440C62 340 72 260 66 170" stroke="#0b5d3b" stroke-width="10" stroke-linecap="round"/>
-      <path d="M66 170C38 142 12 138 0 144" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M66 170C46 128 24 114 4 112" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M66 170C86 128 112 114 134 118" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M66 170C98 146 126 146 142 158" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M18 360H142L122 318H38L18 360Z" fill="#0b5d3b"/>
-      <rect x="34" y="360" width="92" height="80" fill="#0b5d3b"/>
-      <rect x="52" y="382" width="18" height="22" rx="2" fill="#e6f2ed"/>
-      <rect x="90" y="382" width="18" height="22" rx="2" fill="#e6f2ed"/>
-    </svg>
-
-    <!-- Right silhouette -->
-    <svg class="bg-silhouette-right" viewBox="0 0 240 440" fill="none">
-      <path d="M174 440C170 330 156 245 162 150" stroke="#0b5d3b" stroke-width="10" stroke-linecap="round"/>
-      <path d="M162 150C132 122 104 118 88 126" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M162 150C140 106 116 92 94 94" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M162 150C186 110 212 96 234 100" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M162 150C196 128 224 132 240 144" stroke="#0b5d3b" stroke-width="7" stroke-linecap="round"/>
-      <path d="M98 354H218L196 312H118L98 354Z" fill="#0b5d3b"/>
-      <rect x="114" y="354" width="88" height="86" fill="#0b5d3b"/>
-      <rect x="132" y="378" width="18" height="22" rx="2" fill="#e6f2ed"/>
-      <rect x="166" y="378" width="18" height="22" rx="2" fill="#e6f2ed"/>
-    </svg>
-  </div>
-
-  <!-- 2. Smartphone Frame -->
-  <div class="phone-outer">
-    <span class="side-btn vol-btn" aria-hidden="true"></span>
-    <span class="side-btn pwr-btn" aria-hidden="true"></span>
-
-    <div class="phone-screen">
-      <!-- 3. Splash Screen (~2.4s fade-out) -->
-      <div class="splash-screen" id="splashScreen" role="status" aria-label="Loading SahaayamGo">
-        <div class="splash-brand-wrap">
-          <!-- Splash logo slot (logo.png) -->
-          <div class="splash-logo-slot" aria-hidden="true">
-            <img src="logo.png" alt="SahaayamGo Splash Logo" style="width:100%; height:100%; margin:0 auto; object-fit:contain; object-position:center; display:block;" />
-          </div>
-          <div class="splash-loader" aria-hidden="true">
-            <div class="splash-loader-bar"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top Status Bar + Punch-hole Camera -->
-      <!-- 4. Top Brand Slot (logo.png) -->
-      <div class="brand-slot">
-        <img
-          src="logo.png"
-          alt="SahaayamGo Brand Logo"
-          class="brand-logo-img"
-          onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='flex';"
-        />
-        <div class="brand-fallback-box" id="brandFallback">
-          <svg width="50" height="50" viewBox="0 0 88 88" fill="none" aria-hidden="true">
-            <path d="M16 41L44 18L72 41V68C72 70.2 70.2 72 68 72H20C17.8 72 16 70.2 16 68V41Z" fill="#eaf5ef" stroke="#01442c" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M12 42L44 15L76 42" stroke="#e5a11a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>SahaayamGo</span>
-        </div>
-      </div>
-
-      <!-- 5. Middle Workers Band + Curved Dual-Color SVG Wave Divider -->
-      <div class="workers-band">
-        <img
-          src="workers-banner.png"
-          alt="Kerala's five trusted local workers"
-          class="workers-img"
-          onerror="this.style.display='none'; document.getElementById('workersFallback').style.display='flex';"
-        />
-        <div class="workers-fallback" id="workersFallback">
-          <div class="workers-fallback-pill">workers-banner.png</div>
-        </div>
-
-        <!-- Dual-color emerald green -> golden amber wave -->
-        <svg class="wave-divider" viewBox="0 0 410 54" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="sgWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#0b8a5b" />
-              <stop offset="44%" stop-color="#18a974" />
-              <stop offset="56%" stop-color="#e5a11a" />
-              <stop offset="100%" stop-color="#f59e0b" />
-            </linearGradient>
-          </defs>
-          <!-- Colored upper ribbon wave -->
-          <path d="M0,18 Q205,60 410,18 L410,54 L0,54 Z" fill="url(#sgWaveGrad)" />
-          <!-- Soft off-white bottom panel mask curve -->
-          <path d="M0,29 Q205,64 410,29 L410,54 L0,54 Z" fill="#f7fbf9" />
-        </svg>
-      </div>
-
-      <!-- 6-9. Bottom Panel: Headline, Subtitle, Badges, CTAs, Language Toggle -->
-      <main class="bottom-panel">
-        <h1 class="headline-main" id="headlineText">
-          Kerala's Trusted Local Workers,<br />Just a Tap Away
-        </h1>
-        <p class="headline-sub" id="subheadlineText">
-          Kerala's Trusted Local Workers, Just a Tap Away
-        </p>
-
-        <!-- 7. Three Trust Badges -->
-        <div class="badges-row">
-          <span class="badge-item badge-free">
-            <span class="badge-icon" aria-hidden="true">✓</span>
-            <span>100% Free</span>
-          </span>
-          <span class="badge-item badge-zero">
-            <span class="badge-icon" aria-hidden="true">✓</span>
-            <span>Zero Commission</span>
-          </span>
-          <span class="badge-item badge-verified">
-            <span class="badge-icon" aria-hidden="true">★</span>
-            <span>Verified IDs</span>
-          </span>
-        </div>
-
-        <!-- 8. Action Buttons -->
-        <div class="actions-wrap">
-          <button type="button" class="cta-btn is-active" id="btnFind" aria-pressed="true">
-            <span id="findText">Find a Worker →</span>
-          </button>
-          <button type="button" class="cta-btn is-outlined" id="btnJoin" aria-pressed="false">
-            <span id="joinText">Join as a Worker</span>
-          </button>
-        </div>
-
-        <!-- 9. Segmented Language Toggle (Default: English) -->
         <div class="lang-switcher-wrap">
           <div class="lang-pill-group" role="group" aria-label="Language Selector">
             <button type="button" class="lang-btn active" id="btnEn" aria-pressed="true">English</button>
@@ -1074,9 +625,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // LANGUAGE COPY & ZERO-CLS SWITCHER (DEFAULT: ENGLISH)
-    // =========================================================================
     const headlineEl = document.getElementById('headlineText');
     const subheadlineEl = document.getElementById('subheadlineText');
     const btnFind = document.getElementById('btnFind');
@@ -1087,7 +635,7 @@
     const btnMl = document.getElementById('btnMl');
 
     let currentLang = 'en';
-    let selectedAction = 'find'; // 'find' | 'join'
+    let selectedAction = 'find';
 
     const copy = {
       en: {
@@ -1109,7 +657,6 @@
       const isFindActive = selectedAction === 'find';
       const isJoinActive = selectedAction === 'join';
 
-      // Swap emerald-to-gold gradient fill and white/emerald-outlined style cleanly
       btnFind.classList.toggle('is-active', isFindActive);
       btnFind.classList.toggle('is-outlined', !isFindActive);
       btnFind.setAttribute('aria-pressed', String(isFindActive));
@@ -1151,20 +698,14 @@
       renderButtonLabels();
     });
 
-    // Initialize default English state
     applyLanguage('en');
 
-    // =========================================================================
-    // SPLASH SCREEN FADE-OUT (~2.4s)
-    // =========================================================================
     const splashScreen = document.getElementById('splashScreen');
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        if (splashScreen) {
-          splashScreen.classList.add('hide');
-        }
-      }, 2400);
-    });
+    setTimeout(() => {
+      if (splashScreen) {
+        splashScreen.classList.add('hide');
+      }
+    }, 2200);
   </script>
 </body>
 </html>
