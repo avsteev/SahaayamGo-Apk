@@ -190,6 +190,8 @@
       inset: 0;
       z-index: 40;
       background: #ffffff;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -213,20 +215,31 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      animation: splashIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-align: center;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    /* Reserved empty placeholder slot for splash logo (64212_3.png) */
+    /* Reserved empty clean slot for splash logo (splash-logo.png) */
     .splash-logo-slot {
-      width: 230px;
-      max-width: 78%;
+      width: 300px;
+      max-width: 88%;
       aspect-ratio: 1 / 1;
-      border-radius: 24px;
-      border: 1.5px dashed #b9d2c5;
-      background: #f8fcfa;
+      margin: 0 auto;
+      border-radius: 0;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .splash-logo-slot::before,
+    .splash-logo-slot::after {
+      display: none;
+      content: none;
     }
 
     .splash-loader {
@@ -266,21 +279,21 @@
     }
 
     /* =====================================================================
-       4. TOP BRAND SLOT (./64212_3.png)
+       4. TOP BRAND SLOT (logo.png)
        ===================================================================== */
     .brand-slot {
       width: 100%;
-      height: 184px;
+      height: 244px;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 24px 4px;
+      padding: 8px 16px 4px;
     }
 
     .brand-logo-img {
-      max-height: 168px;
-      max-width: 82%;
+      max-height: 228px;
+      max-width: 95%;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -367,7 +380,7 @@
     .bottom-panel {
       flex: 1;
       background: linear-gradient(180deg, #f7fbf9 0%, #ffffff 34%, #ffffff 100%);
-      padding: 8px 22px 24px;
+      padding: 8px 22px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -416,26 +429,26 @@
       font-size: 0.78rem;
     }
 
-    /* 7. Three Trust Badges (single row, fixed 28px height) */
+    /* 7. Three Trust Badges (single row, fixed 32px height) */
     .badges-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: nowrap;
       margin: 14px 0 20px;
-      height: 28px;
+      height: 32px;
     }
 
     .badge-item {
-      height: 28px;
-      padding: 0 10px;
+      height: 32px;
+      padding: 0 12px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      font-size: 0.7rem;
+      gap: 5px;
+      font-size: 0.75rem;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
@@ -542,7 +555,10 @@
 
     /* 9. Bottom Language Toggle (Exact 212px × 36px segmented pill) */
     .lang-switcher-wrap {
-      margin-top: 20px;
+      margin-top: auto;
+      padding-top: 46px;
+      padding-bottom: 8px;
+      margin-bottom: 0;
       display: flex;
       justify-content: center;
       width: 100%;
@@ -649,9 +665,9 @@
       <!-- 3. Splash Screen (~2.4s fade-out) -->
       <div class="splash-screen" id="splashScreen" role="status" aria-label="Loading SahaayamGo">
         <div class="splash-brand-wrap">
-          <!-- Splash logo slot (splash-logo.png) -->
+          <!-- Splash logo slot (logo.png) -->
           <div class="splash-logo-slot" aria-hidden="true">
-            <img src="logo.png" alt="SahaayamGo Splash Logo" style="width:100%; height:100%; object-fit:contain; display:block;" />
+            <img src="logo.png" alt="SahaayamGo Splash Logo" style="width:100%; height:100%; margin:0 auto; object-fit:contain; object-position:center; display:block;" />
           </div>
           <div class="splash-loader" aria-hidden="true">
             <div class="splash-loader-bar"></div>
